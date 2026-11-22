@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 
-/// Navigation shell scaffold hosting the 5-tab bottom navigation bar.
+/// Navigation shell scaffold hosting the polished 5-tab bottom navigation bar.
 ///
 /// Follows PRD section 10 and AGENTS.md navigation architecture using StatefulShellRoute.
 class ShellScaffold extends StatelessWidget {
@@ -41,8 +41,8 @@ class ShellScaffold extends StatelessWidget {
             label: AppStrings.navChallenges,
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            selectedIcon: Icon(Icons.bar_chart),
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights),
             label: AppStrings.navProgress,
           ),
           NavigationDestination(

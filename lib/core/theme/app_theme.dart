@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/theme/app_spacing.dart';
+import 'package:bankai_basketball/core/theme/app_typography.dart';
 
 /// Application theme configurations for Dark and Light modes.
 ///
@@ -11,8 +13,11 @@ abstract final class AppTheme {
       primary: AppColors.darkPrimary,
       onPrimary: AppColors.darkOnPrimary,
       secondary: AppColors.darkSecondary,
+      onSecondary: AppColors.deepAubergine,
       surface: AppColors.darkSurface,
+      onSurface: AppColors.darkTextPrimary,
       error: AppColors.error,
+      onError: Colors.white,
       outline: AppColors.darkOutline,
     );
 
@@ -21,44 +26,82 @@ abstract final class AppTheme {
       brightness: Brightness.dark,
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: colorScheme,
+      textTheme: AppTypography.darkTextTheme(),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: AppColors.darkTextPrimary,
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.5,
-        ),
+        titleTextStyle: AppTypography.titleLarge,
+        iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.darkSurface,
         elevation: 0,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppSpacing.roundedMd,
           side: BorderSide(color: AppColors.darkOutline, width: 1),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.marigold,
+          foregroundColor: AppColors.darkOnPrimary,
+          minimumSize: const Size(double.infinity, 52),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.roundedMd,
+          ),
+          textStyle: AppTypography.label.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.0,
+          ),
+          elevation: 0,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.iceSilver,
+          side: const BorderSide(color: AppColors.darkOutline, width: 1.5),
+          minimumSize: const Size(double.infinity, 48),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.roundedMd,
+          ),
+          textStyle: AppTypography.label.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.darkSurface,
         indicatorColor: AppColors.marigold,
+        elevation: 4,
+        height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.darkOnPrimary);
+            return const IconThemeData(
+              color: AppColors.darkOnPrimary,
+              size: 24,
+            );
           }
-          return const IconThemeData(color: AppColors.darkSecondary);
+          return const IconThemeData(color: AppColors.darkSecondary, size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
+            return AppTypography.label.copyWith(
               color: AppColors.marigold,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
             );
           }
-          return const TextStyle(color: AppColors.darkSecondary, fontSize: 12);
+          return AppTypography.label.copyWith(
+            color: AppColors.darkTextSecondary,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
+          );
         }),
       ),
     );
@@ -70,8 +113,11 @@ abstract final class AppTheme {
       primary: AppColors.lightPrimary,
       onPrimary: AppColors.lightOnPrimary,
       secondary: AppColors.lightAccent,
+      onSecondary: AppColors.deepAubergine,
       surface: AppColors.lightSurface,
+      onSurface: AppColors.lightTextPrimary,
       error: AppColors.error,
+      onError: Colors.white,
       outline: AppColors.lightOutline,
     );
 
@@ -80,46 +126,81 @@ abstract final class AppTheme {
       brightness: Brightness.light,
       scaffoldBackgroundColor: AppColors.lightBackground,
       colorScheme: colorScheme,
+      textTheme: AppTypography.lightTextTheme(),
       appBarTheme: const AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
+        scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: TextStyle(
-          color: AppColors.lightTextPrimary,
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-          letterSpacing: 0.5,
-        ),
+        titleTextStyle: AppTypography.titleLarge,
+        iconTheme: IconThemeData(color: AppColors.lightTextPrimary),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.lightSurface,
         elevation: 1,
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: AppSpacing.roundedMd,
           side: BorderSide(color: AppColors.lightOutline, width: 1),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.deepAubergine,
+          foregroundColor: Colors.white,
+          minimumSize: const Size(double.infinity, 52),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.roundedMd,
+          ),
+          textStyle: AppTypography.label.copyWith(
+            fontSize: 14,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1.0,
+          ),
+          elevation: 0,
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: AppColors.deepAubergine,
+          side: const BorderSide(color: AppColors.lightOutline, width: 1.5),
+          minimumSize: const Size(double.infinity, 48),
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppSpacing.roundedMd,
+          ),
+          textStyle: AppTypography.label.copyWith(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+          ),
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.lightSurface,
         indicatorColor: AppColors.marigold,
+        elevation: 4,
+        height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: AppColors.lightPrimary);
+            return const IconThemeData(
+              color: AppColors.deepAubergine,
+              size: 24,
+            );
           }
-          return const IconThemeData(color: AppColors.lightPrimary);
+          return const IconThemeData(color: AppColors.lightPrimary, size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
-              color: AppColors.lightPrimary,
-              fontWeight: FontWeight.bold,
-              fontSize: 12,
+            return AppTypography.label.copyWith(
+              color: AppColors.deepAubergine,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
             );
           }
-          return const TextStyle(
+          return AppTypography.label.copyWith(
             color: AppColors.lightTextSecondary,
-            fontSize: 12,
+            fontSize: 11,
+            fontWeight: FontWeight.w500,
           );
         }),
       ),

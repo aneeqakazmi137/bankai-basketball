@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/theme/app_spacing.dart';
+import 'package:bankai_basketball/core/theme/app_typography.dart';
+import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
+import 'package:bankai_basketball/core/widgets/bankai_card.dart';
+import 'package:bankai_basketball/domain/models/player_profile.dart';
+import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
+import 'package:bankai_basketball/features/profile/widgets/avatar_emblem.dart';
+
+/// Screen for editing an existing [PlayerProfile] (username, emblem avatar,
+/// skill level, optional position, weekly goal, and training goals).
+class EditProfileScreen extends ConsumerStatefulWidget {
+  const EditProfileScreen({super.key});
+
+  @override
+  ConsumerState<EditProfileScreen> createState() => _EditProfileScreenState();
+}
+
+class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _usernameController;
+
+  late String _selectedAvatarId;
+  late String _selectedSkillLevel;
+  String? _selectedPosition;
+  late int _weeklyGoal;
+  late Set<String> _selectedGoals;
+  bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = ref.read(profileProvider).value;
+    _usernameController = TextEditingController(
+      text: profile?.username ?? 'Hooper',
+    );
+    _selectedAvatarId = profile?.avatarId ?? ProfileValidation.avatarIds.first;
+    _selectedSkillLevel = profile?.skillLevel ?? 'beginner';
+    _selectedPosition = profile?.position;
+    _weeklyGoal = profile?.weeklyGoalSessions ?? 3;
+    _selectedGoals = Set<String>.from(profile?.trainingGoals ?? const []);
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      await ref
+          .read(profileProvider.notifier)
+          .updateProfile(
+            username: _usernameController.text,
+            avatarId: _selectedAvatarId,
+            skillLevel: _selectedSkillLevel,
+            position: _selectedPosition,
+            clearPosition: _selectedPosition == null,
+            weeklyGoalSessions: _weeklyGoal,
+            trainingGoals: _selectedGoals.toList(),
+          );
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      Navigator.of(context).maybePop();
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('Edit Profile')),
+      body: SafeArea(
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.maxContentWidth,
+            ),
+            child: Form(
+              key: _formKey,
+              child: ListView(
+                padding: AppSpacing.screenPadding,
+                children: [
+                  Text(
+                    'USERNAME',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  TextFormField(
+                    key: const Key('edit_profile_username_field'),
+                    controller: _usernameController,
+                    maxLength: ProfileValidation.maxUsernameLength,
+                    decoration: InputDecoration(
+                      hintText: 'Player name (3-20 chars)',
+                      filled: true,
+                      fillColor: isDark
+                          ? AppColors.darkSurface
+                          : AppColors.lightSurface,
+                      border: OutlineInputBorder(
+                        borderRadius: AppSpacing.roundedMd,
+                        borderSide: BorderSide(
+                          color: isDark
+                              ? AppColors.darkOutline
+                              : AppColors.lightOutline,
+                        ),
+                      ),
+                    ),
+                    validator: ProfileValidation.validateUsername,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  Text(
+                    'EMBLEM AVATAR',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: AvatarEmblems.all.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: AppSpacing.sm,
+                          crossAxisSpacing: AppSpacing.sm,
+                          childAspectRatio: 0.9,
+                        ),
+                    itemBuilder: (context, index) {
+                      final emblem = AvatarEmblems.all[index];
+                      final isSelected = emblem.id == _selectedAvatarId;
+                      return InkWell(
+                        key: Key('edit_avatar_${emblem.id}'),
+                        borderRadius: AppSpacing.roundedMd,
+                        onTap: () =>
+                            setState(() => _selectedAvatarId = emblem.id),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: isSelected
+                                ? AppColors.marigold.withValues(alpha: 0.14)
+                                : (isDark
+                                      ? AppColors.darkSurface
+                                      : AppColors.lightSurface),
+                            borderRadius: AppSpacing.roundedMd,
+                            border: Border.all(
+                              color: isSelected
+                                  ? AppColors.marigold
+                                  : (isDark
+                                        ? AppColors.darkOutline
+                                        : AppColors.lightOutline),
+                              width: isSelected ? 2 : 1,
+                            ),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              AvatarEmblemBadge(
+                                avatarId: emblem.id,
+                                size: 40,
+                                selected: isSelected,
+                              ),
+                              const SizedBox(height: AppSpacing.xs),
+                              Text(
+                                emblem.label,
+                                style: AppTypography.chipLabel.copyWith(
+                                  color: secondaryText,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'SKILL LEVEL',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: ProfileValidation.skillLevels.map((level) {
+                      final selected = _selectedSkillLevel == level;
+                      return ChoiceChip(
+                        key: Key('edit_skill_$level'),
+                        label: Text(ProfileLabels.skillLevel(level)),
+                        selected: selected,
+                        selectedColor: AppColors.marigold,
+                        labelStyle: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: selected ? AppColors.deepAubergine : null,
+                        ),
+                        onSelected: (_) =>
+                            setState(() => _selectedSkillLevel = level),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'POSITION (OPTIONAL)',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: ProfileValidation.positions.map((pos) {
+                      final selected = _selectedPosition == pos;
+                      return ChoiceChip(
+                        key: Key('edit_position_$pos'),
+                        label: Text(pos),
+                        selected: selected,
+                        selectedColor: AppColors.marigold,
+                        labelStyle: AppTypography.label.copyWith(
+                          color: selected ? AppColors.deepAubergine : null,
+                        ),
+                        onSelected: (isSel) => setState(
+                          () => _selectedPosition = isSel ? pos : null,
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'WEEKLY GOAL (SESSIONS)',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  BankaiCard(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          key: const Key('edit_goal_decrement'),
+                          onPressed: _weeklyGoal > ProfileValidation.minWeeklyGoal
+                              ? () => setState(() => _weeklyGoal -= 1)
+                              : null,
+                          icon: const Icon(Icons.remove_circle_outline),
+                          color: AppColors.marigold,
+                        ),
+                        Text(
+                          '$_weeklyGoal / week',
+                          key: const Key('edit_goal_value'),
+                          style: AppTypography.titleLarge,
+                        ),
+                        IconButton(
+                          key: const Key('edit_goal_increment'),
+                          onPressed: _weeklyGoal < ProfileValidation.maxWeeklyGoal
+                              ? () => setState(() => _weeklyGoal += 1)
+                              : null,
+                          icon: const Icon(Icons.add_circle_outline),
+                          color: AppColors.marigold,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                  Text(
+                    'TRAINING FOCUS AREAS',
+                    style: AppTypography.label.copyWith(color: secondaryText),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: ProfileValidation.trainingGoalOptions.map((goal) {
+                      final selected = _selectedGoals.contains(goal);
+                      return FilterChip(
+                        key: Key('edit_goal_chip_$goal'),
+                        label: Text(ProfileLabels.trainingGoal(goal)),
+                        selected: selected,
+                        selectedColor: AppColors.marigold,
+                        checkmarkColor: AppColors.deepAubergine,
+                        labelStyle: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: selected ? AppColors.deepAubergine : null,
+                        ),
+                        onSelected: (isSel) {
+                          setState(() {
+                            if (isSel) {
+                              _selectedGoals.add(goal);
+                            } else {
+                              _selectedGoals.remove(goal);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.xxl),
+                  BankaiPrimaryButton(
+                    key: const Key('edit_profile_save_btn'),
+                    label: 'SAVE CHANGES',
+                    icon: Icons.check,
+                    isLoading: _isSaving,
+                    onPressed: _save,
+                  ),
+                  const SizedBox(height: AppSpacing.xl),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

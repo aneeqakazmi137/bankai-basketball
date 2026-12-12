@@ -137,8 +137,9 @@ class HomeDashboardData {
   final HomeChallengePreview? activeChallenge;
   final List<HomeSessionPreview> recentSessions;
 
-  double get levelProgressFraction =>
-      xpToNextLevel <= 0 ? 0.0 : (currentLevelXp / xpToNextLevel).clamp(0.0, 1.0);
+  double get levelProgressFraction => xpToNextLevel <= 0
+      ? 0.0
+      : (currentLevelXp / xpToNextLevel).clamp(0.0, 1.0);
 
   int get totalWeeklyMinutes =>
       weeklyMinutesByDay.fold<int>(0, (sum, m) => sum + m);
@@ -166,7 +167,8 @@ class HomeDashboardData {
       weeklyGoalSessions: weeklyGoalSessions,
       weeklyMinutesByDay: const [0, 0, 0, 0, 0, 0, 0],
       todayIndex: todayIndex.clamp(0, 6),
-      todayWorkout: todayWorkout ??
+      todayWorkout:
+          todayWorkout ??
           const RecommendedWorkoutSummary(
             id: 'handle_foundations',
             title: 'Handle Foundations',
@@ -177,7 +179,8 @@ class HomeDashboardData {
             description:
                 'Build tight ball control, hand speed, and low stance endurance.',
           ),
-      activeChallenge: activeChallenge ??
+      activeChallenge:
+          activeChallenge ??
           const HomeChallengePreview(
             id: 'daily_show_up',
             typeLabel: 'DAILY CHALLENGE',

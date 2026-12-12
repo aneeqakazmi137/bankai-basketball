@@ -31,10 +31,16 @@ void main() {
       final ids = drills.map((d) => d.id).toSet();
       expect(ids.length, drills.length, reason: 'Drill IDs must be unique');
 
-      final counts = <String, int>{for (final cat in expectedCategories) cat: 0};
+      final counts = <String, int>{
+        for (final cat in expectedCategories) cat: 0,
+      };
       for (final drill in drills) {
         expect(expectedCategories, contains(drill.category));
-        expect(['beginner', 'intermediate', 'advanced'], contains(drill.difficulty));
+        expect([
+          'beginner',
+          'intermediate',
+          'advanced',
+        ], contains(drill.difficulty));
         expect(['timed', 'reps'], contains(drill.type));
         expect(['none', 'reps', 'makes'], contains(drill.tracking));
         expect(drill.sets, greaterThanOrEqualTo(1));
@@ -78,7 +84,11 @@ void main() {
         expect(workouts.length, greaterThanOrEqualTo(12));
 
         final ids = workouts.map((w) => w.id).toSet();
-        expect(ids.length, workouts.length, reason: 'Workout IDs must be unique');
+        expect(
+          ids.length,
+          workouts.length,
+          reason: 'Workout IDs must be unique',
+        );
 
         final coveredCategories = <String>{};
         var mixedFullCount = 0;
@@ -87,10 +97,11 @@ void main() {
         for (final template in workouts) {
           expect(template.name, isNotEmpty);
           expect(template.description, isNotEmpty);
-          expect(
-            ['beginner', 'intermediate', 'advanced'],
-            contains(template.difficulty),
-          );
+          expect([
+            'beginner',
+            'intermediate',
+            'advanced',
+          ], contains(template.difficulty));
           expect(template.items, isNotEmpty);
           coveredCategories.add(template.primaryCategory);
 

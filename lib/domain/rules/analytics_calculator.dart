@@ -9,9 +9,7 @@ import 'package:bankai_basketball/domain/rules/streak_calculator.dart';
 ///
 /// Follows PRD section 17.1.
 class AnalyticsCalculator {
-  const AnalyticsCalculator({
-    this.streakCalculator = const StreakCalculator(),
-  });
+  const AnalyticsCalculator({this.streakCalculator = const StreakCalculator()});
 
   final StreakCalculator streakCalculator;
 

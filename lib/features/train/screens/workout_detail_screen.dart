@@ -20,11 +20,7 @@ import 'package:bankai_basketball/features/workout/providers/workout_runner_prov
 ///
 /// Follows PRD section 11.3 / 11.5.
 class WorkoutDetailScreen extends ConsumerWidget {
-  const WorkoutDetailScreen({
-    required this.workoutId,
-    this.workout,
-    super.key,
-  });
+  const WorkoutDetailScreen({required this.workoutId, this.workout, super.key});
 
   final String workoutId;
   final WorkoutTemplate? workout;
@@ -127,7 +123,7 @@ class WorkoutDetailScreen extends ConsumerWidget {
                             const SizedBox(height: AppSpacing.sm),
                             Text(
                               resolvedTemplate.name,
-                              style: AppTypography.headlineMedium.copyWith(
+                              style: AppTypography.headline.copyWith(
                                 fontWeight: FontWeight.w900,
                               ),
                             ),
@@ -194,7 +190,8 @@ class WorkoutDetailScreen extends ConsumerWidget {
 
                       // Drill Sequence
                       BankaiSectionHeader(
-                        title: 'WORKOUT SEQUENCE (${resolvedTemplate.totalDrills})',
+                        title:
+                            'WORKOUT SEQUENCE (${resolvedTemplate.totalDrills})',
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       for (

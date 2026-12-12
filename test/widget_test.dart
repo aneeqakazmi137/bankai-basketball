@@ -19,11 +19,10 @@ void main() {
       await tester.pumpWidget(const ProviderScope(child: BankaiApp()));
       await tester.pumpAndSettle();
 
-      // 1. Verify Home Header and Level/XP section
-      expect(find.text(AppStrings.greetingMorning), findsOneWidget);
+      // 1. Verify Home Header and Level/XP section (default new-user state)
       expect(find.text(AppStrings.defaultPlayerName), findsOneWidget);
-      expect(find.text('LEVEL 3 • SEALED'), findsOneWidget);
-      expect(find.text('180 / 250 XP'), findsOneWidget);
+      expect(find.text('LEVEL 1 • SEALED'), findsOneWidget);
+      expect(find.text('0 / 100 XP'), findsOneWidget);
 
       // 2. Verify Today's Workout Featured Hero Card
       expect(find.text(AppStrings.sectionTodayWorkout), findsOneWidget);
@@ -32,7 +31,6 @@ void main() {
 
       // 3. Verify Training Summary stats
       expect(find.text(AppStrings.sectionTrainingSummary), findsOneWidget);
-      expect(find.text('420'), findsOneWidget);
       expect(find.text(AppStrings.statTotalXp.toUpperCase()), findsOneWidget);
 
       // 4. Navigate to the Train Tab
@@ -46,12 +44,27 @@ void main() {
       expect(find.text('SHOOTING'), findsWidgets);
       expect(find.text('BALL HANDLING'), findsWidgets);
 
-      // Verify drill cards are rendered
+      // Scroll down to drill cards
+      await tester.scrollUntilVisible(
+        find.text('Two-Ball Pound Dribble'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
 
       // 6. Test Category Filter
+      await tester.scrollUntilVisible(
+        find.text('ALL').first,
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('SHOOTING').first);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('One-Hand Form Shooting'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('One-Hand Form Shooting'), findsOneWidget);
       expect(
         find.text('Two-Ball Pound Dribble'),
@@ -59,11 +72,24 @@ void main() {
       ); // Filtered out!
 
       // Reset filter back to ALL
+      await tester.ensureVisible(find.text('ALL').first);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('ALL').first);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Two-Ball Pound Dribble'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
 
       // 7. Test Search Bar filtering
+      await tester.scrollUntilVisible(
+        find.byType(TextField),
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Mikan');
       await tester.pumpAndSettle();
       expect(find.text('Classic Mikan Drill'), findsOneWidget);
@@ -72,6 +98,11 @@ void main() {
       // Clear search
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Two-Ball Pound Dribble'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
 
       // 8. Open Drill Detail Screen

@@ -17,23 +17,25 @@ void main() {
       expect(calculator.totalXpForLevel(30), 23200);
     });
 
-    test('levelForTotalXp handles exact thresholds and just-below boundaries',
-        () {
-      expect(calculator.levelForTotalXp(-10), 1);
-      expect(calculator.levelForTotalXp(0), 1);
-      expect(calculator.levelForTotalXp(99), 1);
-      expect(calculator.levelForTotalXp(100), 2);
-      expect(calculator.levelForTotalXp(249), 2);
-      expect(calculator.levelForTotalXp(250), 3);
-      expect(calculator.levelForTotalXp(699), 4);
-      expect(calculator.levelForTotalXp(700), 5);
-      expect(calculator.levelForTotalXp(2699), 9);
-      expect(calculator.levelForTotalXp(2700), 10);
-      expect(calculator.levelForTotalXp(10449), 19);
-      expect(calculator.levelForTotalXp(10450), 20);
-      expect(calculator.levelForTotalXp(23199), 29);
-      expect(calculator.levelForTotalXp(23200), 30);
-    });
+    test(
+      'levelForTotalXp handles exact thresholds and just-below boundaries',
+      () {
+        expect(calculator.levelForTotalXp(-10), 1);
+        expect(calculator.levelForTotalXp(0), 1);
+        expect(calculator.levelForTotalXp(99), 1);
+        expect(calculator.levelForTotalXp(100), 2);
+        expect(calculator.levelForTotalXp(249), 2);
+        expect(calculator.levelForTotalXp(250), 3);
+        expect(calculator.levelForTotalXp(699), 4);
+        expect(calculator.levelForTotalXp(700), 5);
+        expect(calculator.levelForTotalXp(2699), 9);
+        expect(calculator.levelForTotalXp(2700), 10);
+        expect(calculator.levelForTotalXp(10449), 19);
+        expect(calculator.levelForTotalXp(10450), 20);
+        expect(calculator.levelForTotalXp(23199), 29);
+        expect(calculator.levelForTotalXp(23200), 30);
+      },
+    );
 
     test('rankForLevel maps every rank threshold correctly', () {
       expect(calculator.rankForLevel(1), GamificationConstants.rankSealed);

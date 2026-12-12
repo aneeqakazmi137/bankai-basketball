@@ -197,9 +197,10 @@ class _ChallengeCard extends StatelessWidget {
     final isExpired = item.status == ChallengeStatus.expired;
 
     final periodChipVariant = switch (item.status) {
-      ChallengeStatus.active => item.period == ChallengePeriod.daily
-          ? BankaiChipVariant.intermediate
-          : BankaiChipVariant.category,
+      ChallengeStatus.active =>
+        item.period == ChallengePeriod.daily
+            ? BankaiChipVariant.intermediate
+            : BankaiChipVariant.category,
       ChallengeStatus.completed => BankaiChipVariant.beginner,
       ChallengeStatus.expired => BankaiChipVariant.outline,
     };

@@ -50,7 +50,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _nextStep() {
     if (_currentStep == 1) {
-      final error = ProfileValidation.validateUsername(_usernameController.text);
+      final error = ProfileValidation.validateUsername(
+        _usernameController.text,
+      );
       if (error != null) {
         setState(() => _usernameError = error);
         _identityFormKey.currentState?.validate();
@@ -298,10 +300,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Claim Your Court Name',
-            style: AppTypography.headline,
-          ),
+          Text('Claim Your Court Name', style: AppTypography.headline),
           const SizedBox(height: AppSpacing.xs),
           Text(
             'Pick a player name (3–20 characters) and an emblem avatar.',

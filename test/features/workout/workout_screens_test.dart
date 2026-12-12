@@ -273,7 +273,9 @@ void main() {
         final notifier = container.read(workoutRunnerProvider.notifier);
         notifier.initializeWorkout(timedWorkout);
         notifier.start();
-        final snapshot = container.read(workoutRunnerProvider)!.toSnapshotJson();
+        final snapshot = container
+            .read(workoutRunnerProvider)!
+            .toSnapshotJson();
 
         notifier.clear();
         expect(clearedCount, 1);
@@ -377,7 +379,10 @@ void main() {
         expect(find.text('+5 XP'), findsOneWidget);
         expect(find.text('+6 XP'), findsOneWidget);
         expect(find.byKey(const Key('summary_total_xp')), findsOneWidget);
-        expect(find.byKey(const Key('summary_daily_cap_notice')), findsOneWidget);
+        expect(
+          find.byKey(const Key('summary_daily_cap_notice')),
+          findsOneWidget,
+        );
 
         // Challenge progress & newly unlocked achievements
         await tester.scrollUntilVisible(

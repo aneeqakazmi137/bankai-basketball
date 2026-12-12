@@ -114,7 +114,10 @@ void main() {
       final roundTrip = PlayerProfile.fromJson(original.toJson());
       expect(roundTrip, equals(original));
 
-      final cleared = original.copyWith(clearPosition: true, themeMode: 'light');
+      final cleared = original.copyWith(
+        clearPosition: true,
+        themeMode: 'light',
+      );
       expect(cleared.position, isNull);
       expect(cleared.themeMode, 'light');
       expect(cleared.username, 'CourtPhantom');
@@ -122,85 +125,100 @@ void main() {
   });
 
   group('ProfileRepository implementations', () {
-    test('InMemoryProfileRepository saves, updates, exports, and resets', () async {
-      final repo = InMemoryProfileRepository();
-      expect(await repo.getProfile(), isNull);
+    test(
+      'InMemoryProfileRepository saves, updates, exports, and resets',
+      () async {
+        final repo = InMemoryProfileRepository();
+        expect(await repo.getProfile(), isNull);
 
-      final profile = PlayerProfile(
-        userId: 'u1',
-        username: 'AceHooper',
-        avatarId: 'hoop',
-        skillLevel: 'beginner',
-        weeklyGoalSessions: 3,
-        createdAt: DateTime.utc(2026, 1, 1),
-      );
+        final profile = PlayerProfile(
+          userId: 'u1',
+          username: 'AceHooper',
+          avatarId: 'hoop',
+          skillLevel: 'beginner',
+          weeklyGoalSessions: 3,
+          createdAt: DateTime.utc(2026, 1, 1),
+        );
 
-      await repo.saveProfile(profile);
-      expect((await repo.getProfile())?.username, 'AceHooper');
+        await repo.saveProfile(profile);
+        expect((await repo.getProfile())?.username, 'AceHooper');
 
-      await repo.updateThemeMode('dark');
-      await repo.updateWeeklyGoal(5);
-      final updated = await repo.getProfile();
-      expect(updated?.themeMode, 'dark');
-      expect(updated?.weeklyGoalSessions, 5);
+        await repo.updateThemeMode('dark');
+        await repo.updateWeeklyGoal(5);
+        final updated = await repo.getProfile();
+        expect(updated?.themeMode, 'dark');
+        expect(updated?.weeklyGoalSessions, 5);
 
-      final exported = jsonDecode(
-        await repo.exportDataJson(additionalData: {'sessions': []}),
-      ) as Map<String, dynamic>;
-      expect(exported['app'], 'BANKAI BASKETBALL');
-      expect((exported['profile'] as Map<String, dynamic>)['username'], 'AceHooper');
-      expect(exported['sessions'], isEmpty);
+        final exported =
+            jsonDecode(
+                  await repo.exportDataJson(additionalData: {'sessions': []}),
+                )
+                as Map<String, dynamic>;
+        expect(exported['app'], 'BANKAI BASKETBALL');
+        expect(
+          (exported['profile'] as Map<String, dynamic>)['username'],
+          'AceHooper',
+        );
+        expect(exported['sessions'], isEmpty);
 
-      await repo.resetAllData();
-      expect(await repo.getProfile(), isNull);
-    });
+        await repo.resetAllData();
+        expect(await repo.getProfile(), isNull);
+      },
+    );
 
-    test('InMemoryProfileRepository rejects invalid username or goal', () async {
-      final repo = InMemoryProfileRepository();
-      final badProfile = PlayerProfile(
-        userId: 'u1',
-        username: 'ab',
-        avatarId: 'hoop',
-        skillLevel: 'beginner',
-        weeklyGoalSessions: 3,
-        createdAt: DateTime.utc(2026, 1, 1),
-      );
+    test(
+      'InMemoryProfileRepository rejects invalid username or goal',
+      () async {
+        final repo = InMemoryProfileRepository();
+        final badProfile = PlayerProfile(
+          userId: 'u1',
+          username: 'ab',
+          avatarId: 'hoop',
+          skillLevel: 'beginner',
+          weeklyGoalSessions: 3,
+          createdAt: DateTime.utc(2026, 1, 1),
+        );
 
-      await expectLater(repo.saveProfile(badProfile), throwsArgumentError);
-      await expectLater(repo.updateWeeklyGoal(8), throwsArgumentError);
-      await expectLater(repo.updateThemeMode('invalid'), throwsArgumentError);
-    });
+        await expectLater(repo.saveProfile(badProfile), throwsArgumentError);
+        await expectLater(repo.updateWeeklyGoal(8), throwsArgumentError);
+        await expectLater(repo.updateThemeMode('invalid'), throwsArgumentError);
+      },
+    );
 
-    test('DriftProfileRepository delegates cleanly to storage backend', () async {
-      final backend = _FakeStorageBackend();
-      final repo = DriftProfileRepository(backend);
+    test(
+      'DriftProfileRepository delegates cleanly to storage backend',
+      () async {
+        final backend = _FakeStorageBackend();
+        final repo = DriftProfileRepository(backend);
 
-      final profile = PlayerProfile(
-        userId: 'u2',
-        username: 'DriftPlayer',
-        avatarId: 'crown',
-        skillLevel: 'advanced',
-        position: 'SG',
-        weeklyGoalSessions: 6,
-        createdAt: DateTime.utc(2026, 2, 1),
-      );
+        final profile = PlayerProfile(
+          userId: 'u2',
+          username: 'DriftPlayer',
+          avatarId: 'crown',
+          skillLevel: 'advanced',
+          position: 'SG',
+          weeklyGoalSessions: 6,
+          createdAt: DateTime.utc(2026, 2, 1),
+        );
 
-      await repo.saveProfile(profile);
-      expect((await repo.getProfile())?.username, 'DriftPlayer');
+        await repo.saveProfile(profile);
+        expect((await repo.getProfile())?.username, 'DriftPlayer');
 
-      await repo.updateThemeMode('light');
-      expect((await repo.getProfile())?.themeMode, 'light');
+        await repo.updateThemeMode('light');
+        expect((await repo.getProfile())?.themeMode, 'light');
 
-      await repo.updateWeeklyGoal(2);
-      expect((await repo.getProfile())?.weeklyGoalSessions, 2);
+        await repo.updateWeeklyGoal(2);
+        expect((await repo.getProfile())?.weeklyGoalSessions, 2);
 
-      final exported = jsonDecode(await repo.exportDataJson()) as Map<String, dynamic>;
-      expect(exported['sessions'], isList);
+        final exported =
+            jsonDecode(await repo.exportDataJson()) as Map<String, dynamic>;
+        expect(exported['sessions'], isList);
 
-      await repo.resetAllData();
-      expect(backend.cleared, isTrue);
-      expect(await repo.getProfile(), isNull);
-    });
+        await repo.resetAllData();
+        expect(backend.cleared, isTrue);
+        expect(await repo.getProfile(), isNull);
+      },
+    );
   });
 
   group('Riverpod profileProvider and themeModeProvider', () {

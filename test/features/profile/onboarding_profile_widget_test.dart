@@ -60,10 +60,7 @@ void main() {
     );
     await tester.tap(find.byKey(const Key('onboarding_next_btn')));
     await tester.pumpAndSettle();
-    expect(
-      find.text('Username must be at least 3 characters'),
-      findsWidgets,
-    );
+    expect(find.text('Username must be at least 3 characters'), findsWidgets);
 
     await tester.enterText(
       find.byKey(const Key('onboarding_username_field')),
@@ -100,62 +97,65 @@ void main() {
     expect(saved.weeklyGoalSessions, 4);
   });
 
-  testWidgets('ProfileScreen displays summary and EditProfileScreen updates it', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.0;
-    addTearDown(() {
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
+  testWidgets(
+    'ProfileScreen displays summary and EditProfileScreen updates it',
+    (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
 
-    final repo = InMemoryProfileRepository(
-      initialProfile: PlayerProfile(
-        userId: 'u1',
-        username: 'RimRunner',
-        avatarId: 'blade',
-        skillLevel: 'beginner',
-        position: 'SG',
-        weeklyGoalSessions: 3,
-        trainingGoals: const ['shooting'],
-        createdAt: DateTime.utc(2026, 1, 1),
-      ),
-    );
+      final repo = InMemoryProfileRepository(
+        initialProfile: PlayerProfile(
+          userId: 'u1',
+          username: 'RimRunner',
+          avatarId: 'blade',
+          skillLevel: 'beginner',
+          position: 'SG',
+          weeklyGoalSessions: 3,
+          trainingGoals: const ['shooting'],
+          createdAt: DateTime.utc(2026, 1, 1),
+        ),
+      );
 
-    await tester.pumpWidget(
-      wrapWithApp(
-        repository: repo,
-        themeMode: ThemeMode.light,
-        child: const ProfileScreen(),
-      ),
-    );
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        wrapWithApp(
+          repository: repo,
+          themeMode: ThemeMode.light,
+          child: const ProfileScreen(),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('RimRunner'), findsOneWidget);
-    expect(find.text('Beginner • SG'), findsOneWidget);
+      expect(find.text('RimRunner'), findsOneWidget);
+      expect(find.text('Beginner • SG'), findsOneWidget);
 
-    // Navigate to EditProfileScreen
-    await tester.tap(find.byKey(const Key('profile_edit_btn')));
-    await tester.pumpAndSettle();
+      // Navigate to EditProfileScreen
+      await tester.tap(find.byKey(const Key('profile_edit_btn')));
+      await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const Key('edit_profile_username_field')),
-      'SkyWalker',
-    );
-    await tester.tap(find.byKey(const Key('edit_skill_advanced')));
-    await tester.tap(find.byKey(const Key('edit_goal_increment')));
-    await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('edit_profile_username_field')),
+        'SkyWalker',
+      );
+      await tester.tap(find.byKey(const Key('edit_skill_advanced')));
+      await tester.tap(find.byKey(const Key('edit_goal_increment')));
+      await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(const Key('edit_profile_save_btn')));
-    await tester.tap(find.byKey(const Key('edit_profile_save_btn')));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(
+        find.byKey(const Key('edit_profile_save_btn')),
+      );
+      await tester.tap(find.byKey(const Key('edit_profile_save_btn')));
+      await tester.pumpAndSettle();
 
-    // Returned to ProfileScreen with updated info
-    expect(find.text('SkyWalker'), findsOneWidget);
-    expect(find.text('Advanced • SG'), findsOneWidget);
-    expect((await repo.getProfile())?.weeklyGoalSessions, 4);
-  });
+      // Returned to ProfileScreen with updated info
+      expect(find.text('SkyWalker'), findsOneWidget);
+      expect(find.text('Advanced • SG'), findsOneWidget);
+      expect((await repo.getProfile())?.weeklyGoalSessions, 4);
+    },
+  );
 
   testWidgets('AchievementsScreen renders locked and unlocked badges', (
     tester,
@@ -248,7 +248,11 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('XP & Rank Rules'), findsOneWidget);
       expect(find.text('+10 XP'), findsOneWidget);
-      expect(find.text('250 XP / day'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -250));
+      await tester.pumpAndSettle();
+      expect(find.text('250 XP / DAY'), findsOneWidget);
+      await tester.drag(find.byType(ListView), const Offset(0, -450));
+      await tester.pumpAndSettle();
       expect(find.text('Bankai'), findsOneWidget);
 
       await tester.tap(find.byIcon(Icons.arrow_back));

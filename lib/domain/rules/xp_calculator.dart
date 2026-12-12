@@ -17,10 +17,10 @@ class XpCalculator {
     required bool isFirstQualifyingSessionToday,
     required int workoutXpEarnedToday,
   }) {
-    final safeCompleted = math.max(0, completedDrillsCount);
-    final safeSeconds = math.max(0, activeSeconds);
-    final safeStreak = math.max(0, currentStreak);
-    final safeEarnedToday = math.max(0, workoutXpEarnedToday);
+    final safeCompleted = math.max<int>(0, completedDrillsCount);
+    final safeSeconds = math.max<int>(0, activeSeconds);
+    final safeStreak = math.max<int>(0, currentStreak);
+    final safeEarnedToday = math.max<int>(0, workoutXpEarnedToday);
 
     final drillXp = safeCompleted * GamificationConstants.xpPerCompletedDrill;
 
@@ -31,7 +31,7 @@ class XpCalculator {
 
     final rawTimePoints =
         safeSeconds ~/ GamificationConstants.secondsPerTimeBonusPoint;
-    final timeBonus = math.min(
+    final timeBonus = math.min<int>(
       rawTimePoints,
       GamificationConstants.maxTimeBonusXp,
     );
@@ -39,15 +39,18 @@ class XpCalculator {
     final isQualifying = safeCompleted > 0;
     final streakBonus = (isFirstQualifyingSessionToday && isQualifying)
         ? GamificationConstants.streakBonusMultiplier *
-              math.min(safeStreak, GamificationConstants.maxStreakBonusDays)
+              math.min<int>(
+                safeStreak,
+                GamificationConstants.maxStreakBonusDays,
+              )
         : 0;
 
     final rawTotal = drillXp + completionBonus + timeBonus + streakBonus;
-    final remainingCap = math.max(
+    final remainingCap = math.max<int>(
       0,
       GamificationConstants.dailyWorkoutXpCap - safeEarnedToday,
     );
-    final awardedTotal = math.min(rawTotal, remainingCap);
+    final awardedTotal = math.min<int>(rawTotal, remainingCap);
 
     return XpBreakdown(
       drillXp: drillXp,

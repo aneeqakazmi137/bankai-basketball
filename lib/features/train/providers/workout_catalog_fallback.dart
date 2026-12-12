@@ -5,7 +5,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_quick_court_warmup',
     name: '10-Min Court Activation Warmup',
-    description: 'Fast, joint-friendly warmup combining ankle elasticity, handle rhythm, and close-range form shooting.',
+    description:
+        'Fast, joint-friendly warmup combining ankle elasticity, handle rhythm, and close-range form shooting.',
     primaryCategory: 'athleticism',
     difficulty: 'beginner',
     estimatedMinutes: 10,
@@ -40,7 +41,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_handle_foundations',
     name: 'Handle Foundations',
-    description: 'Build tight ball control, hand speed, and low stance endurance with progressive stationary and combo dribble work.',
+    description:
+        'Build tight ball control, hand speed, and low stance endurance with progressive stationary and combo dribble work.',
     primaryCategory: 'ball_handling',
     difficulty: 'beginner',
     estimatedMinutes: 16,
@@ -82,7 +84,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_shift_pace_handle_lab',
     name: 'Shift & Pace Handle Lab',
-    description: 'High-speed change-of-pace ball handling focused on hesitations, in-and-outs, and breaking press traps.',
+    description:
+        'High-speed change-of-pace ball handling focused on hesitations, in-and-outs, and breaking press traps.',
     primaryCategory: 'ball_handling',
     difficulty: 'advanced',
     estimatedMinutes: 21,
@@ -124,7 +127,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_shooting_mechanics',
     name: 'Spot-Up & Free Throw Precision',
-    description: 'Dial in clean release mechanics, balanced catch-and-shoot footwork, and calm free throw execution.',
+    description:
+        'Dial in clean release mechanics, balanced catch-and-shoot footwork, and calm free throw execution.',
     primaryCategory: 'shooting',
     difficulty: 'beginner',
     estimatedMinutes: 19,
@@ -159,7 +163,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_shot_creator_shootaround',
     name: 'Off-Dribble Shot Creator',
-    description: 'Create separation on the perimeter with pull-ups, step-backs, and corner-to-wing relocation threes.',
+    description:
+        'Create separation on the perimeter with pull-ups, step-backs, and corner-to-wing relocation threes.',
     primaryCategory: 'shooting',
     difficulty: 'advanced',
     estimatedMinutes: 23,
@@ -201,7 +206,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_paint_finisher',
     name: 'Crafty Rim Finisher',
-    description: 'Master ambidextrous touch around the basket with Mikan hooks, Euro-steps, floaters, and baseline reverses.',
+    description:
+        'Master ambidextrous touch around the basket with Mikan hooks, Euro-steps, floaters, and baseline reverses.',
     primaryCategory: 'finishing',
     difficulty: 'intermediate',
     estimatedMinutes: 21,
@@ -243,7 +249,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_floor_general_passing',
     name: 'Solo Floor General Passing Clinic',
-    description: 'Develop crisp, accurate passes off the catch, rebound, and live dribble using wall targets.',
+    description:
+        'Develop crisp, accurate passes off the catch, rebound, and live dribble using wall targets.',
     primaryCategory: 'passing',
     difficulty: 'beginner',
     estimatedMinutes: 14,
@@ -278,7 +285,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_triple_threat_footwork',
     name: 'Triple-Threat Footwork Mastery',
-    description: 'Sharpen pivots, jab steps, catch-stop mechanics, and explosive split-step first steps.',
+    description:
+        'Sharpen pivots, jab steps, catch-stop mechanics, and explosive split-step first steps.',
     primaryCategory: 'footwork',
     difficulty: 'intermediate',
     estimatedMinutes: 19,
@@ -320,7 +328,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_lockdown_perimeter_defense',
     name: 'Lockdown Perimeter Defense',
-    description: 'Build lateral containment speed, controlled closeouts, rapid hip turns, and physical box-out habits.',
+    description:
+        'Build lateral containment speed, controlled closeouts, rapid hip turns, and physical box-out habits.',
     primaryCategory: 'defense',
     difficulty: 'intermediate',
     estimatedMinutes: 21,
@@ -362,7 +371,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_explosive_bounce',
     name: 'Explosive Bounce & First Step',
-    description: 'Plyometric court routine targeting ankle stiffness, lateral bounds, horizontal power, and vertical leap.',
+    description:
+        'Plyometric court routine targeting ankle stiffness, lateral bounds, horizontal power, and vertical leap.',
     primaryCategory: 'athleticism',
     difficulty: 'intermediate',
     estimatedMinutes: 19,
@@ -404,7 +414,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_fourth_quarter_engine',
     name: '4th Quarter Conditioning Engine',
-    description: 'High-output basketball conditioning combining shuttles, combine agility, sideline 17s, and transition dribbles.',
+    description:
+        'High-output basketball conditioning combining shuttles, combine agility, sideline 17s, and transition dribbles.',
     primaryCategory: 'conditioning',
     difficulty: 'advanced',
     estimatedMinutes: 23,
@@ -446,7 +457,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_mixed_complete_guard',
     name: 'Complete Guard Full Session',
-    description: 'Full-court offensive guard session blending tight handle, triple-threat footwork, pull-up shooting, finishing, and free throws.',
+    description:
+        'Full-court offensive guard session blending tight handle, triple-threat footwork, pull-up shooting, finishing, and free throws.',
     primaryCategory: 'mixed',
     difficulty: 'intermediate',
     estimatedMinutes: 27,
@@ -495,7 +507,8 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_mixed_two_way_bankai',
     name: 'Two-Way Bankai Full Session',
-    description: 'Complete two-way game simulation: defensive closeouts, explosive bursts, contested rim finishes, perimeter shooting, and conditioning.',
+    description:
+        'Complete two-way game simulation: defensive closeouts, explosive bursts, contested rim finishes, perimeter shooting, and conditioning.',
     primaryCategory: 'mixed',
     difficulty: 'advanced',
     estimatedMinutes: 29,

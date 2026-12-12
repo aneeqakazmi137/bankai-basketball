@@ -346,9 +346,7 @@ class WorkoutExecutionState {
       primaryCategory: json['primaryCategory'] as String? ?? 'ball_handling',
       difficulty: json['difficulty'] as String? ?? 'beginner',
       goals:
-          (json['goals'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
+          (json['goals'] as List<dynamic>?)?.map((e) => e as String).toList() ??
           const [],
       isCustom: json['isCustom'] as bool? ?? false,
       items: rawItems

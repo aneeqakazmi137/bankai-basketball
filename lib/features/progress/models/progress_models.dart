@@ -86,8 +86,8 @@ class DrillLogSummary {
 
   double? get shootingPercentage =>
       (makes != null && attempts != null && attempts! > 0)
-          ? (makes! / attempts!).clamp(0.0, 1.0)
-          : null;
+      ? (makes! / attempts!).clamp(0.0, 1.0)
+      : null;
 }
 
 class WorkoutHistoryEntry {

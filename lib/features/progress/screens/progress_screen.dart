@@ -148,10 +148,7 @@ class ProgressScreen extends ConsumerWidget {
 }
 
 class _RangeSelector extends StatelessWidget {
-  const _RangeSelector({
-    required this.selected,
-    required this.onChanged,
-  });
+  const _RangeSelector({required this.selected, required this.onChanged});
 
   final ProgressRange selected;
   final ValueChanged<ProgressRange> onChanged;
@@ -557,9 +554,7 @@ class _RecordRow extends StatelessWidget {
               if (subtitle != null)
                 Text(
                   subtitle!,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: secondaryText,
-                  ),
+                  style: AppTypography.bodySmall.copyWith(color: secondaryText),
                 ),
             ],
           ),
@@ -673,11 +668,7 @@ class _WorkoutHistorySection extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 2),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 16,
-                        color: secondaryText,
-                      ),
+                      Icon(Icons.chevron_right, size: 16, color: secondaryText),
                     ],
                   ),
                 ],

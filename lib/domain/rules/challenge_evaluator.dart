@@ -16,10 +16,7 @@ class ChallengeEvaluator {
     required List<SessionAnalyticsRecord> sessions,
   }) {
     return challenges
-        .map(
-          (challenge) =>
-              evaluate(challenge: challenge, sessions: sessions),
-        )
+        .map((challenge) => evaluate(challenge: challenge, sessions: sessions))
         .toList();
   }
 

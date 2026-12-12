@@ -77,7 +77,8 @@ class AchievementEvaluator {
             );
       case GamificationConstants.achievementSpecialist:
         return stats.categoryDrillCounts.values.any(
-          (count) => count >= GamificationConstants.specialistCategoryDrillTarget,
+          (count) =>
+              count >= GamificationConstants.specialistCategoryDrillTarget,
         );
       case GamificationConstants.achievementLevel5:
         return stats.currentLevel >= 5;

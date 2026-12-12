@@ -23,10 +23,11 @@ class ActiveSessionSnapshotNotifier
   }
 }
 
-final activeSessionSnapshotProvider = AsyncNotifierProvider<
-    ActiveSessionSnapshotNotifier, ActiveSessionSnapshot?>(
-  ActiveSessionSnapshotNotifier.new,
-);
+final activeSessionSnapshotProvider =
+    AsyncNotifierProvider<
+      ActiveSessionSnapshotNotifier,
+      ActiveSessionSnapshot?
+    >(ActiveSessionSnapshotNotifier.new);
 
 /// Notifier managing reactive Home dashboard metrics, today's recommendation,
 /// weekly activity strip, active challenge preview, and recent sessions.
@@ -34,9 +35,7 @@ class HomeDashboardNotifier extends AsyncNotifier<HomeDashboardData> {
   @override
   Future<HomeDashboardData> build() async {
     final now = DateTime.now();
-    return HomeDashboardData.empty(
-      todayIndex: (now.weekday - 1).clamp(0, 6),
-    );
+    return HomeDashboardData.empty(todayIndex: (now.weekday - 1).clamp(0, 6));
   }
 
   void setDashboardData(HomeDashboardData data) {
@@ -51,5 +50,5 @@ class HomeDashboardNotifier extends AsyncNotifier<HomeDashboardData> {
 
 final homeDashboardProvider =
     AsyncNotifierProvider<HomeDashboardNotifier, HomeDashboardData>(
-  HomeDashboardNotifier.new,
-);
+      HomeDashboardNotifier.new,
+    );

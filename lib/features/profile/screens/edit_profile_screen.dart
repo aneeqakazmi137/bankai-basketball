@@ -251,7 +251,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       children: [
                         IconButton(
                           key: const Key('edit_goal_decrement'),
-                          onPressed: _weeklyGoal > ProfileValidation.minWeeklyGoal
+                          onPressed:
+                              _weeklyGoal > ProfileValidation.minWeeklyGoal
                               ? () => setState(() => _weeklyGoal -= 1)
                               : null,
                           icon: const Icon(Icons.remove_circle_outline),
@@ -264,7 +265,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         ),
                         IconButton(
                           key: const Key('edit_goal_increment'),
-                          onPressed: _weeklyGoal < ProfileValidation.maxWeeklyGoal
+                          onPressed:
+                              _weeklyGoal < ProfileValidation.maxWeeklyGoal
                               ? () => setState(() => _weeklyGoal += 1)
                               : null,
                           icon: const Icon(Icons.add_circle_outline),

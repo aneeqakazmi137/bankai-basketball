@@ -121,7 +121,10 @@ class WorkoutRunner {
 
       final resolvedAttempts = hasShootingData ? updatedAttempts : null;
       final resolvedMakes = hasShootingData
-          ? updatedMakes.clamp(0, updatedAttempts > 0 ? updatedAttempts : updatedMakes)
+          ? updatedMakes.clamp(
+              0,
+              updatedAttempts > 0 ? updatedAttempts : updatedMakes,
+            )
           : null;
 
       final plannedTarget = item.drill.type == 'timed'

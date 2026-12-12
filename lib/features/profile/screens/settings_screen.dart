@@ -497,9 +497,7 @@ class _TypedResetConfirmDialogState extends State<_TypedResetConfirmDialog> {
         ),
         ElevatedButton(
           key: const Key('reset_final_confirm_btn'),
-          onPressed: _canConfirm
-              ? () => Navigator.of(context).pop(true)
-              : null,
+          onPressed: _canConfirm ? () => Navigator.of(context).pop(true) : null,
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.error,
             foregroundColor: Theme.of(context).colorScheme.onError,

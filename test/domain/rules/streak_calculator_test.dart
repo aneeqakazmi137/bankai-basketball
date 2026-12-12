@@ -97,29 +97,31 @@ void main() {
       expect(result.bestStreak, 5);
     });
 
-    test('deduplicates repeated dates and ignores unsorted/future/invalid dates',
-        () {
-      final result = calculator.calculate(
-        activeLocalDates: [
-          '2026-11-22',
-          '2026-11-20',
+    test(
+      'deduplicates repeated dates and ignores unsorted/future/invalid dates',
+      () {
+        final result = calculator.calculate(
+          activeLocalDates: [
+            '2026-11-22',
+            '2026-11-20',
+            '2026-11-22',
+            '2026-11-21',
+            '2026-11-25', // future date
+            'invalid-date',
+            '2026-02-30', // impossible calendar date
+          ],
+          todayLocalDate: '2026-11-22',
+        );
+
+        expect(result.currentStreak, 3);
+        expect(result.bestStreak, 3);
+        expect(result.distinctActiveDates, [
           '2026-11-22',
           '2026-11-21',
-          '2026-11-25', // future date
-          'invalid-date',
-          '2026-02-30', // impossible calendar date
-        ],
-        todayLocalDate: '2026-11-22',
-      );
-
-      expect(result.currentStreak, 3);
-      expect(result.bestStreak, 3);
-      expect(result.distinctActiveDates, [
-        '2026-11-22',
-        '2026-11-21',
-        '2026-11-20',
-      ]);
-    });
+          '2026-11-20',
+        ]);
+      },
+    );
 
     test('returns zeros when todayLocalDate is invalid', () {
       final result = calculator.calculate(

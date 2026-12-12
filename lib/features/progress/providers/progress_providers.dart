@@ -11,8 +11,8 @@ class ProgressRangeNotifier extends Notifier<ProgressRange> {
 
 final progressRangeProvider =
     NotifierProvider<ProgressRangeNotifier, ProgressRange>(
-  ProgressRangeNotifier.new,
-);
+      ProgressRangeNotifier.new,
+    );
 
 /// Reactive analytics data provider keyed/reactive to [progressRangeProvider].
 ///
@@ -37,12 +37,14 @@ class ProgressAnalyticsNotifier extends AsyncNotifier<ProgressAnalyticsData> {
 
 final progressAnalyticsProvider =
     AsyncNotifierProvider<ProgressAnalyticsNotifier, ProgressAnalyticsData>(
-  ProgressAnalyticsNotifier.new,
-);
+      ProgressAnalyticsNotifier.new,
+    );
 
 /// Lookup provider for a single workout session detail by [sessionId].
-final sessionDetailProvider =
-    Provider.family<WorkoutHistoryEntry?, String>((ref, sessionId) {
+final sessionDetailProvider = Provider.family<WorkoutHistoryEntry?, String>((
+  ref,
+  sessionId,
+) {
   final analytics = ref.watch(progressAnalyticsProvider).value;
   if (analytics == null) return null;
   for (final entry in analytics.workoutHistory) {

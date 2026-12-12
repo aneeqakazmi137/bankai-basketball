@@ -70,20 +70,23 @@ void main() {
       expect(recommended.first.id, 'wk_b');
     });
 
-    test('applies heavy repeat penalty to the immediately previous workout', () {
-      final w1 = makeWorkout(id: 'wk_1', category: 'shooting');
-      final w2 = makeWorkout(id: 'wk_2', category: 'finishing');
+    test(
+      'applies heavy repeat penalty to the immediately previous workout',
+      () {
+        final w1 = makeWorkout(id: 'wk_1', category: 'shooting');
+        final w2 = makeWorkout(id: 'wk_2', category: 'finishing');
 
-      final scored = recommender.scoreWorkouts(
-        workouts: [w1, w2],
-        skillLevel: 'intermediate',
-        recentWorkoutIds: const ['wk_1'],
-        now: now,
-      );
+        final scored = recommender.scoreWorkouts(
+          workouts: [w1, w2],
+          skillLevel: 'intermediate',
+          recentWorkoutIds: const ['wk_1'],
+          now: now,
+        );
 
-      expect(scored.first.workout.id, 'wk_2');
-      expect(scored.last.repeatPenalty, -12.0);
-    });
+        expect(scored.first.workout.id, 'wk_2');
+        expect(scored.last.repeatPenalty, -12.0);
+      },
+    );
 
     test('scores level fit and goal alignment when recency ties', () {
       final exact = makeWorkout(
@@ -109,19 +112,22 @@ void main() {
       expect(recommended.first.id, 'wk_exact');
     });
 
-    test('uses deterministic tie-break by ascending id when scores are equal', () {
-      final wZ = makeWorkout(id: 'wk_z', category: 'passing');
-      final wA = makeWorkout(id: 'wk_a', category: 'defense');
-      final wM = makeWorkout(id: 'wk_m', category: 'footwork');
+    test(
+      'uses deterministic tie-break by ascending id when scores are equal',
+      () {
+        final wZ = makeWorkout(id: 'wk_z', category: 'passing');
+        final wA = makeWorkout(id: 'wk_a', category: 'defense');
+        final wM = makeWorkout(id: 'wk_m', category: 'footwork');
 
-      final recommended = recommender.recommend(
-        workouts: [wZ, wA, wM],
-        skillLevel: 'intermediate',
-        now: now,
-      );
+        final recommended = recommender.recommend(
+          workouts: [wZ, wA, wM],
+          skillLevel: 'intermediate',
+          now: now,
+        );
 
-      expect(recommended.map((w) => w.id).toList(), ['wk_a', 'wk_m', 'wk_z']);
-    });
+        expect(recommended.map((w) => w.id).toList(), ['wk_a', 'wk_m', 'wk_z']);
+      },
+    );
 
     test('mixed workouts average recency across covered categories', () {
       final mixed = makeWorkout(

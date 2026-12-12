@@ -110,107 +110,110 @@ void main() {
       expect(rotatedPick.id, isNot(firstPick.id));
     });
 
-    test('picks least-trained category in last 14 days with canonical tiebreak',
-        () {
-      final today = DateTime(2026, 11, 22);
-      final sessions = [
-        SessionAnalyticsRecord(
-          id: 's1',
-          localDate: '2026-11-21',
-          status: 'completed',
-          activeSeconds: 600,
-          drillsCompleted: 7,
-          xpEarned: 90,
-          drillResults: [
-            for (final cat in GamificationConstants.allCategories)
-              if (cat != 'footwork')
-                DrillAnalyticsRecord(
-                  drillId: 'd_$cat',
-                  drillName: cat,
-                  category: cat,
-                  status: 'completed',
-                  activeSeconds: 60,
-                ),
-          ],
-        ),
-        // Older than 14 days should be ignored
-        const SessionAnalyticsRecord(
-          id: 's_old',
-          localDate: '2026-11-01',
-          status: 'completed',
-          activeSeconds: 300,
-          drillsCompleted: 3,
-          xpEarned: 50,
-          drillResults: [
-            DrillAnalyticsRecord(
-              drillId: 'd_fw',
-              drillName: 'Footwork',
-              category: 'footwork',
-              status: 'completed',
-              activeSeconds: 100,
-            ),
-          ],
-        ),
-      ];
+    test(
+      'picks least-trained category in last 14 days with canonical tiebreak',
+      () {
+        final today = DateTime(2026, 11, 22);
+        final sessions = [
+          SessionAnalyticsRecord(
+            id: 's1',
+            localDate: '2026-11-21',
+            status: 'completed',
+            activeSeconds: 600,
+            drillsCompleted: 7,
+            xpEarned: 90,
+            drillResults: [
+              for (final cat in GamificationConstants.allCategories)
+                if (cat != 'footwork')
+                  DrillAnalyticsRecord(
+                    drillId: 'd_$cat',
+                    drillName: cat,
+                    category: cat,
+                    status: 'completed',
+                    activeSeconds: 60,
+                  ),
+            ],
+          ),
+          // Older than 14 days should be ignored
+          const SessionAnalyticsRecord(
+            id: 's_old',
+            localDate: '2026-11-01',
+            status: 'completed',
+            activeSeconds: 300,
+            drillsCompleted: 3,
+            xpEarned: 50,
+            drillResults: [
+              DrillAnalyticsRecord(
+                drillId: 'd_fw',
+                drillName: 'Footwork',
+                category: 'footwork',
+                status: 'completed',
+                activeSeconds: 100,
+              ),
+            ],
+          ),
+        ];
 
-      expect(
-        scheduler.pickLeastTrainedCategory(
-          today: today,
-          recentSessions: sessions,
-        ),
-        'footwork',
-      );
+        expect(
+          scheduler.pickLeastTrainedCategory(
+            today: today,
+            recentSessions: sessions,
+          ),
+          'footwork',
+        );
 
-      // Tie break when all categories have 0 drills -> first canonical category
-      expect(
-        scheduler.pickLeastTrainedCategory(
-          today: today,
+        // Tie break when all categories have 0 drills -> first canonical category
+        expect(
+          scheduler.pickLeastTrainedCategory(today: today, recentSessions: []),
+          GamificationConstants.allCategories.first,
+        );
+      },
+    );
+
+    test(
+      'ensureCurrent generates 1 daily + 2 weekly challenges and is idempotent',
+      () {
+        final now = DateTime(2026, 11, 22, 10, 30);
+        final created = scheduler.ensureCurrent(
+          now: now,
+          templates: templates,
+          existingInstances: [],
           recentSessions: [],
-        ),
-        GamificationConstants.allCategories.first,
-      );
-    });
+        );
 
-    test('ensureCurrent generates 1 daily + 2 weekly challenges and is idempotent',
-        () {
-      final now = DateTime(2026, 11, 22, 10, 30);
-      final created = scheduler.ensureCurrent(
-        now: now,
-        templates: templates,
-        existingInstances: [],
-        recentSessions: [],
-      );
+        expect(created.length, 3);
+        expect(
+          created
+              .where((c) => c.period == GamificationConstants.periodDaily)
+              .length,
+          1,
+        );
+        final weeklies = created
+            .where((c) => c.period == GamificationConstants.periodWeekly)
+            .toList();
+        expect(weeklies.length, 2);
+        expect(
+          weeklies.any(
+            (c) => c.metric == GamificationConstants.metricCategoryDrills,
+          ),
+          isTrue,
+        );
+        expect(
+          weeklies.any(
+            (c) => c.metric != GamificationConstants.metricCategoryDrills,
+          ),
+          isTrue,
+        );
 
-      expect(created.length, 3);
-      expect(
-        created.where((c) => c.period == GamificationConstants.periodDaily).length,
-        1,
-      );
-      final weeklies = created
-          .where((c) => c.period == GamificationConstants.periodWeekly)
-          .toList();
-      expect(weeklies.length, 2);
-      expect(
-        weeklies.any(
-          (c) => c.metric == GamificationConstants.metricCategoryDrills,
-        ),
-        isTrue,
-      );
-      expect(
-        weeklies.any(
-          (c) => c.metric != GamificationConstants.metricCategoryDrills,
-        ),
-        isTrue,
-      );
-
-      final secondCall = scheduler.ensureCurrent(
-        now: now,
-        templates: templates,
-        existingInstances: created,
-        recentSessions: [],
-      );
-      expect(secondCall, isEmpty);
-    });
+        final secondCall = scheduler.ensureCurrent(
+          now: now,
+          templates: templates,
+          existingInstances: created,
+          recentSessions: [],
+        );
+        expect(secondCall, isEmpty);
+      },
+    );
   });
 
   group('ChallengeEvaluator', () {
@@ -429,10 +432,7 @@ void main() {
         completedAt: DateTime(2026, 11, 20),
       );
       expect(
-        evaluator.isExpired(
-          challenge: completed,
-          todayLocalDate: '2026-11-23',
-        ),
+        evaluator.isExpired(challenge: completed, todayLocalDate: '2026-11-23'),
         isFalse,
       );
     });

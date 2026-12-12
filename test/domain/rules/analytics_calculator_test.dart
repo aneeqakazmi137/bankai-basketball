@@ -139,9 +139,7 @@ void main() {
       expect(all.totalXp, 500);
 
       // Personal records across all history
-      final prByType = {
-        for (final pr in all.personalRecords) pr.type: pr,
-      };
+      final prByType = {for (final pr in all.personalRecords) pr.type: pr};
       expect(prByType['best_reps']?.value, 80);
       expect(prByType['best_reps']?.drillId, 'd_handle');
       expect(prByType['best_shooting_pct']?.value, closeTo(80.0, 0.01));

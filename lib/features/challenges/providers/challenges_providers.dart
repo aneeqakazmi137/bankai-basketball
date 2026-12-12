@@ -22,5 +22,5 @@ class ChallengesNotifier extends AsyncNotifier<ChallengesState> {
 
 final challengesProvider =
     AsyncNotifierProvider<ChallengesNotifier, ChallengesState>(
-  ChallengesNotifier.new,
-);
+      ChallengesNotifier.new,
+    );

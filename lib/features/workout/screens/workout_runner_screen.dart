@@ -266,11 +266,7 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
                   Expanded(
                     child: AnimatedSwitcher(
                       duration: const Duration(milliseconds: 250),
-                      child: _buildPhaseContent(
-                        context,
-                        state,
-                        currentItem,
-                      ),
+                      child: _buildPhaseContent(context, state, currentItem),
                     ),
                   ),
                 ],
@@ -313,10 +309,7 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
     return _buildActiveDrillView(context, state, currentItem);
   }
 
-  Widget _buildPreviewView(
-    BuildContext context,
-    WorkoutExecutionState state,
-  ) {
+  Widget _buildPreviewView(BuildContext context, WorkoutExecutionState state) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
@@ -370,10 +363,7 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
     );
   }
 
-  Widget _buildPausedView(
-    BuildContext context,
-    WorkoutExecutionState state,
-  ) {
+  Widget _buildPausedView(BuildContext context, WorkoutExecutionState state) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xl),
@@ -541,7 +531,9 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
               )
             else
               BankaiPrimaryButton(
-                label: tracksMakes ? 'LOG SHOTS & COMPLETE' : 'COMPLETE SET EARLY',
+                label: tracksMakes
+                    ? 'LOG SHOTS & COMPLETE'
+                    : 'COMPLETE SET EARLY',
                 icon: Icons.check,
                 onPressed: () => _handleCompleteSet(context, state, item),
               ),

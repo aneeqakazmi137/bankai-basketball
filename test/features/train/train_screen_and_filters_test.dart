@@ -12,19 +12,22 @@ import 'package:bankai_basketball/features/train/widgets/drill_animation_demonst
 
 void main() {
   group('Train Tab - Extended Filters & Providers', () {
-    test('drillsByCategoryCountProvider reports >= 5 drills in all 8 categories', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'drillsByCategoryCountProvider reports >= 5 drills in all 8 categories',
+      () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      final counts = container.read(drillsByCategoryCountProvider);
-      for (final cat in kSkillCategories) {
-        expect(
-          counts[cat.id] ?? 0,
-          greaterThanOrEqualTo(5),
-          reason: '${cat.id} should have at least 5 drills',
-        );
-      }
-    });
+        final counts = container.read(drillsByCategoryCountProvider);
+        for (final cat in kSkillCategories) {
+          expect(
+            counts[cat.id] ?? 0,
+            greaterThanOrEqualTo(5),
+            reason: '${cat.id} should have at least 5 drills',
+          );
+        }
+      },
+    );
 
     test('soloOnlyFilterProvider excludes partner-only drills', () {
       final container = ProviderContainer();
@@ -39,56 +42,62 @@ void main() {
       expect(soloDrills.every((d) => d.solo), isTrue);
     });
 
-    test('selectedEquipmentFilterProvider filters drills and workouts accurately', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'selectedEquipmentFilterProvider filters drills and workouts accurately',
+      () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      container
-          .read(selectedEquipmentFilterProvider.notifier)
-          .setEquipment('wall');
-      final wallDrills = container.read(filteredDrillsProvider);
-      expect(wallDrills, isNotEmpty);
-      for (final d in wallDrills) {
-        expect(d.equipment, contains('wall'));
-      }
+        container
+            .read(selectedEquipmentFilterProvider.notifier)
+            .setEquipment('wall');
+        final wallDrills = container.read(filteredDrillsProvider);
+        expect(wallDrills, isNotEmpty);
+        for (final d in wallDrills) {
+          expect(d.equipment, contains('wall'));
+        }
 
-      container
-          .read(selectedEquipmentFilterProvider.notifier)
-          .setEquipment('none');
-      final noGearDrills = container.read(filteredDrillsProvider);
-      expect(noGearDrills, isNotEmpty);
-      for (final d in noGearDrills) {
-        expect(d.equipment, equals(['none']));
-      }
-    });
+        container
+            .read(selectedEquipmentFilterProvider.notifier)
+            .setEquipment('none');
+        final noGearDrills = container.read(filteredDrillsProvider);
+        expect(noGearDrills, isNotEmpty);
+        for (final d in noGearDrills) {
+          expect(d.equipment, equals(['none']));
+        }
+      },
+    );
 
-    test('selectedDurationFilterProvider filters drills and workouts by bucket', () {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'selectedDurationFilterProvider filters drills and workouts by bucket',
+      () {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      container
-          .read(selectedDurationFilterProvider.notifier)
-          .setDuration('short');
-      final shortDrills = container.read(filteredDrillsProvider);
-      final shortWorkouts = container.read(filteredWorkoutsProvider);
-      expect(shortDrills, isNotEmpty);
-      expect(shortWorkouts, isNotEmpty);
-      for (final d in shortDrills) {
-        expect(d.estimatedMinutes, lessThanOrEqualTo(3));
-      }
-      for (final w in shortWorkouts) {
-        expect(w.estimatedMinutes, lessThanOrEqualTo(15));
-      }
+        container
+            .read(selectedDurationFilterProvider.notifier)
+            .setDuration('short');
+        final shortDrills = container.read(filteredDrillsProvider);
+        final shortWorkouts = container.read(filteredWorkoutsProvider);
+        expect(shortDrills, isNotEmpty);
+        expect(shortWorkouts, isNotEmpty);
+        for (final d in shortDrills) {
+          expect(d.estimatedMinutes, lessThanOrEqualTo(3));
+        }
+        for (final w in shortWorkouts) {
+          expect(w.estimatedMinutes, lessThanOrEqualTo(15));
+        }
 
-      container
-          .read(selectedDurationFilterProvider.notifier)
-          .setDuration('long');
-      final longWorkouts = container.read(filteredWorkoutsProvider);
-      expect(longWorkouts, isNotEmpty);
-      for (final w in longWorkouts) {
-        expect(w.estimatedMinutes, greaterThanOrEqualTo(23));
-      }
-    });
+        container
+            .read(selectedDurationFilterProvider.notifier)
+            .setDuration('long');
+        final longWorkouts = container.read(filteredWorkoutsProvider);
+        expect(longWorkouts, isNotEmpty);
+        for (final w in longWorkouts) {
+          expect(w.estimatedMinutes, greaterThanOrEqualTo(23));
+        }
+      },
+    );
 
     test('recommendedWorkoutsProvider returns top scored workouts', () {
       final container = ProviderContainer();
@@ -175,7 +184,9 @@ void main() {
         });
 
         await tester.pumpWidget(
-          wrapWithApp(const WorkoutDetailScreen(workoutId: 'wk_handle_foundations')),
+          wrapWithApp(
+            const WorkoutDetailScreen(workoutId: 'wk_handle_foundations'),
+          ),
         );
         await tester.pumpAndSettle();
 

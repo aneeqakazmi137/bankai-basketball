@@ -54,9 +54,21 @@ class MinutesBarChart extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _GridLine(label: '${scaleMax}m', color: gridColor, textColor: secondaryText),
-                    _GridLine(label: '${(scaleMax / 2).round()}m', color: gridColor, textColor: secondaryText),
-                    _GridLine(label: '0m', color: gridColor, textColor: secondaryText),
+                    _GridLine(
+                      label: '${scaleMax}m',
+                      color: gridColor,
+                      textColor: secondaryText,
+                    ),
+                    _GridLine(
+                      label: '${(scaleMax / 2).round()}m',
+                      color: gridColor,
+                      textColor: secondaryText,
+                    ),
+                    _GridLine(
+                      label: '0m',
+                      color: gridColor,
+                      textColor: secondaryText,
+                    ),
                   ],
                 ),
               ),
@@ -71,7 +83,11 @@ class MinutesBarChart extends StatelessWidget {
                     final ratio = val > 0
                         ? (val / scaleMax).clamp(0.1, 1.0)
                         : 0.04;
-                    final barHeight = chartHeight * ratio;
+                    final maxBarHeight = (chartHeight - 14).clamp(
+                      24.0,
+                      chartHeight,
+                    );
+                    final barHeight = maxBarHeight * ratio;
 
                     return Expanded(
                       child: Column(

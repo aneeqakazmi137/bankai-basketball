@@ -26,23 +26,25 @@ void main() {
       expect(result.remainingDailyCapAfter, 250 - 96);
     });
 
-    test('partial workout omits completion bonus but keeps drill and time XP',
-        () {
-      final result = calculator.calculate(
-        completedDrillsCount: 4,
-        isPartial: true,
-        activeSeconds: 600,
-        currentStreak: 2,
-        isFirstQualifyingSessionToday: true,
-        workoutXpEarnedToday: 0,
-      );
+    test(
+      'partial workout omits completion bonus but keeps drill and time XP',
+      () {
+        final result = calculator.calculate(
+          completedDrillsCount: 4,
+          isPartial: true,
+          activeSeconds: 600,
+          currentStreak: 2,
+          isFirstQualifyingSessionToday: true,
+          workoutXpEarnedToday: 0,
+        );
 
-      expect(result.drillXp, 40);
-      expect(result.completionBonus, 0);
-      expect(result.timeBonus, 5);
-      expect(result.streakBonus, 4);
-      expect(result.awardedTotal, 49);
-    });
+        expect(result.drillXp, 40);
+        expect(result.completionBonus, 0);
+        expect(result.timeBonus, 5);
+        expect(result.streakBonus, 4);
+        expect(result.awardedTotal, 49);
+      },
+    );
 
     test('zero completed drills awards no completion or streak bonus', () {
       final result = calculator.calculate(

@@ -20,9 +20,7 @@ class ChallengeScheduler {
     final toCreate = <ChallengeInstanceSpec>[];
     final today = DateTime.utc(now.year, now.month, now.day);
     final dateKey = formatDateKey(today);
-    final yesterdayKey = formatDateKey(
-      today.subtract(const Duration(days: 1)),
-    );
+    final yesterdayKey = formatDateKey(today.subtract(const Duration(days: 1)));
     final weekKey = formatWeekKey(today);
     final bounds = weekBounds(today);
 
@@ -224,10 +222,7 @@ class ChallengeScheduler {
     final utcDate = DateTime.utc(date.year, date.month, date.day);
     final monday = utcDate.subtract(Duration(days: utcDate.weekday - 1));
     final sunday = monday.add(const Duration(days: 6));
-    return (
-      startDate: formatDateKey(monday),
-      endDate: formatDateKey(sunday),
-    );
+    return (startDate: formatDateKey(monday), endDate: formatDateKey(sunday));
   }
 
   /// Stable FNV-1a 32-bit hash returning a non-negative integer.

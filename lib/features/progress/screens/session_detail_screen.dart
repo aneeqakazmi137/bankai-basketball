@@ -33,8 +33,7 @@ class SessionDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final entry =
-        initialEntry ?? ref.watch(sessionDetailProvider(sessionId));
+    final entry = initialEntry ?? ref.watch(sessionDetailProvider(sessionId));
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
@@ -53,8 +52,7 @@ class SessionDetailScreen extends ConsumerWidget {
                 ? const BankaiEmptyState(
                     icon: Icons.history,
                     title: 'Session not found',
-                    description:
-                        'This workout session could not be loaded.',
+                    description: 'This workout session could not be loaded.',
                   )
                 : ListView(
                     padding: AppSpacing.screenPadding,
@@ -93,8 +91,9 @@ class SessionDetailScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              DateFormat('EEEE, MMM d • h:mm a')
-                                  .format(entry.startedAt),
+                              DateFormat(
+                                'EEEE, MMM d • h:mm a',
+                              ).format(entry.startedAt),
                               style: AppTypography.bodySmall.copyWith(
                                 color: secondaryText,
                               ),

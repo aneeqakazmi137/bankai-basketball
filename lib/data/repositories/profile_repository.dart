@@ -98,7 +98,7 @@ class InMemoryProfileRepository implements ProfileRepository {
       'schemaVersion': 1,
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'profile': _profile?.toJson(),
-      if (additionalData != null) ...additionalData,
+      ...?additionalData,
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }
@@ -158,7 +158,7 @@ class DriftProfileRepository implements ProfileRepository {
       'exportedAt': DateTime.now().toUtc().toIso8601String(),
       'profile': profile?.toJson(),
       ...dbTables,
-      if (additionalData != null) ...additionalData,
+      ...?additionalData,
     };
     return const JsonEncoder.withIndent('  ').convert(payload);
   }

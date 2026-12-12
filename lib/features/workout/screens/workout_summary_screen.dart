@@ -198,10 +198,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                             _buildSectionTitle('NEW ACHIEVEMENTS UNLOCKED'),
                             const SizedBox(height: AppSpacing.sm),
                             ...unlockedAchievements.map(
-                              (achievement) => _buildAchievementCard(
-                                achievement,
-                                isDark,
-                              ),
+                              (achievement) =>
+                                  _buildAchievementCard(achievement, isDark),
                             ),
                           ],
 

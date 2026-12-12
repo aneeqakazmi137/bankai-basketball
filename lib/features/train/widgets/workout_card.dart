@@ -113,21 +113,18 @@ class WorkoutCard extends StatelessWidget {
                     color: secondaryTextColor,
                   ),
                   const SizedBox(width: 3),
-                  Text(
-                    '${workout.estimatedMinutes}m',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: secondaryTextColor,
-                      fontWeight: FontWeight.w600,
+                  Expanded(
+                    child: Text(
+                      '${workout.estimatedMinutes}m • ${workout.totalDrills} drills',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: secondaryTextColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '• ${workout.totalDrills} drills',
-                    style: AppTypography.bodySmall.copyWith(
-                      color: secondaryTextColor,
-                    ),
-                  ),
-                  const Spacer(),
+                  const SizedBox(width: 6),
                   BankaiChip(
                     label: workout.difficulty.substring(0, 3),
                     variant: _getDifficultyVariant(workout.difficulty),

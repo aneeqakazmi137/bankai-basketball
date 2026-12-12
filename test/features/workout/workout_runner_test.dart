@@ -381,32 +381,35 @@ void main() {
       },
     );
 
-    test('snapshot round-trip preserves timed countdown state and completed results', () {
-      final runner = WorkoutRunner(WorkoutExecutionState.initial(workout));
-      final t0 = DateTime(2026, 1, 1, 10, 0, 0);
-      runner.startWorkout(now: t0);
-      runner.completeSet(now: t0.add(const Duration(seconds: 30)));
-      runner.skipRest(now: t0.add(const Duration(seconds: 50)));
-      runner.completeSet(now: t0.add(const Duration(seconds: 80)));
-      runner.skipRest(now: t0.add(const Duration(seconds: 100)));
-      runner.startTimedSet(now: t0.add(const Duration(seconds: 100)));
+    test(
+      'snapshot round-trip preserves timed countdown state and completed results',
+      () {
+        final runner = WorkoutRunner(WorkoutExecutionState.initial(workout));
+        final t0 = DateTime(2026, 1, 1, 10, 0, 0);
+        runner.startWorkout(now: t0);
+        runner.completeSet(now: t0.add(const Duration(seconds: 30)));
+        runner.skipRest(now: t0.add(const Duration(seconds: 50)));
+        runner.completeSet(now: t0.add(const Duration(seconds: 80)));
+        runner.skipRest(now: t0.add(const Duration(seconds: 100)));
+        runner.startTimedSet(now: t0.add(const Duration(seconds: 100)));
 
-      final savedAt = t0.add(const Duration(seconds: 110));
-      final snapshot = runner.state.toSnapshotJson(savedAt: savedAt);
-      final restored = WorkoutExecutionState.fromSnapshotJson(
-        snapshot,
-        now: savedAt.add(const Duration(seconds: 30)),
-      );
+        final savedAt = t0.add(const Duration(seconds: 110));
+        final snapshot = runner.state.toSnapshotJson(savedAt: savedAt);
+        final restored = WorkoutExecutionState.fromSnapshotJson(
+          snapshot,
+          now: savedAt.add(const Duration(seconds: 30)),
+        );
 
-      expect(restored, isNotNull);
-      expect(restored!.phase, WorkoutPhase.paused);
-      expect(restored.previousPhase, WorkoutPhase.drillActive);
-      expect(restored.currentDrillIndex, 1);
-      expect(restored.results.length, 1);
-      expect(restored.results.first.drillId, 'd1_timed');
-      expect(restored.isTimedSetRunning, isTrue);
-      expect(restored.setTargetEndTime, isNotNull);
-    });
+        expect(restored, isNotNull);
+        expect(restored!.phase, WorkoutPhase.paused);
+        expect(restored.previousPhase, WorkoutPhase.drillActive);
+        expect(restored.currentDrillIndex, 1);
+        expect(restored.results.length, 1);
+        expect(restored.results.first.drillId, 'd1_timed');
+        expect(restored.isTimedSetRunning, isTrue);
+        expect(restored.setTargetEndTime, isNotNull);
+      },
+    );
 
     test('isSnapshotStale detects >24h snapshots and invalid timestamps', () {
       final runner = WorkoutRunner(WorkoutExecutionState.initial(workout));

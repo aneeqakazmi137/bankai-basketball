@@ -172,9 +172,9 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
               label: 'LOG & COMPLETE SET',
               icon: Icons.check_circle_outline,
               onPressed: () {
-                Navigator.of(context).pop(
-                  ShootingLogResult(makes: _makes, attempts: _attempts),
-                );
+                Navigator.of(
+                  context,
+                ).pop(ShootingLogResult(makes: _makes, attempts: _attempts));
               },
             ),
             const SizedBox(height: AppSpacing.xs),
@@ -237,7 +237,9 @@ class _CounterRow extends StatelessWidget {
             '$value',
             key: valueKey,
             textAlign: TextAlign.center,
-            style: AppTypography.titleLarge.copyWith(fontWeight: FontWeight.w900),
+            style: AppTypography.titleLarge.copyWith(
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
         IconButton.outlined(

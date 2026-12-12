@@ -116,7 +116,7 @@ class TrainScreen extends ConsumerWidget {
                                 child: BankaiSectionHeader(
                                   title: 'RECOMMENDED WORKOUTS',
                                   actionLabel: 'See All',
-                                  onActionTap: () {
+                                  onAction: () {
                                     ref
                                         .read(trainLibraryTabProvider.notifier)
                                         .setTab(TrainLibraryTab.workouts);
@@ -197,7 +197,9 @@ class TrainScreen extends ConsumerWidget {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: Padding(
-                          padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                          padding: const EdgeInsets.only(
+                            bottom: AppSpacing.xxl,
+                          ),
                           child: BankaiEmptyState(
                             icon: Icons.search_off,
                             title: isDrillsTab

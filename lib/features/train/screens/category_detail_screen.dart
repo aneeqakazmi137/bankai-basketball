@@ -103,7 +103,7 @@ class CategoryDetailScreen extends ConsumerWidget {
                               Expanded(
                                 child: Text(
                                   info.title,
-                                  style: AppTypography.headlineMedium.copyWith(
+                                  style: AppTypography.headline.copyWith(
                                     fontWeight: FontWeight.w900,
                                   ),
                                 ),
@@ -148,7 +148,8 @@ class CategoryDetailScreen extends ConsumerWidget {
 
                     const SizedBox(height: AppSpacing.sectionGapVertical),
                     BankaiSectionHeader(
-                      title: 'ALL ${info.title.toUpperCase()} DRILLS (${categoryDrills.length})',
+                      title:
+                          'ALL ${info.title.toUpperCase()} DRILLS (${categoryDrills.length})',
                     ),
                     const SizedBox(height: AppSpacing.sm),
                     if (categoryDrills.isEmpty)

@@ -22,7 +22,11 @@ import 'package:bankai_basketball/features/progress/screens/session_detail_scree
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
-  void _navigateToRoute(BuildContext context, String route, {bool push = false}) {
+  void _navigateToRoute(
+    BuildContext context,
+    String route, {
+    bool push = false,
+  }) {
     final router = GoRouter.maybeOf(context);
     if (router != null) {
       if (push) {
@@ -191,7 +195,9 @@ class _ResumeWorkoutBanner extends StatelessWidget {
                       ? 'INCOMPLETE SESSION (>24H OLD)'
                       : 'WORKOUT IN PROGRESS',
                   style: AppTypography.label.copyWith(
-                    color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+                    color: isDark
+                        ? AppColors.marigold
+                        : AppColors.deepAubergine,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -394,8 +400,7 @@ class _HomeHeaderSection extends StatelessWidget {
                 ),
               ),
               BankaiChip(
-                label:
-                    'LEVEL ${data.level} • ${data.rankTitle.toUpperCase()}',
+                label: 'LEVEL ${data.level} • ${data.rankTitle.toUpperCase()}',
                 variant: BankaiChipVariant.intermediate,
               ),
             ],
@@ -430,10 +435,7 @@ class _HomeHeaderSection extends StatelessWidget {
 
 /// 2. Today's Workout Featured Hero Card
 class _TodayWorkoutHeroCard extends StatelessWidget {
-  const _TodayWorkoutHeroCard({
-    required this.workout,
-    required this.onStart,
-  });
+  const _TodayWorkoutHeroCard({required this.workout, required this.onStart});
 
   final RecommendedWorkoutSummary workout;
   final VoidCallback onStart;

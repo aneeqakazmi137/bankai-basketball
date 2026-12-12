@@ -28,7 +28,7 @@ class _FakeAssetBundle extends CachingAssetBundle {
   Future<String> loadString(String key, {bool cache = true}) async {
     final value = assets[key];
     if (value == null) {
-      throw FlutterError('Asset not found: $key');
+      throw Exception('Asset not found: $key');
     }
     return value;
   }

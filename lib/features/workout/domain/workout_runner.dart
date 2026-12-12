@@ -2,6 +2,7 @@ import 'package:bankai_basketball/domain/models/drill_result.dart';
 import 'package:bankai_basketball/domain/models/workout_item.dart';
 import 'package:bankai_basketball/domain/models/workout_session_result.dart';
 import 'package:bankai_basketball/features/workout/domain/workout_execution_state.dart';
+import 'package:bankai_basketball/features/workout/domain/workout_summary_extras.dart';
 
 /// Pure Dart state machine for guided workout execution.
 ///
@@ -9,6 +10,21 @@ import 'package:bankai_basketball/features/workout/domain/workout_execution_stat
 /// Does not depend on Flutter UI, Riverpod, or Drift.
 class WorkoutRunner {
   WorkoutRunner(WorkoutExecutionState initialState) : _state = initialState;
+
+  /// Restores a [WorkoutRunner] from a serialized snapshot if valid.
+  static WorkoutRunner? fromSnapshotJson(
+    Map<String, dynamic> json, {
+    DateTime? now,
+    bool forceRestorePaused = true,
+  }) {
+    final restored = WorkoutExecutionState.fromSnapshotJson(
+      json,
+      now: now,
+      forceRestorePaused: forceRestorePaused,
+    );
+    if (restored == null) return null;
+    return WorkoutRunner(restored);
+  }
 
   WorkoutExecutionState _state;
   WorkoutExecutionState get state => _state;
@@ -41,7 +57,11 @@ class WorkoutRunner {
     );
   }
 
-  /// Completes the active set (for both timed and rep drills).
+  /// Completes the active set (for timed, reps, and shooting makes drills).
+  ///
+  /// When [makes] and/or [attempts] are provided on multi-set shooting drills,
+  /// values accumulate across sets of the current drill and are saved onto
+  /// the resulting [DrillResult] when the final set completes.
   void completeSet({
     int? actualReps,
     int? makes,
@@ -54,6 +74,16 @@ class WorkoutRunner {
     final currentTime = now ?? DateTime.now();
     final isLastSet = _state.isLastSetOfDrill;
 
+    // Normalize shooting makes/attempts when supplied so makes <= attempts.
+    final addedAttempts = attempts != null ? (attempts < 0 ? 0 : attempts) : 0;
+    final addedMakes = makes != null
+        ? (attempts != null
+              ? makes.clamp(0, addedAttempts)
+              : (makes < 0 ? 0 : makes))
+        : 0;
+    final updatedMakes = _state.currentDrillMakes + addedMakes;
+    final updatedAttempts = _state.currentDrillAttempts + addedAttempts;
+
     // Calculate active duration for this set
     final setDurationSeconds = _state.setStartTime != null
         ? currentTime.difference(_state.setStartTime!).inSeconds.clamp(1, 7200)
@@ -61,6 +91,8 @@ class WorkoutRunner {
 
     final updatedAccumulated =
         _state.accumulatedActiveSeconds + setDurationSeconds;
+    final updatedDrillActive =
+        _state.currentDrillActiveSeconds + setDurationSeconds;
 
     if (!isLastSet) {
       // More sets remaining in this drill -> transition to Rest between sets
@@ -71,12 +103,39 @@ class WorkoutRunner {
         phase: WorkoutPhase.resting,
         currentSet: _state.currentSet + 1,
         accumulatedActiveSeconds: updatedAccumulated,
+        currentDrillActiveSeconds: updatedDrillActive,
+        currentDrillMakes: updatedMakes,
+        currentDrillAttempts: updatedAttempts,
         restTargetEndTime: restEnd,
         isTimedSetRunning: false,
         clearSetTargetEndTime: true,
       );
     } else {
       // Drill is finished! Record DrillResult
+      final hasShootingData =
+          item.drill.tracking == 'makes' ||
+          makes != null ||
+          attempts != null ||
+          _state.currentDrillMakes > 0 ||
+          _state.currentDrillAttempts > 0;
+
+      final resolvedAttempts = hasShootingData ? updatedAttempts : null;
+      final resolvedMakes = hasShootingData
+          ? updatedMakes.clamp(0, updatedAttempts > 0 ? updatedAttempts : updatedMakes)
+          : null;
+
+      final plannedTarget = item.drill.type == 'timed'
+          ? item.effectiveDurationSeconds
+          : item.effectiveReps;
+
+      final resolvedActualTarget =
+          actualReps ??
+          (item.drill.type == 'timed'
+              ? item.effectiveDurationSeconds
+              : (hasShootingData && updatedAttempts > 0
+                    ? updatedAttempts
+                    : item.effectiveReps));
+
       final drillResult = DrillResult(
         drillId: item.drill.id,
         drillName: item.drill.name,
@@ -84,17 +143,12 @@ class WorkoutRunner {
         isCompleted: true,
         plannedSets: item.sets,
         actualSets: item.sets,
-        plannedTarget: item.drill.type == 'timed'
-            ? item.effectiveDurationSeconds
-            : item.effectiveReps,
-        actualTarget:
-            actualReps ??
-            (item.drill.type == 'timed'
-                ? item.effectiveDurationSeconds
-                : item.effectiveReps),
-        activeSeconds: setDurationSeconds * item.sets,
-        makes: makes,
-        attempts: attempts,
+        plannedTarget: plannedTarget,
+        actualTarget: resolvedActualTarget,
+        activeSeconds: updatedDrillActive,
+        makes: resolvedMakes,
+        attempts: resolvedAttempts,
+        isModified: _state.isCurrentDrillModified,
       );
 
       final updatedResults = List<DrillResult>.from(_state.results)
@@ -119,6 +173,10 @@ class WorkoutRunner {
           currentSet: 1,
           results: updatedResults,
           accumulatedActiveSeconds: updatedAccumulated,
+          currentDrillActiveSeconds: 0,
+          currentDrillMakes: 0,
+          currentDrillAttempts: 0,
+          isCurrentDrillModified: false,
           restTargetEndTime: restEnd,
           isTimedSetRunning: false,
           clearSetTargetEndTime: true,
@@ -153,6 +211,8 @@ class WorkoutRunner {
     if (item == null) return;
 
     final currentTime = now ?? DateTime.now();
+    final hasPartialShooting =
+        _state.currentDrillAttempts > 0 || _state.currentDrillMakes > 0;
 
     final skippedResult = DrillResult(
       drillId: item.drill.id,
@@ -164,8 +224,11 @@ class WorkoutRunner {
       plannedTarget: item.drill.type == 'timed'
           ? item.effectiveDurationSeconds
           : item.effectiveReps,
-      actualTarget: 0,
-      activeSeconds: 0,
+      actualTarget: hasPartialShooting ? _state.currentDrillAttempts : 0,
+      activeSeconds: _state.currentDrillActiveSeconds,
+      makes: hasPartialShooting ? _state.currentDrillMakes : null,
+      attempts: hasPartialShooting ? _state.currentDrillAttempts : null,
+      isModified: _state.isCurrentDrillModified,
     );
 
     final updatedResults = List<DrillResult>.from(_state.results)
@@ -184,6 +247,10 @@ class WorkoutRunner {
         currentDrillIndex: _state.currentDrillIndex + 1,
         currentSet: 1,
         results: updatedResults,
+        currentDrillActiveSeconds: 0,
+        currentDrillMakes: 0,
+        currentDrillAttempts: 0,
+        isCurrentDrillModified: false,
         setStartTime: currentTime,
         isTimedSetRunning: false,
         clearSetTargetEndTime: true,
@@ -204,7 +271,10 @@ class WorkoutRunner {
     final updatedItems = List<WorkoutItem>.from(_state.drillItems);
     updatedItems[_state.currentDrillIndex] = updatedItem;
 
-    _state = _state.copyWith(drillItems: updatedItems);
+    _state = _state.copyWith(
+      drillItems: updatedItems,
+      isCurrentDrillModified: true,
+    );
   }
 
   /// Pauses the workout and freezes active timers.
@@ -261,9 +331,21 @@ class WorkoutRunner {
     } else {
       _state = _state.copyWith(
         phase: WorkoutPhase.finished,
-        sessionResult: null,
+        currentDrillActiveSeconds: 0,
+        currentDrillMakes: 0,
+        currentDrillAttempts: 0,
+        isCurrentDrillModified: false,
+        clearSessionResult: true,
+        clearSetTargetEndTime: true,
+        clearRestTargetEndTime: true,
+        clearPausedAt: true,
       );
     }
+  }
+
+  /// Attaches gamification summary extras after completion hooks resolve.
+  void attachSummaryExtras(WorkoutSummaryExtras extras) {
+    _state = _state.copyWith(summaryExtras: extras);
   }
 
   void _finishWorkout(
@@ -290,9 +372,14 @@ class WorkoutRunner {
       phase: WorkoutPhase.finished,
       results: results,
       accumulatedActiveSeconds: activeSeconds,
+      currentDrillActiveSeconds: 0,
+      currentDrillMakes: 0,
+      currentDrillAttempts: 0,
+      isCurrentDrillModified: false,
       sessionResult: sessionResult,
       clearSetTargetEndTime: true,
       clearRestTargetEndTime: true,
+      clearPausedAt: true,
     );
   }
 }

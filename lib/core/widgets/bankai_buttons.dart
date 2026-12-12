@@ -92,7 +92,9 @@ class BankaiSecondaryButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final color = isDark ? AppColors.iceSilver : AppColors.deepAubergine;
-    final borderColor = isDark ? AppColors.darkOutline : AppColors.lightOutline;
+    final borderColor = isDark
+        ? AppColors.darkOutline
+        : AppColors.deepAubergine.withValues(alpha: 0.6);
 
     return SizedBox(
       height: 48,

@@ -45,74 +45,93 @@ class WorkoutBuilderBottomBar extends ConsumerWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Row(
-          children: [
-            // Count Badge & Duration
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.marigold,
-                borderRadius: AppSpacing.roundedSm,
-              ),
-              child: Text(
-                '$count ${count == 1 ? "DRILL" : "DRILLS"}',
-                style: AppTypography.chipLabel.copyWith(
-                  color: AppColors.deepAubergine,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
+        child: Align(
+          alignment: Alignment.center,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppSpacing.maxContentWidth,
             ),
-            const SizedBox(width: AppSpacing.md),
-            Row(
+            child: Row(
               children: [
-                const Icon(
-                  Icons.timer_outlined,
-                  size: 16,
-                  color: AppColors.iceSilver,
+                // Count Badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: const BoxDecoration(
+                    color: AppColors.marigold,
+                    borderRadius: AppSpacing.roundedSm,
+                  ),
+                  child: Text(
+                    '$count ${count == 1 ? "DRILL" : "DRILLS"}',
+                    style: AppTypography.chipLabel.copyWith(
+                      color: AppColors.deepAubergine,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
-                const SizedBox(width: 4),
-                Text(
-                  '~$duration Min',
-                  style: AppTypography.titleMedium.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                const SizedBox(width: AppSpacing.sm),
+                Flexible(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        size: 16,
+                        color: AppColors.iceSilver,
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          '~$duration Min',
+                          style: AppTypography.titleMedium.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                // View / Configure Workout Button
+                ElevatedButton.icon(
+                  onPressed: () {
+                    showModalBottomSheet<void>(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) => const WorkoutBuilderSheet(),
+                    );
+                  },
+                  icon: const Icon(Icons.tune, size: 18),
+                  label: Text(
+                    'BUILD WORKOUT',
+                    style: AppTypography.label.copyWith(
+                      color: AppColors.deepAubergine,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: const Size(0, 44),
+                    backgroundColor: AppColors.marigold,
+                    foregroundColor: AppColors.deepAubergine,
+                    shape: const RoundedRectangleBorder(
+                      borderRadius: AppSpacing.roundedMd,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
+                    ),
                   ),
                 ),
               ],
             ),
-            const Spacer(),
-            // View / Configure Workout Button
-            ElevatedButton.icon(
-              onPressed: () {
-                showModalBottomSheet<void>(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const WorkoutBuilderSheet(),
-                );
-              },
-              icon: const Icon(Icons.tune, size: 18),
-              label: Text(
-                'BUILD WORKOUT',
-                style: AppTypography.label.copyWith(
-                  color: AppColors.deepAubergine,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                minimumSize: const Size(0, 44),
-                backgroundColor: AppColors.marigold,
-                foregroundColor: AppColors.deepAubergine,
-                shape: const RoundedRectangleBorder(
-                  borderRadius: AppSpacing.roundedMd,
-                ),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 10,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

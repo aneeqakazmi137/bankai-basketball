@@ -101,8 +101,24 @@ void main() {
       expect(find.text('CUSTOM WORKOUT BUILDER'), findsOneWidget);
       expect(find.text('START WORKOUT (1 DRILLS)'), findsOneWidget);
 
-      // Close sheet via Start Workout
+      // Launch Workout Runner
       await tester.tap(find.text('START WORKOUT (1 DRILLS)'));
+      await tester.pumpAndSettle();
+
+      // Verify Runner Preview & Start
+      expect(find.text('BEGIN WORKOUT'), findsOneWidget);
+      await tester.tap(find.text('BEGIN WORKOUT'));
+      await tester.pumpAndSettle();
+
+      // Verify Active Drill in Runner
+      expect(find.text('SET 1 OF 3'), findsOneWidget);
+      expect(find.text('START SET'), findsOneWidget);
+
+      // Exit Runner via Close Dialog -> Discard
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.text('End Workout Early?'), findsOneWidget);
+      await tester.tap(find.text('DISCARD WORKOUT'));
       await tester.pumpAndSettle();
 
       // 12. Verify other tabs still navigate cleanly

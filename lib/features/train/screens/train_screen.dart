@@ -66,8 +66,13 @@ class TrainScreen extends ConsumerWidget {
                           Text(
                             '${drills.length} ${drills.length == 1 ? "DRILL" : "DRILLS"}',
                             style: AppTypography.chipLabel.copyWith(
-                              color: AppColors.marigold,
-                              fontWeight: FontWeight.w800,
+                              color:
+                                  Theme.of(context).brightness ==
+                                      Brightness.dark
+                                  ? AppColors.marigold
+                                  : AppColors.deepAubergine,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.8,
                             ),
                           ),
                           const Spacer(),
@@ -211,31 +216,33 @@ class _DifficultyPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final selectedFg = isDark ? AppColors.deepAubergine : AppColors.iceSilver;
+    final unselectedBg = isDark
+        ? Colors.transparent
+        : AppColors.iceSilver.withValues(alpha: 0.6);
+    final unselectedFg = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.deepAubergine;
+    final borderColor = isSelected
+        ? (isDark ? AppColors.marigold : AppColors.deepAubergine)
+        : (isDark ? AppColors.darkOutline : AppColors.lightOutline);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(
-          color: isSelected
-              ? (isDark ? AppColors.marigold : AppColors.deepAubergine)
-              : Colors.transparent,
+          color: isSelected ? selectedBg : unselectedBg,
           borderRadius: AppSpacing.roundedPill,
-          border: Border.all(
-            color: isSelected
-                ? AppColors.marigold
-                : (isDark ? AppColors.darkOutline : AppColors.lightOutline),
-          ),
+          border: Border.all(color: borderColor, width: 1.2),
         ),
         child: Text(
           label,
           style: AppTypography.chipLabel.copyWith(
             fontSize: 10,
-            color: isSelected
-                ? (isDark ? AppColors.deepAubergine : Colors.white)
-                : (isDark
-                      ? AppColors.darkTextSecondary
-                      : AppColors.lightTextSecondary),
-            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w600,
+            color: isSelected ? selectedFg : unselectedFg,
+            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
           ),
         ),
       ),

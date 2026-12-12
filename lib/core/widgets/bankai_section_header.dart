@@ -30,23 +30,30 @@ class BankaiSectionHeader extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Row(
-            children: [
-              if (icon != null) ...[
-                Icon(icon, size: 18, color: AppColors.marigold),
-                const SizedBox(width: AppSpacing.sm),
-              ],
-              Text(
-                title,
-                style: AppTypography.label.copyWith(
-                  color: titleColor,
-                  letterSpacing: 1.2,
-                  fontWeight: FontWeight.w800,
+          Expanded(
+            child: Row(
+              children: [
+                if (icon != null) ...[
+                  Icon(icon, size: 18, color: AppColors.marigold),
+                  const SizedBox(width: AppSpacing.sm),
+                ],
+                Expanded(
+                  child: Text(
+                    title,
+                    style: AppTypography.label.copyWith(
+                      color: titleColor,
+                      letterSpacing: 1.2,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          if (actionLabel != null && onAction != null)
+          if (actionLabel != null && onAction != null) ...[
+            const SizedBox(width: AppSpacing.sm),
             GestureDetector(
               onTap: onAction,
               behavior: HitTestBehavior.opaque,
@@ -68,6 +75,7 @@ class BankaiSectionHeader extends StatelessWidget {
                 ],
               ),
             ),
+          ],
         ],
       ),
     );

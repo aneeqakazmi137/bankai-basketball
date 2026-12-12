@@ -193,33 +193,44 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              // Meta items row
-              Row(
+              // Meta items row (responsive Wrap)
+              Wrap(
+                spacing: AppSpacing.lg,
+                runSpacing: AppSpacing.xs,
                 children: [
-                  const Icon(
-                    Icons.format_list_numbered,
-                    size: 16,
-                    color: AppColors.marigold,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.format_list_numbered,
+                        size: 16,
+                        color: AppColors.marigold,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        AppStrings.sampleWorkoutDrillsCount,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.iceSilver,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    AppStrings.sampleWorkoutDrillsCount,
-                    style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.iceSilver,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.lg),
-                  const Icon(
-                    Icons.timer_outlined,
-                    size: 16,
-                    color: AppColors.marigold,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    AppStrings.sampleWorkoutDuration,
-                    style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.iceSilver,
-                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        size: 16,
+                        color: AppColors.marigold,
+                      ),
+                      const SizedBox(width: AppSpacing.xs),
+                      Text(
+                        AppStrings.sampleWorkoutDuration,
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.iceSilver,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -322,8 +333,10 @@ class _WeeklyActivitySection extends StatelessWidget {
                   Text(
                     '42 MINUTES TOTAL',
                     style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.marigold,
-                      fontWeight: FontWeight.bold,
+                      color: isDark
+                          ? AppColors.marigold
+                          : AppColors.deepAubergine,
+                      fontWeight: FontWeight.w800,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
@@ -437,7 +450,9 @@ class _ActiveChallengeSection extends StatelessWidget {
                   Text(
                     AppStrings.sampleChallengeReward,
                     style: AppTypography.label.copyWith(
-                      color: AppColors.marigold,
+                      color: isDark
+                          ? AppColors.marigold
+                          : AppColors.deepAubergine,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -519,9 +534,9 @@ class _RecentWorkoutsSection extends StatelessWidget {
                       : AppColors.iceSilver.withValues(alpha: 0.6),
                   borderRadius: AppSpacing.roundedSm,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.fitness_center,
-                  color: AppColors.marigold,
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
                   size: 20,
                 ),
               ),
@@ -549,8 +564,8 @@ class _RecentWorkoutsSection extends StatelessWidget {
               Text(
                 AppStrings.sampleRecent1Xp,
                 style: AppTypography.chipLabel.copyWith(
-                  color: AppColors.marigold,
-                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
@@ -571,9 +586,9 @@ class _RecentWorkoutsSection extends StatelessWidget {
                       : AppColors.iceSilver.withValues(alpha: 0.6),
                   borderRadius: AppSpacing.roundedSm,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.sports_basketball,
-                  color: AppColors.marigold,
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
                   size: 20,
                 ),
               ),
@@ -601,8 +616,8 @@ class _RecentWorkoutsSection extends StatelessWidget {
               Text(
                 AppStrings.sampleRecent2Xp,
                 style: AppTypography.chipLabel.copyWith(
-                  color: AppColors.marigold,
-                  fontWeight: FontWeight.bold,
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],

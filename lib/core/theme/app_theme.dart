@@ -27,13 +27,15 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.darkBackground,
       colorScheme: colorScheme,
       textTheme: AppTypography.darkTextTheme(),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.titleLarge,
-        iconTheme: IconThemeData(color: AppColors.darkTextPrimary),
+        titleTextStyle: AppTypography.titleLarge.copyWith(
+          color: AppColors.darkTextPrimary,
+        ),
+        iconTheme: const IconThemeData(color: AppColors.darkTextPrimary),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.darkSurface,
@@ -127,17 +129,20 @@ abstract final class AppTheme {
       scaffoldBackgroundColor: AppColors.lightBackground,
       colorScheme: colorScheme,
       textTheme: AppTypography.lightTextTheme(),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
-        titleTextStyle: AppTypography.titleLarge,
-        iconTheme: IconThemeData(color: AppColors.lightTextPrimary),
+        titleTextStyle: AppTypography.titleLarge.copyWith(
+          color: AppColors.deepAubergine,
+          fontWeight: FontWeight.w800,
+        ),
+        iconTheme: const IconThemeData(color: AppColors.deepAubergine),
       ),
       cardTheme: const CardThemeData(
         color: AppColors.lightSurface,
-        elevation: 1,
+        elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: AppSpacing.roundedMd,
@@ -146,8 +151,8 @@ abstract final class AppTheme {
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.deepAubergine,
-          foregroundColor: Colors.white,
+          backgroundColor: AppColors.marigold,
+          foregroundColor: AppColors.deepAubergine,
           minimumSize: const Size(double.infinity, 52),
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.roundedMd,
@@ -163,7 +168,7 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.deepAubergine,
-          side: const BorderSide(color: AppColors.lightOutline, width: 1.5),
+          side: const BorderSide(color: AppColors.deepAubergine, width: 1.5),
           minimumSize: const Size(double.infinity, 48),
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.roundedMd,
@@ -175,9 +180,9 @@ abstract final class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: AppColors.lightSurface,
+        backgroundColor: AppColors.lightSurfaceElevated,
         indicatorColor: AppColors.marigold,
-        elevation: 4,
+        elevation: 2,
         height: 68,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         iconTheme: WidgetStateProperty.resolveWith((states) {
@@ -187,20 +192,20 @@ abstract final class AppTheme {
               size: 24,
             );
           }
-          return const IconThemeData(color: AppColors.lightPrimary, size: 24);
+          return const IconThemeData(color: AppColors.deepAubergine, size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return AppTypography.label.copyWith(
               color: AppColors.deepAubergine,
               fontSize: 11,
-              fontWeight: FontWeight.w800,
+              fontWeight: FontWeight.w900,
             );
           }
           return AppTypography.label.copyWith(
             color: AppColors.lightTextSecondary,
             fontSize: 11,
-            fontWeight: FontWeight.w500,
+            fontWeight: FontWeight.w600,
           );
         }),
       ),

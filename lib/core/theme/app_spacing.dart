@@ -16,7 +16,7 @@ abstract final class AppSpacing {
   // Standard Screen Layout
   static const double screenMarginHorizontal = 16.0;
   static const double sectionGapVertical = 20.0;
-  static const double maxContentWidth = 600.0;
+  static const double maxContentWidth = 680.0;
 
   // Corner Radii
   static const double radiusSm = 8.0;

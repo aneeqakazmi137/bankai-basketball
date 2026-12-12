@@ -8,6 +8,9 @@ import 'package:bankai_basketball/features/challenges/screens/challenges_screen.
 import 'package:bankai_basketball/features/progress/screens/progress_screen.dart';
 import 'package:bankai_basketball/features/profile/screens/profile_screen.dart';
 
+import 'package:bankai_basketball/features/workout/screens/workout_runner_screen.dart';
+import 'package:bankai_basketball/features/workout/screens/workout_summary_screen.dart';
+
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Router configuration for BANKAI BASKETBALL using GoRouter.
@@ -17,6 +20,18 @@ final GoRouter appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/home',
   routes: [
+    // Standalone Fullscreen Routes (Outside Shell)
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/workout/runner',
+      builder: (context, state) => const WorkoutRunnerScreen(),
+    ),
+    GoRoute(
+      parentNavigatorKey: _rootNavigatorKey,
+      path: '/workout/summary',
+      builder: (context, state) => const WorkoutSummaryScreen(),
+    ),
+
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return ShellScaffold(navigationShell: navigationShell);

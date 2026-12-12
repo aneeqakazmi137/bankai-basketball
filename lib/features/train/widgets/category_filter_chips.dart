@@ -50,7 +50,7 @@ class CategoryFilterChips extends ConsumerWidget {
                     ? AppColors.marigold
                     : (isDark
                           ? AppColors.darkSurfaceElevated
-                          : AppColors.iceSilver.withValues(alpha: 0.5)),
+                          : AppColors.iceSilver),
                 borderRadius: AppSpacing.roundedPill,
                 border: Border.all(
                   color: isSelected
@@ -69,7 +69,7 @@ class CategoryFilterChips extends ConsumerWidget {
                       ? AppColors.deepAubergine
                       : (isDark
                             ? AppColors.darkTextPrimary
-                            : AppColors.lightTextPrimary),
+                            : AppColors.deepAubergine),
                   fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
                   letterSpacing: 0.6,
                 ),

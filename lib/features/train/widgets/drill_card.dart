@@ -97,7 +97,7 @@ class DrillCard extends ConsumerWidget {
                 ),
                 child: Icon(
                   _getCategoryIcon(drill.category),
-                  color: AppColors.marigold,
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
                   size: 22,
                 ),
               ),
@@ -109,8 +109,11 @@ class DrillCard extends ConsumerWidget {
                     Text(
                       _formatCategory(drill.category),
                       style: AppTypography.chipLabel.copyWith(
-                        color: AppColors.marigold,
+                        color: isDark
+                            ? AppColors.marigold
+                            : AppColors.deepAubergine,
                         fontSize: 10,
+                        fontWeight: FontWeight.w800,
                         letterSpacing: 0.8,
                       ),
                     ),

@@ -30,30 +30,37 @@ class BankaiChip extends StatelessWidget {
 
     switch (variant) {
       case BankaiChipVariant.beginner:
-        bg = AppColors.success.withValues(alpha: isDark ? 0.2 : 0.15);
-        fg = isDark ? const Color(0xFF66E2A3) : const Color(0xFF1E7048);
-        border = Border.all(color: AppColors.success.withValues(alpha: 0.4));
+        bg = AppColors.success.withValues(alpha: isDark ? 0.22 : 0.16);
+        fg = isDark ? const Color(0xFF66E2A3) : const Color(0xFF135A37);
+        border = Border.all(
+          color: AppColors.success.withValues(alpha: isDark ? 0.4 : 0.6),
+        );
       case BankaiChipVariant.intermediate:
-        bg = AppColors.marigold.withValues(alpha: isDark ? 0.2 : 0.18);
-        fg = isDark ? AppColors.marigold : const Color(0xFF8A6400);
-        border = Border.all(color: AppColors.marigold.withValues(alpha: 0.5));
+        bg = AppColors.marigold.withValues(alpha: isDark ? 0.22 : 0.20);
+        fg = isDark ? AppColors.marigold : AppColors.deepAubergine;
+        border = Border.all(
+          color: AppColors.marigold.withValues(alpha: isDark ? 0.5 : 0.8),
+          width: 1.2,
+        );
       case BankaiChipVariant.advanced:
-        bg = AppColors.error.withValues(alpha: isDark ? 0.2 : 0.15);
-        fg = isDark ? const Color(0xFFFF7A7A) : AppColors.error;
-        border = Border.all(color: AppColors.error.withValues(alpha: 0.4));
+        bg = AppColors.error.withValues(alpha: isDark ? 0.22 : 0.16);
+        fg = isDark ? const Color(0xFFFF7A7A) : const Color(0xFFB52424);
+        border = Border.all(
+          color: AppColors.error.withValues(alpha: isDark ? 0.4 : 0.6),
+        );
       case BankaiChipVariant.category:
         bg = isDark ? AppColors.darkSurfaceElevated : AppColors.iceSilver;
-        fg = isDark ? AppColors.darkTextPrimary : AppColors.lightTextPrimary;
+        fg = isDark ? AppColors.darkTextPrimary : AppColors.deepAubergine;
         border = Border.all(
           color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
         );
       case BankaiChipVariant.outline:
         bg = Colors.transparent;
-        fg = isDark
-            ? AppColors.darkTextSecondary
-            : AppColors.lightTextSecondary;
+        fg = isDark ? AppColors.iceSilver : AppColors.deepAubergine;
         border = Border.all(
-          color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
+          color: isDark
+              ? AppColors.darkOutline
+              : AppColors.deepAubergine.withValues(alpha: 0.35),
         );
     }
 
@@ -71,11 +78,15 @@ class BankaiChip extends StatelessWidget {
             Icon(icon, size: 12, color: fg),
             const SizedBox(width: 4),
           ],
-          Text(
-            label.toUpperCase(),
-            style: AppTypography.chipLabel.copyWith(
-              color: fg,
-              fontWeight: FontWeight.w700,
+          Flexible(
+            child: Text(
+              label.toUpperCase(),
+              style: AppTypography.chipLabel.copyWith(
+                color: fg,
+                fontWeight: FontWeight.w700,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

@@ -84,19 +84,32 @@ class BankaiHeroCard extends StatelessWidget {
           ],
         ),
         border: Border.all(
-          color: AppColors.marigold.withValues(alpha: 0.35),
+          color: AppColors.marigold.withValues(alpha: 0.45),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
       ),
       padding: padding,
-      child: child,
+      // Provide a Dark Theme context so that chips, text, and icons inside
+      // the Hero Card always render in high contrast against the dark aubergine gradient.
+      child: Theme(
+        data: ThemeData(
+          brightness: Brightness.dark,
+          colorScheme: const ColorScheme.dark(
+            primary: AppColors.marigold,
+            onPrimary: AppColors.deepAubergine,
+            surface: Color(0xFF2A0B26),
+            onSurface: Colors.white,
+          ),
+        ),
+        child: child,
+      ),
     );
 
     if (onTap != null) {

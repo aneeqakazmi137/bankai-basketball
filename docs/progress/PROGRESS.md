@@ -48,3 +48,23 @@ This log tracks development milestones and tasks in BANKAI BASKETBALL per `AGENT
   - `test/features/train/drill_providers_test.dart`: 10/10 passed.
   - `test/widget_test.dart`: 1/1 passed (Home, 5-tab navigation, Train search, category filter, drill details navigation, and workout builder sheet flow).
 - **Status**: Completed.
+
+---
+
+## [2026-11-22] Phase 4: Workout Execution & Workout Engine
+- **Role**: Workout Engine Developer
+- **Milestone**: M6 (Workout Engine), M7 (In-Memory Session Lifecycle)
+- **PRD Reference**: Sections 11.6 (Workout Runner Spec), 11.7 (Workout Summary), 14 (Workout System & Runner Architecture)
+- **Summary**: Implemented the complete guided workout execution engine and runner UI.
+  1. **Domain Models**: Built `Workout`, `WorkoutItem`, `DrillResult`, and `WorkoutSessionResult` models.
+  2. **State Machine (`WorkoutRunner`)**: Pure Dart state machine managing lifecycle phases (`preview` -> `drillActive` <-> `resting` -> `finished`/`paused`). Handles timestamp-based countdowns (`DateTime` targets), rep completion, on-the-fly drill modifications (`WorkoutModifySheet`), rest extensions (`+15s`), and early exits (`WorkoutEndDialog`).
+  3. **State Management**: Built `WorkoutRunnerNotifier` (`workoutRunnerProvider`) using the Riverpod 3.x Notifier pattern with ticker pulse and haptic feedback triggers.
+  4. **Runner UI Suite**: Built `WorkoutRunnerScreen`, `RunnerProgressBar`, `RunnerTimerDisplay`, `RunnerRestView`, and `WorkoutSummaryScreen`.
+  5. **Navigation**: Registered top-level `/workout/runner` and `/workout/summary` routes in `lib/app/router.dart`. Integrated "START WORKOUT" from Workout Builder Sheet and "START DRILL" from Drill Details Screen to initialize and launch the runner.
+- **Verification**:
+  - `flutter analyze`: `No issues found!` (0 errors, 0 warnings).
+  - `test/features/workout/workout_runner_test.dart`: 11/11 passed.
+  - `test/features/train/drill_providers_test.dart`: 10/10 passed.
+  - `test/widget_test.dart`: 1/1 passed (includes full builder-to-runner lifecycle).
+  - Total test suite: 22/22 tests passed.
+- **Status**: Completed.

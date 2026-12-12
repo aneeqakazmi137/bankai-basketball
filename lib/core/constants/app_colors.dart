@@ -20,16 +20,26 @@ abstract final class AppColors {
   static const Color darkTextPrimary = Color(0xFFF4F6F8);
   static const Color darkTextSecondary = Color(0xB3DDE3E8); // 70% opacity
 
-  // Light Theme Tokens
-  static const Color lightBackground = Color(0xFFF6F8FA);
+  // Light Theme Tokens (Ice Silver Base + Deep Aubergine Structure)
+  static const Color lightBackground = Color(
+    0xFFEDF1F5,
+  ); // Soft Ice Silver neutral base
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceElevated = Color(0xFFDDE3E8);
-  static const Color lightOutline = Color(0xFFC3CBD2);
+  static const Color lightSurfaceElevated = Color(
+    0xFFDDE3E8,
+  ); // Ice Silver surface
+  static const Color lightOutline = Color(
+    0xFFBCC7D0,
+  ); // Defined Ice Silver border
   static const Color lightPrimary = deepAubergine;
   static const Color lightOnPrimary = Color(0xFFFFFFFF);
   static const Color lightAccent = marigold;
-  static const Color lightTextPrimary = Color(0xFF1F0A1C);
-  static const Color lightTextSecondary = Color(0xB31F0A1C); // 70% opacity
+  static const Color lightTextPrimary = Color(
+    0xFF1F0A1C,
+  ); // Deep Aubergine-black (WCAG AAA)
+  static const Color lightTextSecondary = Color(
+    0xFF4A2544,
+  ); // Deep Aubergine muted (WCAG AA > 5.5:1)
 
   // Semantic Status Colors
   static const Color success = Color(0xFF2E9E6B);

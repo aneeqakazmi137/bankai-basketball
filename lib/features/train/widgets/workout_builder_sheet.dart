@@ -6,7 +6,11 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
+import 'package:go_router/go_router.dart';
+import 'package:bankai_basketball/domain/models/workout.dart';
+import 'package:bankai_basketball/domain/models/workout_item.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
+import 'package:bankai_basketball/features/workout/providers/workout_runner_provider.dart';
 
 /// Modal bottom sheet allowing users to reorder drills, customize sets/reps, and start the workout.
 ///
@@ -277,29 +281,25 @@ class WorkoutBuilderSheet extends ConsumerWidget {
                 onPressed: items.isEmpty
                     ? null
                     : () {
-                        Navigator.of(context).pop();
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            backgroundColor: AppColors.deepAubergine,
-                            content: Row(
-                              children: [
-                                const Icon(
-                                  Icons.sports_basketball,
-                                  color: AppColors.marigold,
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'Workout plan with ${items.length} drills prepared! Runner will execute in Phase 4.',
-                                    style: const TextStyle(color: Colors.white),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            behavior: SnackBarBehavior.floating,
-                            duration: const Duration(seconds: 3),
-                          ),
+                        final workoutItems = items
+                            .map(
+                              (i) => WorkoutItem(
+                                drill: i.drill,
+                                sets: i.sets,
+                                reps: i.reps,
+                                durationSeconds: i.durationSeconds,
+                              ),
+                            )
+                            .toList();
+                        final workout = Workout.fromBuilderItems(
+                          name: 'Custom Workout',
+                          items: workoutItems,
                         );
+                        ref
+                            .read(workoutRunnerProvider.notifier)
+                            .initializeWorkout(workout);
+                        Navigator.of(context).pop();
+                        context.push('/workout/runner');
                       },
               ),
             ),

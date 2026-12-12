@@ -7,13 +7,17 @@ import 'package:bankai_basketball/features/train/providers/drill_providers.dart'
 
 /// Horizontal scrolling category selector chips for the Train tab.
 class CategoryFilterChips extends ConsumerWidget {
-  const CategoryFilterChips({super.key});
+  const CategoryFilterChips({this.includeMixed = false, super.key});
+
+  final bool includeMixed;
 
   static const List<Map<String, String>> categories = [
     {'id': 'all', 'label': 'ALL'},
     {'id': 'shooting', 'label': 'SHOOTING'},
     {'id': 'ball_handling', 'label': 'BALL HANDLING'},
     {'id': 'finishing', 'label': 'FINISHING'},
+    {'id': 'passing', 'label': 'PASSING'},
+    {'id': 'footwork', 'label': 'FOOTWORK'},
     {'id': 'defense', 'label': 'DEFENSE'},
     {'id': 'athleticism', 'label': 'ATHLETICISM'},
     {'id': 'conditioning', 'label': 'CONDITIONING'},
@@ -23,16 +27,22 @@ class CategoryFilterChips extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedCategory = ref.watch(selectedCategoryFilterProvider) ?? 'all';
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final items = includeMixed
+        ? [
+            ...categories,
+            const {'id': 'mixed', 'label': 'MIXED'},
+          ]
+        : categories;
 
     return SizedBox(
       height: 38,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        itemCount: categories.length,
+        itemCount: items.length,
         separatorBuilder: (context, index) =>
             const SizedBox(width: AppSpacing.xs),
         itemBuilder: (context, index) {
-          final cat = categories[index];
+          final cat = items[index];
           final catId = cat['id']!;
           final isSelected = selectedCategory == catId;
 

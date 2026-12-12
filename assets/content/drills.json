@@ -116,6 +116,64 @@
     "tags": ["pace", "hesitation", "isolation"]
   },
   {
+    "id": "bh_in_and_out_cross",
+    "name": "In-and-Out Cross Attack",
+    "category": "ball_handling",
+    "description": "Sell a directional fake with an in-and-out dribble before snapping into a tight crossover past the cone.",
+    "difficulty": "intermediate",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 40,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 30,
+    "secondsPerRep": null,
+    "equipment": ["ball", "cones"],
+    "solo": true,
+    "instructions": [
+      "Attack a cone placed 10 feet ahead with two hard push dribbles.",
+      "Turn your hand inside over the ball, shifting shoulders and eyes as if crossing over.",
+      "Keep the ball in the same hand for one beat, then snap a sharp crossover or blow-by.",
+      "Alternate lead hands on every set."
+    ],
+    "coachingTips": [
+      "Sell the fake with your head and hips, not just your hand.",
+      "Attack the defender's top foot immediately out of the move."
+    ],
+    "safety": ["Maintain ankle stability when planting outside foot."],
+    "goals": ["handle", "shiftiness", "ball_handling"],
+    "tags": ["attack", "cones", "separation"]
+  },
+  {
+    "id": "bh_retreat_escape_dribble",
+    "name": "Full-Court Retreat & Escape",
+    "category": "ball_handling",
+    "description": "Simulate breaking full-court trap pressure by snapping into two low retreat dribbles before exploding through a counter.",
+    "difficulty": "advanced",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 45,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 35,
+    "secondsPerRep": null,
+    "equipment": ["ball", "cones"],
+    "solo": true,
+    "instructions": [
+      "Sprint dribble toward a cone line at half court.",
+      "At the cone, drop your hips and execute two explosive backward retreat dribbles while shielding the ball.",
+      "Snap a behind-the-back or between-the-legs counter to split open space.",
+      "Accelerate for 15 feet with eyes scanning upcourt."
+    ],
+    "coachingTips": [
+      "Keep your off-arm up to protect the pocket during retreats.",
+      "Never pick up your dribble prematurely under trap pressure."
+    ],
+    "safety": ["Check behind you before executing rapid retreat steps."],
+    "goals": ["handle", "press break", "ball_handling"],
+    "tags": ["full-court", "pressure", "escape"]
+  },
+  {
     "id": "sh_form_shooting",
     "name": "One-Hand Form Shooting",
     "category": "shooting",
@@ -232,6 +290,64 @@
     "tags": ["free throw", "mental", "routine"]
   },
   {
+    "id": "sh_stepback_three",
+    "name": "Step-Back Perimeter Jumper",
+    "category": "shooting",
+    "description": "Create instant separation off a hard drive by planting and pushing back behind the 3-point arc.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "makes",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 8,
+    "restSeconds": 45,
+    "secondsPerRep": 6,
+    "equipment": ["ball", "hoop", "cones"],
+    "solo": true,
+    "instructions": [
+      "Start at the wing 3-point line and attack toward the elbow cone with 1-2 aggressive dribbles.",
+      "Plant your inside foot hard while dropping your chest to sell the drive.",
+      "Push explosively backward onto both feet behind the arc and gather cleanly.",
+      "Rise vertically with high arc and hold your follow-through."
+    ],
+    "coachingTips": [
+      "Gather the ball during the push-back step, not before.",
+      "Square your hips and shoulders in the air to maintain shooting alignment."
+    ],
+    "safety": ["Keep landing zone clear behind the 3-point line."],
+    "goals": ["shooting", "separation", "3-point"],
+    "tags": ["stepback", "off dribble", "perimeter"]
+  },
+  {
+    "id": "sh_relocation_threes",
+    "name": "Corner-to-Wing Relocation 3s",
+    "category": "shooting",
+    "description": "Simulate relocating off ball movement from the corner to the wing for rhythm catch-and-shoot threes.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "makes",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 45,
+    "secondsPerRep": 5,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "instructions": [
+      "Begin in the deep corner, spin the ball toward the wing 3-point spot.",
+      "Sprint smoothly along the arc, keeping hands ready in the shooting pocket.",
+      "Hop or 1-2 into the catch with knees already loaded.",
+      "Shoot immediately without an extra bounce; alternate left and right sides."
+    ],
+    "coachingTips": [
+      "Be shot-ready before the ball arrives in your hands.",
+      "Keep shoulders low through the relocation run so your rise is effortless."
+    ],
+    "safety": ["Watch footing near the sideline when pushing off."],
+    "goals": ["shooting", "movement shooting", "conditioning"],
+    "tags": ["relocation", "3-point", "catch and shoot"]
+  },
+  {
     "id": "fn_mikan_drill",
     "name": "Classic Mikan Drill",
     "category": "finishing",
@@ -319,6 +435,354 @@
     "tags": ["floater", "touch", "scoring"]
   },
   {
+    "id": "fn_reverse_layup_series",
+    "name": "Baseline Reverse Layup Series",
+    "category": "finishing",
+    "description": "Use the rim as a shield against shot blockers by attacking the baseline and finishing on the opposite side.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "makes",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 35,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "instructions": [
+      "Attack along the baseline from the short corner.",
+      "Plant inside foot just past the near side of the rim while keeping your back angled toward the paint.",
+      "Kiss the ball softly high off the opposite side of the backboard using English spin.",
+      "Alternate right and left baselines across sets."
+    ],
+    "coachingTips": [
+      "Look at your target spot on the glass early.",
+      "Keep the ball protected near your outside hip until extension."
+    ],
+    "safety": ["Control momentum near the baseline stanchion."],
+    "goals": ["finishing", "touch", "body control"],
+    "tags": ["reverse", "layup", "baseline"]
+  },
+  {
+    "id": "fn_pro_hop_contact",
+    "name": "Pro-Hop & Contested Scoop",
+    "category": "finishing",
+    "description": "Power through paint traffic with a lateral jump-stop pro-hop and finish with an extended scoop layup.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "makes",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 8,
+    "restSeconds": 40,
+    "secondsPerRep": 5,
+    "equipment": ["ball", "hoop", "cones"],
+    "solo": true,
+    "instructions": [
+      "Drive hard from the wing toward a cone set at the low block.",
+      "Gather the ball violently with two hands and hop laterally into the lane landing on two feet.",
+      "Use a quick shoulder bump fake to freeze the defender.",
+      "Extend low or high with a finger-roll or inside-hand scoop finish."
+    ],
+    "coachingTips": [
+      "Land low and wide on the pro-hop so you can elevate in any direction.",
+      "Keep two hands on the ball until the exact moment of release."
+    ],
+    "safety": ["Absorb the jump-stop softly through bent knees and hips."],
+    "goals": ["finishing", "contact balance", "paint touch"],
+    "tags": ["pro-hop", "contact", "scoop"]
+  },
+  {
+    "id": "ps_wall_chest_bounce",
+    "name": "Wall Crisp Chest & Bounce Passes",
+    "category": "passing",
+    "description": "Sharpen two-hand passing velocity, backspin accuracy, and soft catch mechanics against a solid wall.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 16,
+    "restSeconds": 25,
+    "secondsPerRep": 2,
+    "equipment": ["ball", "wall"],
+    "solo": true,
+    "instructions": [
+      "Stand 8 feet facing a sturdy flat wall in an athletic triple-threat stance.",
+      "Step forward with one foot and snap a crisp chest pass at chest height so thumbs point down on follow-through.",
+      "Catch cleanly with two hands and immediately alternate with a sharp bounce pass hitting 2/3 of the way to the wall.",
+      "Keep elbows tucked and avoid telegraphing with a wind-up."
+    ],
+    "coachingTips": [
+      "Step into every pass to generate velocity from your core, not just your arms.",
+      "Snap wrists so the ball carries clean backspin."
+    ],
+    "safety": ["Use an approved outdoor or gymnasium wall away from windows."],
+    "goals": ["passing", "accuracy", "hand speed"],
+    "tags": ["wall", "chest pass", "fundamentals"]
+  },
+  {
+    "id": "ps_one_hand_push_pass",
+    "name": "Live-Dribble One-Hand Push Pass",
+    "category": "passing",
+    "description": "Deliver instant weak-hand and strong-hand push passes straight out of a live dribble without gathering.",
+    "difficulty": "intermediate",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 12,
+    "restSeconds": 30,
+    "secondsPerRep": 3,
+    "equipment": ["ball", "wall", "cones"],
+    "solo": true,
+    "instructions": [
+      "Dribble laterally across two cones set 10 feet from a wall.",
+      "Without picking the ball up with two hands, roll your dribbling hand behind the ball.",
+      "Step and snap a flat one-hand push pass to a marked wall target.",
+      "Catch the rebound on the move and switch hands for the next set."
+    ],
+    "coachingTips": [
+      "Keep eyes looking slightly away from the target to disguise the pass.",
+      "Thumb finishes pointing toward the floor for crisp rotation."
+    ],
+    "safety": ["Maintain balance when passing off the outside foot."],
+    "goals": ["passing", "playmaking", "ambidextrous"],
+    "tags": ["live dribble", "push pass", "guard"]
+  },
+  {
+    "id": "ps_overhead_outlet",
+    "name": "Rebound & Overhead Outlet Pass",
+    "category": "passing",
+    "description": "Transition immediately from a chin-high rebound to a crisp two-hand overhead outlet pass to ignite fast breaks.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 3,
+    "reps": 12,
+    "restSeconds": 30,
+    "secondsPerRep": 3,
+    "equipment": ["ball", "wall"],
+    "solo": true,
+    "instructions": [
+      "Toss the ball high against the wall to simulate a missed shot rebound.",
+      "Jump, snatch the ball with two hands at peak reach, and land wide with elbows out.",
+      "Pivot immediately toward the outlet lane without dropping the ball below your chin.",
+      "Fire a high-velocity overhead outlet pass back to the upper wall target."
+    ],
+    "coachingTips": [
+      "Never bring the ball down to your waist after securing a rebound.",
+      "Snap from behind the head to forehead level—do not drop elbows behind ears."
+    ],
+    "safety": ["Land softly on both feet before pivoting."],
+    "goals": ["passing", "rebounding", "transition"],
+    "tags": ["outlet", "rebound", "fast break"]
+  },
+  {
+    "id": "ps_pocket_pass_pnr",
+    "name": "Pick-and-Roll Pocket & Hook Pass",
+    "category": "passing",
+    "description": "Thread tight bounce pocket passes and over-the-top hook passes around simulated screen defenders to a rolling partner.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 35,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "cones"],
+    "solo": false,
+    "instructions": [
+      "Place a cone representing the screener's defender at the elbow; partner rolls down the lane.",
+      "Come tightly off the cone shoulder-to-shoulder with two hard dribbles.",
+      "Deliver a tight one-hand pocket bounce pass inside the defender's hip on sets 1 & 2.",
+      "On sets 3 & 4, whip a one-hand hook pass over the cone to the rolling partner."
+    ],
+    "coachingTips": [
+      "Keep the pass low and away from the defender's lead hand.",
+      "Sell your own driving lane before firing the pass."
+    ],
+    "safety": ["Communicate clearly with your partner before every pass."],
+    "goals": ["passing", "pick and roll", "vision"],
+    "tags": ["partner", "pnr", "playmaking"]
+  },
+  {
+    "id": "ps_skip_pass_cross_court",
+    "name": "Weak-Side Skip Pass Reads",
+    "category": "passing",
+    "description": "Drive to the paint, collapse the defense, and fire accurate cross-court skip passes to a weak-side shooter.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 35,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "cones"],
+    "solo": false,
+    "instructions": [
+      "Attack the paint off a wing drive while your partner relocates to the opposite corner or wing.",
+      "Come to a balanced two-foot jump stop in the middle of the lane.",
+      "Look middle to freeze help defense, then snap a crisp cross-court skip pass into your partner's shooting pocket.",
+      "Alternate driving right and left across sets."
+    ],
+    "coachingTips": [
+      "Hit the receiver between chest and chin so they can rise straight into a shot.",
+      "Avoid high lob passes that give defenders time to close out."
+    ],
+    "safety": ["Stay on balance during the jump stop before rotating."],
+    "goals": ["passing", "court vision", "playmaking"],
+    "tags": ["partner", "skip pass", "drive and kick"]
+  },
+  {
+    "id": "fw_triple_threat_pivots",
+    "name": "Triple-Threat Front & Reverse Pivots",
+    "category": "footwork",
+    "description": "Build indestructible balance and pivot foot discipline under ball pressure without traveling.",
+    "difficulty": "beginner",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 35,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 25,
+    "secondsPerRep": null,
+    "equipment": ["ball"],
+    "solo": true,
+    "instructions": [
+      "Catch in a low triple-threat stance with left foot anchored as the pivot.",
+      "Execute a crisp 180-degree front pivot shielding the ball at your hip, then snap back.",
+      "Immediately execute a 180-degree reverse pivot keeping your head at the same level.",
+      "Switch to right foot pivot on alternate sets."
+    ],
+    "coachingTips": [
+      "Keep your weight on the ball of the pivot foot—never lift your heel too high or slide.",
+      "Sweep the ball tightly from hip to hip below chest level."
+    ],
+    "safety": ["Perform on a non-slip surface to protect pivot ankle."],
+    "goals": ["footwork", "balance", "ball security"],
+    "tags": ["pivot", "triple threat", "fundamentals"]
+  },
+  {
+    "id": "fw_jab_step_rip",
+    "name": "Jab-Step & Rip-Through Series",
+    "category": "footwork",
+    "description": "Read defender reactions with sharp jab steps, shot fakes, and low rip-through drives past cones.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 30,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "cones"],
+    "solo": true,
+    "instructions": [
+      "Square up facing a cone at the 3-point line in triple threat.",
+      "Fire a short, violent 6-inch jab step toward the cone's hip without leaning your torso past your base.",
+      "Rip the ball aggressively below your knees across your shins and explode past the cone with a long first step.",
+      "Alternate jab-and-go and jab-cross-step moves."
+    ],
+    "coachingTips": [
+      "Keep the ball protected on the opposite hip during the jab.",
+      "Your dribble should hit the floor simultaneously with your lead step."
+    ],
+    "safety": ["Avoid over-extending knees on quick jabs."],
+    "goals": ["footwork", "first step", "attack"],
+    "tags": ["jab step", "triple threat", "cones"]
+  },
+  {
+    "id": "fw_hop_vs_one_two",
+    "name": "Hop vs 1-2 Stop Catch Footwork",
+    "category": "footwork",
+    "description": "Drill both two-foot hop stops and inside-outside 1-2 catches to stay shot-ready from every angle.",
+    "difficulty": "intermediate",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 40,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 30,
+    "secondsPerRep": null,
+    "equipment": ["ball", "cones"],
+    "solo": true,
+    "instructions": [
+      "Spin the ball ahead toward a cone perimeter marker.",
+      "On sets 1 & 2, catch in the air and land simultaneously on both feet (the hop) facing the rim.",
+      "On sets 3 & 4, catch using an inside-outside 1-2 step to square your hips instantly.",
+      "Flow straight into a shot pocket hold on every rep."
+    ],
+    "coachingTips": [
+      "Get your feet in the air while the ball is still in flight.",
+      "Keep feet shoulder-width apart on impact for instant balance."
+    ],
+    "safety": ["Land quietly with soft knees."],
+    "goals": ["footwork", "shooting prep", "balance"],
+    "tags": ["catch", "1-2 step", "hop"]
+  },
+  {
+    "id": "fw_post_spin_drop_step",
+    "name": "Post Spin & Drop-Step Footwork",
+    "category": "footwork",
+    "description": "Seal defenders in the mid-post and finish using crisp baseline drop-steps and middle-spin counters.",
+    "difficulty": "intermediate",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 35,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "instructions": [
+      "Set up on the low block with back to the basket, chinning the ball aggressively.",
+      "Feel imaginary defender pressure on your high side, drop-step baseline directly between their feet.",
+      "Take one power dribble and finish off the glass; on alternate reps, execute a quick reverse spin back to the middle.",
+      "Work both left and right blocks evenly."
+    ],
+    "coachingTips": [
+      "Seal the defender's leg with your drop-step leg before dribbling.",
+      "Keep the ball high above your shoulders away from reaching hands."
+    ],
+    "safety": ["Keep base wide when spinning under the basket."],
+    "goals": ["footwork", "post play", "finishing"],
+    "tags": ["post", "drop step", "spin"]
+  },
+  {
+    "id": "fw_split_negative_step",
+    "name": "Split-Step & Negative-Step Burst",
+    "category": "footwork",
+    "description": "Generate explosive first-step acceleration by dropping your center of gravity with a split or negative step.",
+    "difficulty": "advanced",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 40,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 35,
+    "secondsPerRep": null,
+    "equipment": ["ball", "cones"],
+    "solo": true,
+    "instructions": [
+      "Start with a live dribble facing a cone defender 8 feet away.",
+      "Snap both feet rapidly into a wide split stance (under-drag) while floating the ball.",
+      "Push forcefully off the back foot (negative step angle) to burst past the cone in one stride.",
+      "Decelerate cleanly at the second cone and reset."
+    ],
+    "coachingTips": [
+      "Low shin angles produce horizontal force, not upward bounce.",
+      "Sync the ball float with your split landing so you can read the defender."
+    ],
+    "safety": ["Ensure high-traction court shoes for hard acceleration."],
+    "goals": ["footwork", "acceleration", "first step"],
+    "tags": ["split step", "burst", "isolation"]
+  },
+  {
     "id": "df_defensive_slides",
     "name": "Zig-Zag Defensive Slides",
     "category": "defense",
@@ -375,6 +839,93 @@
     "safety": ["Watch court boundaries when closing out at full speed."],
     "goals": ["closeout", "footwork", "discipline"],
     "tags": ["perimeter", "hustle", "defense"]
+  },
+  {
+    "id": "df_hip_turn_recovery",
+    "name": "Drop-Step Hip Turn & Recover",
+    "category": "defense",
+    "description": "Master the rapid hip swivel from lateral slide to sprint recovery when a ball handler gets a step on you.",
+    "difficulty": "intermediate",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 40,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 35,
+    "secondsPerRep": null,
+    "equipment": ["cones"],
+    "solo": true,
+    "instructions": [
+      "Slide laterally across the top of the key between two cones.",
+      "At the wing cone, snap-open your outside hip to turn and sprint diagonally toward the baseline cone.",
+      "Beat the driving lane, square back up into a low stance, and slide across the paint.",
+      "Alternate left and right recovery turns."
+    ],
+    "coachingTips": [
+      "Keep your chest low during the hip swivel—don't pop straight up.",
+      "Use two explosive crossover sprint steps to beat the offensive player to the spot."
+    ],
+    "safety": ["Clear the lane area before sprinting diagonally."],
+    "goals": ["defense", "recovery", "hip mobility"],
+    "tags": ["recovery", "hip turn", "perimeter"]
+  },
+  {
+    "id": "df_box_out_rebound",
+    "name": "Contact Box-Out & Chin Rebound",
+    "category": "defense",
+    "description": "Develop automatic block-out instincts by finding contact, sealing space, and securing high-point rebounds.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 10,
+    "restSeconds": 30,
+    "secondsPerRep": 4,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "instructions": [
+      "Toss the ball softly off the backboard or rim from the foul line.",
+      "Immediately reverse-pivot into a wide, low box-out stance as if sealing a crasher.",
+      "Hold the seal for 1 second with forearms wide, then pursue the ball at its highest point.",
+      "Snatch with two hands, chin the ball with elbows out, and pivot toward the outlet."
+    ],
+    "coachingTips": [
+      "Hit first, then go get the ball—never ball-watch.",
+      "Keep your center of gravity lower than the offensive rebounder."
+    ],
+    "safety": ["Keep head up around the rim and backboard."],
+    "goals": ["defense", "rebounding", "toughness"],
+    "tags": ["rebounding", "box out", "paint"]
+  },
+  {
+    "id": "df_mirror_ball_handler",
+    "name": "1-on-1 Mirror Contain Slides",
+    "category": "defense",
+    "description": "React in real time to a live partner's crossovers and jab steps inside a tight lane corridor.",
+    "difficulty": "advanced",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 35,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 40,
+    "secondsPerRep": null,
+    "equipment": ["ball", "cones"],
+    "solo": false,
+    "instructions": [
+      "Set two cones 12 feet apart along the 3-point arc; offensive partner dribbles side-to-side.",
+      "Defender stays nose-to-chest in a wide stance, mirroring every lateral cut without reaching.",
+      "Cut off driving angles using quick push-slides and active trace hands.",
+      "Swap offense and defense roles after each 35-second rep."
+    ],
+    "coachingTips": [
+      "Watch the ball handler's midsection (belly button), never their eyes or head fakes.",
+      "Maintain an arm's-length cushion so you can react to quick crosses."
+    ],
+    "safety": ["Keep hands clean to avoid accidental collisions."],
+    "goals": ["defense", "on-ball", "reaction"],
+    "tags": ["partner", "on-ball", "1v1"]
   },
   {
     "id": "at_rim_touches",
@@ -435,6 +986,93 @@
     "tags": ["agility", "foot speed", "warmup"]
   },
   {
+    "id": "at_broad_jump_stick",
+    "name": "Explosive Broad Jump & Stick",
+    "category": "athleticism",
+    "description": "Train horizontal lower-body power and joint-safe deceleration landings for explosive drives and rebounds.",
+    "difficulty": "beginner",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 6,
+    "restSeconds": 45,
+    "secondsPerRep": 4,
+    "equipment": ["none"],
+    "solo": true,
+    "instructions": [
+      "Stand behind the baseline with feet hip-width apart.",
+      "Swing arms back, load hips into a quarter-squat, and explode forward as far as possible.",
+      "Land silently on both feet simultaneously in a deep athletic stick—hold still for 2 full seconds.",
+      "Walk back and reset for each max-intent rep."
+    ],
+    "coachingTips": [
+      "Drive arms aggressively forward and up on takeoff.",
+      "Prevent knees from caving inward on landing."
+    ],
+    "safety": ["Full recovery between reps ensures quality force output."],
+    "goals": ["athleticism", "power", "landing mechanics"],
+    "tags": ["plyometrics", "power", "no-equipment"]
+  },
+  {
+    "id": "at_skater_bounds",
+    "name": "Lateral Skater Bounds",
+    "category": "athleticism",
+    "description": "Build explosive single-leg lateral push-off power for Euro-steps, defensive slides, and sharp cuts.",
+    "difficulty": "intermediate",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 30,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 35,
+    "secondsPerRep": null,
+    "equipment": ["none"],
+    "solo": true,
+    "instructions": [
+      "Balance on your right leg in a low athletic hinge.",
+      "Push forcefully sideways off your right hip to bound laterally onto your left leg.",
+      "Absorb cleanly on the left leg without touching your back foot down for 1 beat, then bound back.",
+      "Focus on horizontal distance and crisp stabilization."
+    ],
+    "coachingTips": [
+      "Load the outside glute before pushing laterally.",
+      "Keep chest tall and eyes straight ahead."
+    ],
+    "safety": ["Stick each landing cleanly before rushing into the next bound."],
+    "goals": ["athleticism", "lateral power", "balance"],
+    "tags": ["lateral", "single-leg", "no-equipment"]
+  },
+  {
+    "id": "at_single_leg_vertical_burst",
+    "name": "Single-Leg Approach & Vertical Burst",
+    "category": "athleticism",
+    "description": "Convert horizontal momentum into maximum single-leg vertical elevation off a 3-step penultimate stride.",
+    "difficulty": "advanced",
+    "type": "reps",
+    "tracking": "reps",
+    "durationSeconds": null,
+    "sets": 4,
+    "reps": 6,
+    "restSeconds": 60,
+    "secondsPerRep": 5,
+    "equipment": ["none"],
+    "solo": true,
+    "instructions": [
+      "Take a 3-stride controlled approach toward the paint or open court lane.",
+      "Lower your center of mass on the penultimate stride and strike the ground forcefully with your takeoff foot.",
+      "Drive your opposite knee and both arms skyward to reach peak vertical height.",
+      "Alternate left-foot and right-foot takeoffs across sets."
+    ],
+    "coachingTips": [
+      "Think 'long-short' on your last two steps to transfer speed upward.",
+      "Avoid reaching backward with your upper body at takeoff."
+    ],
+    "safety": ["Only perform after a thorough dynamic lower-body warmup."],
+    "goals": ["athleticism", "vertical leap", "dunking"],
+    "tags": ["vertical", "single-leg", "explosion"]
+  },
+  {
     "id": "cd_lane_agility",
     "name": "Lane Agility T-Test",
     "category": "conditioning",
@@ -462,5 +1100,121 @@
     "safety": ["Clean court lines to ensure traction."],
     "goals": ["conditioning", "combine agility", "stamina"],
     "tags": ["combine", "agility", "speed"]
+  },
+  {
+    "id": "cd_half_court_gassers",
+    "name": "Baseline-to-Half-Court Shuttles",
+    "category": "conditioning",
+    "description": "Build game-ready anaerobic burst and recovery capacity with repeated baseline-to-half-court shuttles.",
+    "difficulty": "beginner",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 30,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 30,
+    "secondsPerRep": null,
+    "equipment": ["none"],
+    "solo": true,
+    "instructions": [
+      "Start with one foot behind the baseline in a sprinter stance.",
+      "Sprint at 90% effort to the half-court line, touch with your hand, and sprint back.",
+      "Touch the baseline and repeat continuously for the full 30-second work interval.",
+      "Use the 30-second rest to control nasal breathing."
+    ],
+    "coachingTips": [
+      "Drop your hips on every line turn rather than rounding your back.",
+      "Stay tall and pump arms cleanly during straightaways."
+    ],
+    "safety": ["Ensure court surface near baselines is clear of bags or water bottles."],
+    "goals": ["conditioning", "stamina", "sprint speed"],
+    "tags": ["shuttles", "cardio", "no-equipment"]
+  },
+  {
+    "id": "cd_full_court_dribble_sprint",
+    "name": "Full-Court Speed Dribble Conditioning",
+    "category": "conditioning",
+    "description": "Combine high-heart-rate conditioning with transition ball control by pushing the pace coast-to-coast.",
+    "difficulty": "intermediate",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 45,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 40,
+    "secondsPerRep": null,
+    "equipment": ["ball"],
+    "solo": true,
+    "instructions": [
+      "Start at the baseline with a basketball and push the ball out in front into an open-court speed dribble.",
+      "Cover the full court in 3-4 long push dribbles, touch the opposite baseline, and switch hands.",
+      "Speed dribble back to the starting baseline and repeat for 45 seconds.",
+      "Keep head up scanning the court the entire time."
+    ],
+    "coachingTips": [
+      "Push the ball out in front of your stride rather than dribbling straight down.",
+      "Keep rhythm under fatigue—mental focus wins late in games."
+    ],
+    "safety": ["Watch for court obstacles at high transition speed."],
+    "goals": ["conditioning", "transition", "ball_handling"],
+    "tags": ["speed dribble", "full-court", "stamina"]
+  },
+  {
+    "id": "cd_suicides_17s",
+    "name": "Full-Court Sideline 17s",
+    "category": "conditioning",
+    "description": "Classic basketball conditioning test: rapid sideline-to-sideline touch sprints to forge fourth-quarter legs.",
+    "difficulty": "advanced",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 45,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 45,
+    "secondsPerRep": null,
+    "equipment": ["none"],
+    "solo": true,
+    "instructions": [
+      "Stand on the right sideline ready to sprint laterally across the court width.",
+      "Sprint across to the far sideline, touch the line cleanly with your foot and hand.",
+      "Accelerate back immediately and repeat continuously for 45 seconds.",
+      "Maintain strong posture and sharp deceleration cuts on every turn."
+    ],
+    "coachingTips": [
+      "Plant outside foot sideways on each touch to protect knees and reverse quickly.",
+      "Exhale forcefully on turns to stay relaxed."
+    ],
+    "safety": ["Do not overstride into the turn if floor is dusty."],
+    "goals": ["conditioning", "mental toughness", "stamina"],
+    "tags": ["17s", "sprints", "no-equipment"]
+  },
+  {
+    "id": "cd_four_corner_closeout",
+    "name": "4-Corner Sprint & Backpedal",
+    "category": "conditioning",
+    "description": "High-intensity multi-directional court conditioning blending sprints, lateral slides, and controlled backpedals.",
+    "difficulty": "advanced",
+    "type": "timed",
+    "tracking": "none",
+    "durationSeconds": 40,
+    "sets": 4,
+    "reps": null,
+    "restSeconds": 40,
+    "secondsPerRep": null,
+    "equipment": ["cones"],
+    "solo": true,
+    "instructions": [
+      "Place 4 cones in a large 25x25 ft half-court square.",
+      "Sprint forward to cone 2, slide laterally to cone 3, backpedal smoothly to cone 4, and slide back to start.",
+      "Keep hips low through all corners and never stop moving during the 40-second interval.",
+      "Reverse loop direction on sets 2 and 4."
+    ],
+    "coachingTips": [
+      "Keep knees bent during the backpedal with weight over balls of feet.",
+      "Accelerate hard out of every corner."
+    ],
+    "safety": ["Keep chin slightly tucked during backpedal to stay balanced."],
+    "goals": ["conditioning", "agility", "defense"],
+    "tags": ["4-corner", "multi-directional", "stamina"]
   }
 ]

@@ -249,6 +249,8 @@ class TrainScreen extends ConsumerWidget {
   }
 }
 
+/// Scoreboard tab strip: two labels on one chalk baseline, the active one
+/// lit with a marigold underline instead of a boxed segment control.
 class _TrainSegmentedToggle extends StatelessWidget {
   const _TrainSegmentedToggle({
     required this.activeTab,
@@ -260,33 +262,24 @@ class _TrainSegmentedToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: isDark
-            ? AppColors.darkSurface
-            : AppColors.iceSilver.withValues(alpha: 0.7),
-        borderRadius: AppSpacing.roundedMd,
-        border: Border.all(
-          color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
-        ),
-      ),
-      child: Row(
-        children: [
-          _SegmentButton(
+    return Row(
+      children: [
+        Expanded(
+          child: _SegmentButton(
             label: 'Drills',
             isSelected: activeTab == TrainLibraryTab.drills,
             onTap: () => onChanged(TrainLibraryTab.drills),
           ),
-          _SegmentButton(
+        ),
+        const SizedBox(width: AppSpacing.xl),
+        Expanded(
+          child: _SegmentButton(
             label: 'Workouts',
             isSelected: activeTab == TrainLibraryTab.workouts,
             onTap: () => onChanged(TrainLibraryTab.workouts),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -305,29 +298,32 @@ class _SegmentButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
-    final selectedFg = isDark ? AppColors.deepAubergine : AppColors.iceSilver;
-    final unselectedFg = isDark
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final idleColor = isDark
         ? AppColors.darkTextSecondary
-        : AppColors.deepAubergine;
+        : AppColors.lightTextSecondary;
 
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: isSelected ? selectedBg : Colors.transparent,
-            borderRadius: AppSpacing.roundedSm,
-          ),
-          alignment: Alignment.center,
-          child: Text(
-            label,
-            style: AppTypography.label.copyWith(
-              color: isSelected ? selectedFg : unselectedFg,
-              fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.only(top: 6, bottom: 8),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isSelected ? accentColor : Colors.transparent,
+              width: 2,
             ),
+          ),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: AppTypography.titleSmall.copyWith(
+            color: isSelected ? accentColor : idleColor,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.7,
           ),
         ),
       ),

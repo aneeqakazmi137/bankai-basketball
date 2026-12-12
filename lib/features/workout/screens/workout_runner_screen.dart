@@ -212,36 +212,63 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
+          toolbarHeight: 68,
+          titleSpacing: 0,
           leading: IconButton(
             icon: const Icon(Icons.close),
             onPressed: () => _showEndDialog(context),
           ),
-          title: Text(
-            state.workout.name.toUpperCase(),
-            style: AppTypography.titleMedium.copyWith(
-              fontWeight: FontWeight.w800,
-              letterSpacing: 1.0,
-            ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 6,
+                    height: 6,
+                    decoration: const BoxDecoration(
+                      color: AppColors.marigold,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'IN SESSION',
+                    style: AppTypography.chipLabel.copyWith(
+                      color: AppColors.marigold,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.3,
+                    ),
+                  ),
+                ],
+              ),
+              Text(
+                state.workout.name.toUpperCase(),
+                style: AppTypography.titleLarge.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
           ),
           actions: [
             if (state.phase == WorkoutPhase.drillActive ||
                 state.phase == WorkoutPhase.resting ||
                 state.phase == WorkoutPhase.paused)
-              IconButton(
-                icon: Icon(
-                  state.phase == WorkoutPhase.paused
-                      ? Icons.play_arrow_rounded
-                      : Icons.pause_rounded,
-                  color: AppColors.marigold,
-                  size: 28,
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.md),
+                child: _PauseToggle(
+                  isPaused: state.phase == WorkoutPhase.paused,
+                  onPressed: () {
+                    if (state.phase == WorkoutPhase.paused) {
+                      ref.read(workoutRunnerProvider.notifier).resume();
+                    } else {
+                      ref.read(workoutRunnerProvider.notifier).pause();
+                    }
+                  },
                 ),
-                onPressed: () {
-                  if (state.phase == WorkoutPhase.paused) {
-                    ref.read(workoutRunnerProvider.notifier).resume();
-                  } else {
-                    ref.read(workoutRunnerProvider.notifier).pause();
-                  }
-                },
               ),
           ],
         ),
@@ -315,42 +342,74 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: AppColors.marigold.withValues(alpha: 0.15),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.sports_basketball,
-              size: 64,
-              color: AppColors.marigold,
+          BankaiHeroCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'NEXT SESSION',
+                  style: AppTypography.chipLabel.copyWith(
+                    color: AppColors.marigold,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.4,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  state.workout.name,
+                  style: AppTypography.headline.copyWith(
+                    color: AppColors.darkTextPrimary,
+                    fontSize: 34,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      '${state.drillItems.length}',
+                      style: AppTypography.statNumber.copyWith(
+                        color: AppColors.marigold,
+                        fontSize: 30,
+                      ),
+                    ),
+                    const SizedBox(width: 5),
+                    Text(
+                      'DRILLS',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: AppColors.iceSilver.withValues(alpha: 0.72),
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Container(
+                      width: 1,
+                      height: 14,
+                      color: AppColors.courtLineDark,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(
+                      '~${state.workout.estimatedMinutes} MIN',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: AppColors.iceSilver.withValues(alpha: 0.72),
+                        letterSpacing: 1.0,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  state.workout.description,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: AppColors.iceSilver.withValues(alpha: 0.72),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Text(
-            state.workout.name,
-            style: AppTypography.headline.copyWith(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-            ),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '${state.drillItems.length} Drills • ~${state.workout.estimatedMinutes} Minutes',
-            style: AppTypography.titleMedium.copyWith(
-              color: AppColors.marigold,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            state.workout.description,
-            style: AppTypography.bodyMedium,
-            textAlign: TextAlign.center,
-          ),
-          const Spacer(),
+          const SizedBox(height: AppSpacing.xl),
           BankaiPrimaryButton(
             label: 'BEGIN WORKOUT',
             icon: Icons.play_arrow_rounded,
@@ -370,26 +429,57 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.pause_circle_filled_rounded,
-              size: 80,
-              color: AppColors.marigold,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xl,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.scoreboard,
+                borderRadius: AppSpacing.roundedMd,
+                border: Border.all(
+                  color: AppColors.marigold.withValues(alpha: 0.4),
+                ),
+              ),
+              child: Column(
+                children: [
+                  const Icon(
+                    Icons.pause_rounded,
+                    size: 40,
+                    color: AppColors.marigold,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'WORKOUT PAUSED',
+                    style: AppTypography.scoreboardNumber.copyWith(
+                      color: AppColors.darkTextPrimary,
+                      fontSize: 40,
+                      letterSpacing: 1.0,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'TIMERS HELD',
+                    style: AppTypography.chipLabel.copyWith(
+                      color: AppColors.marigold,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.8,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
             Text(
-              'WORKOUT PAUSED',
-              style: AppTypography.headline.copyWith(
-                fontSize: 26,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 1.5,
+              'Take a breath. Timers are held in place.',
+              textAlign: TextAlign.center,
+              style: AppTypography.bodyMedium.copyWith(
+                color: AppColors.darkTextSecondary,
               ),
             ),
-            const SizedBox(height: AppSpacing.sm),
-            const Text(
-              'Take a breath. Timers are held in place.',
-              style: AppTypography.bodyMedium,
-            ),
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.xl),
             BankaiPrimaryButton(
               label: 'RESUME WORKOUT',
               icon: Icons.play_arrow_rounded,
@@ -423,17 +513,17 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
         horizontal: AppSpacing.screenMarginHorizontal,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const SizedBox(height: AppSpacing.sm),
 
-          // Set & Drill Info Header
+          // Set plate & category marker
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 6,
+                  horizontal: 10,
+                  vertical: 5,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.marigold,
@@ -443,13 +533,20 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
                   'SET ${state.currentSet} OF ${item.sets}',
                   style: AppTypography.chipLabel.copyWith(
                     color: AppColors.deepAubergine,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
-              BankaiChip(
-                label: item.drill.category.replaceAll('_', ' ').toUpperCase(),
-                variant: BankaiChipVariant.category,
+              const Spacer(),
+              Text(
+                item.drill.category.replaceAll('_', ' ').toUpperCase(),
+                style: AppTypography.chipLabel.copyWith(
+                  color: isDark
+                      ? AppColors.darkTextSecondary
+                      : AppColors.lightTextSecondary,
+                  letterSpacing: 0.9,
+                ),
               ),
             ],
           ),
@@ -459,11 +556,9 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
           // Drill Title
           Text(
             item.drill.name,
-            style: AppTypography.headline.copyWith(
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-            ),
-            textAlign: TextAlign.center,
+            style: AppTypography.headline.copyWith(fontSize: 30),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
 
           if (tracksMakes) ...[
@@ -478,7 +573,7 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
 
           const Spacer(),
 
-          // Big Timer or Target Display
+          // Scoreboard readout: countdown or target
           RunnerTimerDisplay(
             item: item,
             isTimedSetRunning: state.isTimedSetRunning,
@@ -487,34 +582,11 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
 
           const Spacer(),
 
-          // Collapsible Coaching Tips Card
-          BankaiCard(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.lightbulb_outline,
-                  color: AppColors.marigold,
-                  size: 20,
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(
-                    item.drill.coachingTips.isNotEmpty
-                        ? item.drill.coachingTips.first
-                        : item.drill.description,
-                    style: AppTypography.bodySmall.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextSecondary
-                          : AppColors.lightTextSecondary,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
+          // Coaching cue on an open baseline
+          _CoachingCue(
+            text: item.drill.coachingTips.isNotEmpty
+                ? item.drill.coachingTips.first
+                : item.drill.description,
           ),
 
           const SizedBox(height: AppSpacing.lg),
@@ -545,7 +617,7 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
             ),
           ],
 
-          const SizedBox(height: AppSpacing.sm),
+          const SizedBox(height: AppSpacing.xs),
 
           // Secondary Controls: Skip Drill and Modify Drill
           Row(
@@ -561,6 +633,10 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
                     foregroundColor: isDark
                         ? AppColors.darkTextSecondary
                         : AppColors.lightTextSecondary,
+                    textStyle: AppTypography.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 ),
               ),
@@ -571,6 +647,10 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
                   label: const Text('MODIFY'),
                   style: TextButton.styleFrom(
                     foregroundColor: AppColors.marigold,
+                    textStyle: AppTypography.label.copyWith(
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 ),
               ),
@@ -580,6 +660,83 @@ class _WorkoutRunnerScreenState extends ConsumerState<WorkoutRunnerScreen>
           const SizedBox(height: AppSpacing.xs),
         ],
       ),
+    );
+  }
+}
+
+/// Square hairline control in the app bar: marigold glyph, no chrome.
+class _PauseToggle extends StatelessWidget {
+  const _PauseToggle({required this.isPaused, required this.onPressed});
+
+  final bool isPaused;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return SizedBox(
+      width: 40,
+      height: 40,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onPressed,
+          borderRadius: AppSpacing.roundedSm,
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: AppSpacing.roundedSm,
+              border: Border.all(
+                color: isDark
+                    ? AppColors.courtLineDark
+                    : AppColors.courtLineLight,
+              ),
+            ),
+            child: Icon(
+              isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+              color: AppColors.marigold,
+              size: 22,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A coaching cue written on the floor: marigold tick, then the note.
+class _CoachingCue extends StatelessWidget {
+  const _CoachingCue({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 3,
+          height: 34,
+          color: AppColors.marigold.withValues(alpha: 0.7),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTypography.bodySmall.copyWith(
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
+              fontStyle: FontStyle.italic,
+            ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 }

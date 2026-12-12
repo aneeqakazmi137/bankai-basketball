@@ -4,9 +4,10 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 
-/// Single metric stat tile (Big Number + Label + optional icon).
+/// Scoreboard-style metric tile: small label, oversized numeral, unit.
 ///
-/// Follows PRD section 12.5.
+/// The marigold tick under the number is the only decoration; it reads as a
+/// painted line on a scoreboard rather than a generic dashboard card.
 class BankaiStatTile extends StatelessWidget {
   const BankaiStatTile({
     required this.value,
@@ -29,28 +30,41 @@ class BankaiStatTile extends StatelessWidget {
     final labelColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final valueColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final accent = isDark ? AppColors.marigold : AppColors.deepAubergine;
 
     return BankaiCard(
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.md,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.sm,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                label.toUpperCase(),
-                style: AppTypography.chipLabel.copyWith(
-                  color: labelColor,
-                  letterSpacing: 0.6,
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: labelColor,
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (icon != null)
-                Icon(icon, size: 16, color: iconColor ?? AppColors.marigold),
+                Icon(
+                  icon,
+                  size: 15,
+                  color: (iconColor ?? accent).withValues(alpha: 0.9),
+                ),
             ],
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -62,23 +76,27 @@ class BankaiStatTile extends StatelessWidget {
                 child: Text(
                   value,
                   style: AppTypography.statNumber.copyWith(
-                    color: isDark
-                        ? AppColors.darkTextPrimary
-                        : AppColors.lightTextPrimary,
-                    fontSize: 22,
+                    color: valueColor,
+                    fontSize: 30,
                   ),
+                  maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               if (unit != null) ...[
-                const SizedBox(width: AppSpacing.xs),
+                const SizedBox(width: 3),
                 Text(
                   unit!,
-                  style: AppTypography.chipLabel.copyWith(color: labelColor),
+                  style: AppTypography.chipLabel.copyWith(
+                    color: labelColor,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
               ],
             ],
           ),
+          const SizedBox(height: 6),
+          Container(width: 18, height: 2, color: accent),
         ],
       ),
     );

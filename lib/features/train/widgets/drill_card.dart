@@ -5,30 +5,19 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/domain/models/drill.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 
 /// Card displaying a single basketball drill in the training library.
+///
+/// Built like a lineup entry: the drill name carries the weight, the meta
+/// line runs on chalk dots, and the add control is a court marker.
 class DrillCard extends ConsumerWidget {
   const DrillCard({required this.drill, super.key});
 
   final Drill drill;
 
-  BankaiChipVariant _getDifficultyVariant(String diff) {
-    switch (diff.toLowerCase()) {
-      case 'beginner':
-        return BankaiChipVariant.beginner;
-      case 'intermediate':
-        return BankaiChipVariant.intermediate;
-      case 'advanced':
-        return BankaiChipVariant.advanced;
-      default:
-        return BankaiChipVariant.category;
-    }
-  }
-
-  IconData _getCategoryIcon(String category) {
+  IconData _categoryIcon(String category) {
     switch (category.toLowerCase()) {
       case 'ball_handling':
         return Icons.sports_basketball;
@@ -49,16 +38,20 @@ class DrillCard extends ConsumerWidget {
     }
   }
 
-  String _formatCategory(String cat) {
-    return cat.replaceAll('_', ' ').toUpperCase();
+  String _categoryLabel(String category) {
+    return category.replaceAll('_', ' ').toUpperCase();
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryTextColor = isDark
+    final primaryColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final secondaryColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
 
     final isSelected = ref
         .watch(workoutBuilderProvider)
@@ -66,39 +59,29 @@ class DrillCard extends ConsumerWidget {
 
     return BankaiCard(
       padding: const EdgeInsets.all(AppSpacing.md),
+      accentColor: isSelected ? AppColors.marigold : null,
       onTap: () {
         context.push('/train/drill/${drill.id}');
       },
-      borderColor: isSelected
-          ? AppColors.marigold
-          : (isDark ? AppColors.darkOutline : AppColors.lightOutline),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header: Category Icon, Name, and Quick Add Toggle
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: isDark
-                      ? AppColors.darkSurfaceElevated
-                      : AppColors.iceSilver.withValues(alpha: 0.6),
+                      ? AppColors.paintWashDark
+                      : AppColors.paintWashLight,
                   borderRadius: AppSpacing.roundedSm,
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.marigold
-                        : (isDark
-                              ? AppColors.darkOutline
-                              : AppColors.lightOutline),
-                  ),
                 ),
                 child: Icon(
-                  _getCategoryIcon(drill.category),
-                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                  size: 22,
+                  _categoryIcon(drill.category),
+                  color: accentColor,
+                  size: 19,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -107,22 +90,21 @@ class DrillCard extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _formatCategory(drill.category),
+                      _categoryLabel(drill.category),
                       style: AppTypography.chipLabel.copyWith(
-                        color: isDark
-                            ? AppColors.marigold
-                            : AppColors.deepAubergine,
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 0.8,
+                        color: secondaryColor,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.9,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       drill.name,
                       style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
+                        color: primaryColor,
+                        fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -130,67 +112,119 @@ class DrillCard extends ConsumerWidget {
                   ],
                 ),
               ),
-              // Add / Remove from Workout Builder Button
-              IconButton(
-                icon: Icon(
-                  isSelected ? Icons.check_circle : Icons.add_circle_outline,
-                  color: isSelected
-                      ? AppColors.marigold
-                      : (isDark
-                            ? AppColors.darkTextSecondary
-                            : AppColors.lightPrimary),
-                  size: 26,
-                ),
-                tooltip: isSelected ? 'Remove from workout' : 'Add to workout',
-                onPressed: () {
+              const SizedBox(width: AppSpacing.sm),
+              _AddMarker(
+                isSelected: isSelected,
+                onTap: () {
                   ref.read(workoutBuilderProvider.notifier).toggleDrill(drill);
                 },
               ),
             ],
           ),
           const SizedBox(height: AppSpacing.sm),
-          // Short description
           Text(
             drill.description,
-            style: AppTypography.bodySmall.copyWith(color: secondaryTextColor),
+            style: AppTypography.bodySmall.copyWith(color: secondaryColor),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.md),
-          // Footer chips row
           Row(
             children: [
-              BankaiChip(
-                label: drill.difficulty,
-                variant: _getDifficultyVariant(drill.difficulty),
+              Expanded(
+                child: _MetaLine(
+                  items: [
+                    drill.difficulty.toUpperCase(),
+                    drill.formattedTarget,
+                  ],
+                  color: secondaryColor,
+                ),
               ),
-              const SizedBox(width: AppSpacing.xs),
-              BankaiChip(
-                label: drill.formattedTarget,
-                variant: BankaiChipVariant.outline,
-              ),
-              const Spacer(),
-              Row(
-                children: [
-                  const Icon(
-                    Icons.timer_outlined,
-                    size: 14,
-                    color: AppColors.marigold,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    drill.formattedDuration,
-                    style: AppTypography.chipLabel.copyWith(
-                      color: isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary,
-                    ),
-                  ),
-                ],
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                drill.formattedDuration,
+                style: AppTypography.titleSmall.copyWith(
+                  color: primaryColor,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _MetaLine extends StatelessWidget {
+  const _MetaLine({required this.items, required this.color});
+
+  final List<String> items;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var index = 0; index < items.length; index++) ...[
+          if (index > 0)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 5),
+              child: Text(
+                '•',
+                style: AppTypography.chipLabel.copyWith(color: color),
+              ),
+            ),
+          Flexible(
+            child: Text(
+              items[index],
+              style: AppTypography.chipLabel.copyWith(color: color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _AddMarker extends StatelessWidget {
+  const _AddMarker({required this.isSelected, required this.onTap});
+
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final idleColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Semantics(
+      button: true,
+      label: isSelected ? 'Remove from workout' : 'Add to workout',
+      child: InkWell(
+        onTap: onTap,
+        customBorder: const CircleBorder(),
+        child: Container(
+          width: 30,
+          height: 30,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: isSelected ? AppColors.marigold : Colors.transparent,
+            border: Border.all(
+              color: isSelected ? AppColors.marigold : idleColor,
+              width: 1.2,
+            ),
+          ),
+          child: Icon(
+            isSelected ? Icons.check : Icons.add,
+            size: 17,
+            color: isSelected ? AppColors.deepAubergine : idleColor,
+          ),
+        ),
       ),
     );
   }

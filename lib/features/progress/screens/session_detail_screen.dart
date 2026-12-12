@@ -5,10 +5,8 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
-import 'package:bankai_basketball/core/widgets/bankai_stat_tile.dart';
 import 'package:bankai_basketball/features/progress/models/progress_models.dart';
 import 'package:bankai_basketball/features/progress/providers/progress_providers.dart';
 
@@ -57,36 +55,28 @@ class SessionDetailScreen extends ConsumerWidget {
                 : ListView(
                     padding: AppSpacing.screenPadding,
                     children: [
-                      BankaiCard(
-                        padding: const EdgeInsets.all(AppSpacing.lg),
+                      BankaiHeroCard(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Wrap(
-                              spacing: AppSpacing.xs,
-                              runSpacing: AppSpacing.xs,
-                              children: [
-                                BankaiChip(
-                                  label: entry.category,
-                                  variant: BankaiChipVariant.category,
-                                ),
-                                if (entry.isPartial)
-                                  const BankaiChip(
-                                    label: 'PARTIAL',
-                                    variant: BankaiChipVariant.intermediate,
-                                  )
-                                else
-                                  const BankaiChip(
-                                    label: 'COMPLETED',
-                                    variant: BankaiChipVariant.beginner,
-                                  ),
-                              ],
+                            Text(
+                              entry.isPartial
+                                  ? 'PARTIAL SESSION'
+                                  : 'COMPLETED SESSION',
+                              style: AppTypography.chipLabel.copyWith(
+                                color: entry.isPartial
+                                    ? AppColors.marigold
+                                    : AppColors.successBright,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 1.3,
+                              ),
                             ),
-                            const SizedBox(height: AppSpacing.md),
+                            const SizedBox(height: AppSpacing.sm),
                             Text(
                               entry.workoutName,
                               style: AppTypography.headline.copyWith(
-                                fontWeight: FontWeight.w900,
+                                color: AppColors.darkTextPrimary,
+                                fontSize: 31,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.xs),
@@ -95,43 +85,59 @@ class SessionDetailScreen extends ConsumerWidget {
                                 'EEEE, MMM d • h:mm a',
                               ).format(entry.startedAt),
                               style: AppTypography.bodySmall.copyWith(
-                                color: secondaryText,
+                                color: AppColors.iceSilver.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.lg),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: AppSpacing.sm,
+                              ),
+                              decoration: const BoxDecoration(
+                                border: Border.symmetric(
+                                  horizontal: BorderSide(
+                                    color: AppColors.courtLineDark,
+                                  ),
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  _SessionStat(
+                                    value: '+${entry.xpEarned}',
+                                    label: 'XP EARNED',
+                                    highlight: true,
+                                  ),
+                                  const _SessionStatDivider(),
+                                  _SessionStat(
+                                    value: _formatDuration(
+                                      entry.totalActiveSeconds,
+                                    ),
+                                    label: 'ACTIVE TIME',
+                                  ),
+                                  const _SessionStatDivider(),
+                                  _SessionStat(
+                                    value:
+                                        '${entry.completedDrillsCount}/${entry.totalDrillsCount}',
+                                    label: 'DRILLS CLEARED',
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            Text(
+                              entry.category.toUpperCase(),
+                              style: AppTypography.chipLabel.copyWith(
+                                color: AppColors.iceSilver.withValues(
+                                  alpha: 0.6,
+                                ),
+                                letterSpacing: 1.0,
                               ),
                             ),
                           ],
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.sectionGapVertical),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: BankaiStatTile(
-                              value: '+${entry.xpEarned}',
-                              label: 'XP Earned',
-                              icon: Icons.bolt,
-                              iconColor: AppColors.marigold,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: BankaiStatTile(
-                              value: '${entry.durationMinutes}',
-                              unit: 'MIN',
-                              label: 'Duration',
-                              icon: Icons.timer_outlined,
-                            ),
-                          ),
-                          const SizedBox(width: AppSpacing.sm),
-                          Expanded(
-                            child: BankaiStatTile(
-                              value:
-                                  '${entry.completedDrillsCount}/${entry.totalDrillsCount}',
-                              label: 'Drills',
-                              icon: Icons.check_circle_outline,
-                              iconColor: AppColors.success,
-                            ),
-                          ),
-                        ],
                       ),
                       const SizedBox(height: AppSpacing.sectionGapVertical),
                       const BankaiSectionHeader(
@@ -140,67 +146,32 @@ class SessionDetailScreen extends ConsumerWidget {
                       ),
                       if (entry.drills.isEmpty)
                         BankaiCard(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
                           child: Text(
                             'Active time: ${_formatDuration(entry.totalActiveSeconds)}',
-                            style: AppTypography.bodyMedium.copyWith(
+                            style: AppTypography.bodySmall.copyWith(
                               color: secondaryText,
                             ),
                           ),
                         )
                       else
-                        ...entry.drills.map(
-                          (drill) => Padding(
-                            padding: const EdgeInsets.only(
-                              bottom: AppSpacing.sm,
-                            ),
-                            child: BankaiCard(
-                              padding: const EdgeInsets.all(AppSpacing.md),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    drill.isCompleted
-                                        ? Icons.check_circle
-                                        : Icons.skip_next_rounded,
-                                    color: drill.isCompleted
-                                        ? AppColors.success
-                                        : secondaryText,
-                                    size: 22,
-                                  ),
-                                  const SizedBox(width: AppSpacing.md),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Text(
-                                          drill.drillName,
-                                          style: AppTypography.bodyMedium
-                                              .copyWith(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                        ),
-                                        const SizedBox(height: 2),
-                                        Text(
-                                          '${drill.actualSets}/${drill.plannedSets} sets • ${_formatDuration(drill.activeSeconds)}'
-                                          '${drill.makes != null && drill.attempts != null ? ' • ${drill.makes}/${drill.attempts} (${((drill.shootingPercentage ?? 0) * 100).round()}%)' : ''}',
-                                          style: AppTypography.bodySmall
-                                              .copyWith(color: secondaryText),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  BankaiChip(
-                                    label: drill.isCompleted
-                                        ? 'DONE'
-                                        : 'SKIPPED',
-                                    variant: drill.isCompleted
-                                        ? BankaiChipVariant.beginner
-                                        : BankaiChipVariant.outline,
-                                  ),
-                                ],
-                              ),
-                            ),
+                        BankaiCard(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.xs,
+                          ),
+                          child: Column(
+                            children: [
+                              for (var i = 0; i < entry.drills.length; i++)
+                                _SessionDrillRow(
+                                  index: i + 1,
+                                  drill: entry.drills[i],
+                                  secondaryText: secondaryText,
+                                  isLast: i == entry.drills.length - 1,
+                                  dividerColor: isDark
+                                      ? AppColors.courtLineDark
+                                      : AppColors.courtLineLight,
+                                ),
+                            ],
                           ),
                         ),
                       const SizedBox(height: AppSpacing.xxl),
@@ -211,4 +182,153 @@ class SessionDetailScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _SessionStat extends StatelessWidget {
+  const _SessionStat({
+    required this.value,
+    required this.label,
+    this.highlight = false,
+  });
+
+  final String value;
+  final String label;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            value,
+            style: AppTypography.statNumber.copyWith(
+              color: highlight ? AppColors.marigold : AppColors.darkTextPrimary,
+              fontSize: highlight ? 27 : 20,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 1),
+          Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: AppColors.iceSilver.withValues(alpha: 0.6),
+              letterSpacing: 0.8,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SessionStatDivider extends StatelessWidget {
+  const _SessionStatDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 1,
+      height: 30,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      color: AppColors.courtLineDark,
+    );
+  }
+}
+
+class _SessionDrillRow extends StatelessWidget {
+  const _SessionDrillRow({
+    required this.index,
+    required this.drill,
+    required this.secondaryText,
+    required this.isLast,
+    required this.dividerColor,
+  });
+
+  final int index;
+  final DrillLogSummary drill;
+  final Color secondaryText;
+  final bool isLast;
+  final Color dividerColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final shotDetail = drill.makes != null && drill.attempts != null
+        ? ' • ${drill.makes}/${drill.attempts} (${((drill.shootingPercentage ?? 0) * 100).round()}%)'
+        : '';
+
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 26,
+                child: Text(
+                  index.toString().padLeft(2, '0'),
+                  style: AppTypography.statNumber.copyWith(
+                    color: drill.isCompleted
+                        ? AppColors.marigold
+                        : secondaryText,
+                    fontSize: 17,
+                  ),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      drill.drillName,
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      '${drill.actualSets}/${drill.plannedSets} sets • ${_formatDurationText(drill.activeSeconds)}$shotDetail',
+                      style: AppTypography.bodySmall.copyWith(
+                        color: secondaryText,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                drill.isCompleted ? 'DONE' : 'SKIPPED',
+                style: AppTypography.chipLabel.copyWith(
+                  color: drill.isCompleted
+                      ? (isDark
+                            ? AppColors.successBright
+                            : AppColors.successDeep)
+                      : secondaryText,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (!isLast) Divider(height: 1, thickness: 1, color: dividerColor),
+      ],
+    );
+  }
+}
+
+String _formatDurationText(int totalSeconds) {
+  final minutes = totalSeconds ~/ 60;
+  final seconds = totalSeconds % 60;
+  return '${minutes}m ${seconds.toString().padLeft(2, '0')}s';
 }

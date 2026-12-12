@@ -186,6 +186,8 @@ void main() {
 
       // Discard removes the resume banner
       await tester.scrollUntilVisible(find.text('DISCARD'), -200);
+      await tester.ensureVisible(find.text('DISCARD'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('DISCARD'));
       await tester.pumpAndSettle();
       expect(find.text('WORKOUT IN PROGRESS'), findsNothing);

@@ -8,6 +8,7 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
+import 'package:bankai_basketball/core/widgets/bankai_step_button.dart';
 import 'package:bankai_basketball/domain/models/player_profile.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/screens/xp_rules_screen.dart';
@@ -60,11 +61,11 @@ class SettingsScreen extends ConsumerWidget {
                     children: [
                       Text(
                         'Theme Mode',
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: 2),
                       Text(
                         'Choose System, Light, or Dark appearance.',
                         style: AppTypography.bodySmall.copyWith(
@@ -72,28 +73,12 @@ class SettingsScreen extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),
-                      SegmentedButton<String>(
+                      _ThemeModeSelector(
                         key: const Key('settings_theme_segmented'),
-                        segments: ProfileValidation.themeModes
-                            .map(
-                              (mode) => ButtonSegment<String>(
-                                value: mode,
-                                label: Text(ProfileLabels.themeMode(mode)),
-                                icon: Icon(switch (mode) {
-                                  'light' => Icons.light_mode_outlined,
-                                  'dark' => Icons.dark_mode_outlined,
-                                  _ => Icons.brightness_auto_outlined,
-                                }, size: 18),
-                              ),
-                            )
-                            .toList(),
-                        selected: {activeThemeKey},
-                        onSelectionChanged: (selection) {
-                          final selected = selection.first;
-                          ref
-                              .read(profileProvider.notifier)
-                              .setThemeMode(selected);
-                        },
+                        activeKey: activeThemeKey,
+                        onChanged: (selected) => ref
+                            .read(profileProvider.notifier)
+                            .setThemeMode(selected),
                       ),
                     ],
                   ),
@@ -112,8 +97,8 @@ class SettingsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'Weekly Session Target',
-                              style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.titleSmall.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                             const SizedBox(height: 2),
@@ -127,26 +112,37 @@ class SettingsScreen extends ConsumerWidget {
                           ],
                         ),
                       ),
-                      IconButton(
+                      const SizedBox(width: AppSpacing.sm),
+                      BankaiStepButton(
                         key: const Key('settings_goal_decrement'),
+                        icon: Icons.remove,
                         onPressed: weeklyGoal > ProfileValidation.minWeeklyGoal
                             ? () => ref
                                   .read(profileProvider.notifier)
                                   .setWeeklyGoal(weeklyGoal - 1)
                             : null,
-                        icon: const Icon(Icons.remove_circle_outline),
-                        color: AppColors.marigold,
                       ),
-                      Text('$weeklyGoal', style: AppTypography.titleLarge),
-                      IconButton(
+                      SizedBox(
+                        width: 44,
+                        child: Text(
+                          '$weeklyGoal',
+                          textAlign: TextAlign.center,
+                          style: AppTypography.statNumber.copyWith(
+                            fontSize: 26,
+                            color: isDark
+                                ? AppColors.marigold
+                                : AppColors.deepAubergine,
+                          ),
+                        ),
+                      ),
+                      BankaiStepButton(
                         key: const Key('settings_goal_increment'),
+                        icon: Icons.add,
                         onPressed: weeklyGoal < ProfileValidation.maxWeeklyGoal
                             ? () => ref
                                   .read(profileProvider.notifier)
                                   .setWeeklyGoal(weeklyGoal + 1)
                             : null,
-                        icon: const Icon(Icons.add_circle_outline),
-                        color: AppColors.marigold,
                       ),
                     ],
                   ),
@@ -167,17 +163,10 @@ class SettingsScreen extends ConsumerWidget {
                   },
                   child: Row(
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: AppColors.marigold.withValues(alpha: 0.16),
-                          borderRadius: AppSpacing.roundedSm,
-                        ),
-                        child: const Icon(
-                          Icons.rule_folder_outlined,
-                          color: AppColors.marigold,
-                        ),
+                      const Icon(
+                        Icons.rule_folder_outlined,
+                        color: AppColors.marigold,
+                        size: 22,
                       ),
                       const SizedBox(width: AppSpacing.md),
                       Expanded(
@@ -186,10 +175,11 @@ class SettingsScreen extends ConsumerWidget {
                           children: [
                             Text(
                               'XP & Rank Rules',
-                              style: AppTypography.bodyMedium.copyWith(
-                                fontWeight: FontWeight.w700,
+                              style: AppTypography.titleSmall.copyWith(
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
+                            const SizedBox(height: 1),
                             Text(
                               'View drill XP, bonuses, daily cap, and rank tiers.',
                               style: AppTypography.bodySmall.copyWith(
@@ -209,90 +199,35 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.storage_outlined,
                 ),
                 BankaiCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Column(
                     children: [
-                      InkWell(
+                      _SettingsActionRow(
                         key: const Key('settings_export_json_btn'),
-                        borderRadius: AppSpacing.roundedSm,
+                        icon: Icons.download_outlined,
+                        title: 'Export Data (JSON)',
+                        subtitle:
+                            'Generate a local JSON backup of your profile and training history.',
                         onTap: () => _handleExportJson(context, ref),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.sm,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.download_outlined,
-                                color: AppColors.marigold,
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Export Data (JSON)',
-                                      style: AppTypography.bodyMedium.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Generate a local JSON backup of your profile and training history.',
-                                      style: AppTypography.bodySmall.copyWith(
-                                        color: secondaryText,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              Icon(Icons.chevron_right, color: secondaryText),
-                            ],
-                          ),
-                        ),
                       ),
-                      const Divider(height: AppSpacing.lg),
-                      InkWell(
+                      Divider(
+                        height: 1,
+                        thickness: 1,
+                        color: isDark
+                            ? AppColors.courtLineDark
+                            : AppColors.courtLineLight,
+                      ),
+                      _SettingsActionRow(
                         key: const Key('settings_reset_data_btn'),
-                        borderRadius: AppSpacing.roundedSm,
+                        icon: Icons.delete_forever_outlined,
+                        title: 'Reset All Data',
+                        subtitle:
+                            'Permanently erase workouts, XP, streaks, achievements, and profile.',
+                        tint: AppColors.error,
                         onTap: () => _startResetFlow(context, ref),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.sm,
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.delete_forever_outlined,
-                                color: AppColors.error,
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Reset All Data',
-                                      style: AppTypography.bodyMedium.copyWith(
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.error,
-                                      ),
-                                    ),
-                                    Text(
-                                      'Permanently erase workouts, XP, streaks, achievements, and profile.',
-                                      style: AppTypography.bodySmall.copyWith(
-                                        color: secondaryText,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const Icon(
-                                Icons.chevron_right,
-                                color: AppColors.error,
-                              ),
-                            ],
-                          ),
-                        ),
                       ),
                     ],
                   ),
@@ -303,20 +238,28 @@ class SettingsScreen extends ConsumerWidget {
                   icon: Icons.info_outline,
                 ),
                 BankaiCard(
+                  accentColor: AppColors.marigold,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         AppStrings.appName,
-                        style: AppTypography.titleMedium.copyWith(
-                          fontWeight: FontWeight.w800,
+                        style: AppTypography.headline.copyWith(
+                          fontSize: 26,
+                          color: isDark
+                              ? AppColors.darkTextPrimary
+                              : AppColors.lightTextPrimary,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: AppSpacing.xs),
                       Text(
-                        'Version 1.0.0 • Offline-First Local Training',
+                        'VERSION 1.0.0 • OFFLINE FIRST',
                         style: AppTypography.chipLabel.copyWith(
-                          color: AppColors.marigold,
+                          color: isDark
+                              ? AppColors.marigold
+                              : AppColors.marigoldDeep,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
@@ -442,6 +385,167 @@ class SettingsScreen extends ConsumerWidget {
         Navigator.of(context).maybePop();
       }
     }
+  }
+}
+
+/// Three hairline options that read as court markings rather than a form
+/// control, keeping the selected appearance on a marigold wash.
+class _ThemeModeSelector extends StatelessWidget {
+  const _ThemeModeSelector({
+    required this.activeKey,
+    required this.onChanged,
+    super.key,
+  });
+
+  final String activeKey;
+  final ValueChanged<String> onChanged;
+
+  static const _icons = <String, IconData>{
+    'system': Icons.brightness_auto_outlined,
+    'light': Icons.light_mode_outlined,
+    'dark': Icons.dark_mode_outlined,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (final mode in ProfileValidation.themeModes) ...[
+          Expanded(
+            child: _ThemeOption(
+              mode: mode,
+              icon: _icons[mode] ?? Icons.brightness_auto_outlined,
+              isSelected: mode == activeKey,
+              onTap: () => onChanged(mode),
+            ),
+          ),
+          if (mode != ProfileValidation.themeModes.last)
+            const SizedBox(width: AppSpacing.sm),
+        ],
+      ],
+    );
+  }
+}
+
+class _ThemeOption extends StatelessWidget {
+  const _ThemeOption({
+    required this.mode,
+    required this.icon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String mode;
+  final IconData icon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final idleText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: 62,
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? (isDark ? AppColors.paintWashDark : AppColors.paintWashLight)
+              : Colors.transparent,
+          borderRadius: AppSpacing.roundedSm,
+          border: Border.all(
+            color: isSelected
+                ? accent
+                : (isDark ? AppColors.courtLineDark : AppColors.courtLineLight),
+          ),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 19, color: isSelected ? accent : idleText),
+            const SizedBox(height: 2),
+            Text(
+              ProfileLabels.themeMode(mode),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTypography.label.copyWith(
+                color: isSelected ? accent : idleText,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                letterSpacing: 0.3,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One tappable line inside a settings board, with the chevron on the gutter.
+class _SettingsActionRow extends StatelessWidget {
+  const _SettingsActionRow({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.tint,
+    super.key,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final Color? tint;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+    final accent = tint ?? AppColors.marigold;
+
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        child: Row(
+          children: [
+            Icon(icon, color: accent, size: 22),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppTypography.titleSmall.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: tint,
+                    ),
+                  ),
+                  const SizedBox(height: 1),
+                  Text(
+                    subtitle,
+                    style: AppTypography.bodySmall.copyWith(color: secondary),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Icon(Icons.chevron_right, color: secondary, size: 20),
+          ],
+        ),
+      ),
+    );
   }
 }
 

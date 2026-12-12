@@ -5,7 +5,8 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 
 /// Primary action button for BANKAI BASKETBALL.
 ///
-/// Follows PRD section 12.5: Marigold fill, dark text, 52 dp tall, 12 dp radius.
+/// Follows PRD section 12.5: Marigold fill, dark text, 52 dp tall,
+/// 12 dp radius, scoreboard label.
 class BankaiPrimaryButton extends StatelessWidget {
   const BankaiPrimaryButton({
     required this.label,
@@ -30,11 +31,13 @@ class BankaiPrimaryButton extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.marigold,
           foregroundColor: AppColors.deepAubergine,
+          disabledBackgroundColor: AppColors.marigold.withValues(alpha: 0.45),
           elevation: 0,
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.roundedMd,
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          textStyle: AppTypography.button,
         ),
         child: isLoading
             ? const SizedBox(
@@ -58,11 +61,8 @@ class BankaiPrimaryButton extends StatelessWidget {
                   Flexible(
                     child: Text(
                       label,
-                      style: AppTypography.label.copyWith(
+                      style: AppTypography.button.copyWith(
                         color: AppColors.deepAubergine,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -94,7 +94,7 @@ class BankaiSecondaryButton extends StatelessWidget {
     final color = isDark ? AppColors.iceSilver : AppColors.deepAubergine;
     final borderColor = isDark
         ? AppColors.darkOutline
-        : AppColors.deepAubergine.withValues(alpha: 0.6);
+        : AppColors.deepAubergine.withValues(alpha: 0.35);
 
     return SizedBox(
       height: 48,
@@ -103,11 +103,12 @@ class BankaiSecondaryButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           foregroundColor: color,
-          side: BorderSide(color: borderColor, width: 1.5),
+          side: BorderSide(color: borderColor, width: 1.2),
           shape: const RoundedRectangleBorder(
             borderRadius: AppSpacing.roundedMd,
           ),
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+          textStyle: AppTypography.button.copyWith(fontSize: 15),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -120,10 +121,9 @@ class BankaiSecondaryButton extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: AppTypography.label.copyWith(
+                style: AppTypography.button.copyWith(
                   color: color,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
                 ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

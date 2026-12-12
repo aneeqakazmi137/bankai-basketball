@@ -2,12 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
-import 'package:bankai_basketball/core/widgets/bankai_card.dart';
+import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/domain/models/workout_item.dart';
 
 /// Full-screen rest interval view displayed between sets or drills.
 ///
-/// Follows PRD section 11.6 and 14.3.
+/// Follows PRD section 11.6 and 14.3. Rendered as a courtside clock: the
+/// countdown owns the center, the next drill waits on a hairline below.
 class RunnerRestView extends StatelessWidget {
   const RunnerRestView({
     required this.restTargetEndTime,
@@ -38,150 +39,126 @@ class RunnerRestView extends StatelessWidget {
   Widget build(BuildContext context) {
     final remaining = _calculateRemainingSeconds();
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Rest Header
             Text(
               'REST & RECOVER',
-              style: AppTypography.label.copyWith(
+              style: AppTypography.chipLabel.copyWith(
                 color: AppColors.marigold,
-                letterSpacing: 2.0,
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
+                letterSpacing: 2.2,
+                fontWeight: FontWeight.w700,
               ),
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
 
-            // Big Rest Countdown
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 24),
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xl,
+              ),
               decoration: BoxDecoration(
-                color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-                borderRadius: AppSpacing.roundedHero,
-                border: Border.all(color: AppColors.marigold, width: 2.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.marigold.withValues(alpha: 0.15),
-                    blurRadius: 24,
-                    spreadRadius: 4,
+                color: AppColors.scoreboard,
+                borderRadius: AppSpacing.roundedMd,
+                border: Border.all(
+                  color: AppColors.marigold.withValues(alpha: 0.45),
+                ),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    _formatTime(remaining),
+                    style: AppTypography.scoreboardNumber.copyWith(
+                      color: AppColors.marigold,
+                      fontSize: 76,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Container(
+                    width: 36,
+                    height: 2,
+                    color: AppColors.marigold.withValues(alpha: 0.8),
                   ),
                 ],
               ),
-              child: Text(
-                _formatTime(remaining),
-                style: AppTypography.display.copyWith(
-                  fontSize: 68,
-                  fontWeight: FontWeight.w900,
-                  color: AppColors.marigold,
-                ),
-              ),
             ),
 
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppSpacing.lg),
 
-            // Controls: +15s and Skip Rest
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                OutlinedButton.icon(
-                  onPressed: onAdd15Seconds,
-                  icon: const Icon(Icons.add, size: 18),
-                  label: const Text('+15 SEC'),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    foregroundColor: isDark
-                        ? AppColors.iceSilver
-                        : AppColors.deepAubergine,
-                    side: BorderSide(
-                      color: isDark
-                          ? AppColors.darkOutline
-                          : AppColors.lightOutline,
-                      width: 1.5,
-                    ),
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppSpacing.roundedMd,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 12,
-                    ),
+                Expanded(
+                  child: BankaiSecondaryButton(
+                    label: '+15 SEC',
+                    icon: Icons.add,
+                    onPressed: onAdd15Seconds,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.md),
-                ElevatedButton.icon(
-                  onPressed: onSkipRest,
-                  icon: const Icon(Icons.skip_next, size: 20),
-                  label: const Text('SKIP REST'),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 48),
-                    backgroundColor: AppColors.marigold,
-                    foregroundColor: AppColors.deepAubergine,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppSpacing.roundedMd,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
+                Expanded(
+                  child: BankaiPrimaryButton(
+                    label: 'SKIP REST',
+                    icon: Icons.skip_next,
+                    onPressed: onSkipRest,
                   ),
                 ),
               ],
             ),
 
-            const SizedBox(height: AppSpacing.xxl),
+            const SizedBox(height: AppSpacing.xl),
 
-            // Next Drill Preview
-            if (nextItem != null) ...[
-              BankaiCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
+            if (nextItem != null)
+              Container(
+                padding: const EdgeInsets.only(top: AppSpacing.md),
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(
+                      color: isDark
+                          ? AppColors.courtLineDark
+                          : AppColors.courtLineLight,
+                    ),
+                  ),
+                ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: AppColors.marigold.withValues(alpha: 0.15),
-                        borderRadius: AppSpacing.roundedSm,
-                      ),
-                      child: const Icon(
-                        Icons.sports_basketball,
+                    Text(
+                      'UP NEXT',
+                      style: AppTypography.chipLabel.copyWith(
                         color: AppColors.marigold,
-                        size: 24,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
                       ),
                     ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'UP NEXT',
-                            style: AppTypography.chipLabel.copyWith(
-                              color: AppColors.marigold,
-                              fontSize: 10,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            nextItem!.drill.name,
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
+                      child: Text(
+                        nextItem!.drill.name,
+                        style: AppTypography.titleSmall,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      nextItem!.drill.type == 'timed'
+                          ? '${(nextItem!.effectiveDurationSeconds / 60).ceil()} MIN'
+                          : '${nextItem!.effectiveReps} ${nextItem!.drill.tracking == 'makes' ? 'MAKES' : 'REPS'}',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: secondaryText,
                       ),
                     ),
                   ],
                 ),
               ),
-            ],
           ],
         ),
       ),

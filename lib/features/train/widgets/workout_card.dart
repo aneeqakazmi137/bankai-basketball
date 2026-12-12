@@ -8,7 +8,10 @@ import 'package:bankai_basketball/domain/models/workout_template.dart';
 import 'package:bankai_basketball/features/train/models/skill_category.dart';
 import 'package:bankai_basketball/features/train/screens/workout_detail_screen.dart';
 
-/// Card displaying a preset [WorkoutTemplate] in the Train library or horizontal rail.
+/// Card displaying a preset [WorkoutTemplate] in the Train library or rail.
+///
+/// The estimate is the loudest element: this is a session you can schedule,
+/// so the minute count reads like a tip-off time on the board.
 class WorkoutCard extends StatelessWidget {
   const WorkoutCard({
     required this.workout,
@@ -22,19 +25,6 @@ class WorkoutCard extends StatelessWidget {
   final String? reasonBadge;
   final bool compact;
   final VoidCallback? onTap;
-
-  BankaiChipVariant _getDifficultyVariant(String diff) {
-    switch (diff.toLowerCase()) {
-      case 'beginner':
-        return BankaiChipVariant.beginner;
-      case 'intermediate':
-        return BankaiChipVariant.intermediate;
-      case 'advanced':
-        return BankaiChipVariant.advanced;
-      default:
-        return BankaiChipVariant.category;
-    }
-  }
 
   void _openDetail(BuildContext context) {
     if (onTap != null) {
@@ -52,9 +42,13 @@ class WorkoutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryTextColor = isDark
+    final primaryColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final secondaryColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
     final catInfo = getSkillCategoryInfo(workout.primaryCategory);
 
     if (compact) {
@@ -63,30 +57,22 @@ class WorkoutCard extends StatelessWidget {
         child: BankaiCard(
           padding: const EdgeInsets.all(AppSpacing.md),
           onTap: () => _openDetail(context),
-          borderColor: AppColors.marigold.withValues(alpha: 0.45),
+          accentColor: AppColors.marigold,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Row(
                 children: [
-                  Icon(
-                    catInfo.icon,
-                    size: 16,
-                    color: isDark
-                        ? AppColors.marigold
-                        : AppColors.deepAubergine,
-                  ),
-                  const SizedBox(width: 6),
+                  Icon(catInfo.icon, size: 14, color: accentColor),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: Text(
                       (reasonBadge ?? catInfo.title).toUpperCase(),
                       style: AppTypography.chipLabel.copyWith(
-                        fontSize: 10,
-                        color: isDark
-                            ? AppColors.marigold
-                            : AppColors.deepAubergine,
-                        fontWeight: FontWeight.w800,
+                        color: secondaryColor,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.8,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -94,40 +80,43 @@ class WorkoutCard extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
               Text(
                 workout.name,
                 style: AppTypography.titleMedium.copyWith(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w800,
+                  color: primaryColor,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 8),
               Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Icon(
-                    Icons.timer_outlined,
-                    size: 13,
-                    color: secondaryTextColor,
-                  ),
-                  const SizedBox(width: 3),
-                  Expanded(
-                    child: Text(
-                      '${workout.estimatedMinutes}m • ${workout.totalDrills} drills',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: secondaryTextColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    '${workout.estimatedMinutes}',
+                    style: AppTypography.statNumber.copyWith(
+                      color: accentColor,
+                      fontSize: 28,
                     ),
                   ),
-                  const SizedBox(width: 6),
-                  BankaiChip(
-                    label: workout.difficulty.substring(0, 3),
-                    variant: _getDifficultyVariant(workout.difficulty),
+                  const SizedBox(width: 3),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 3),
+                    child: Text(
+                      'MIN',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: secondaryColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  Text(
+                    '${workout.totalDrills} DRILLS',
+                    style: AppTypography.chipLabel.copyWith(
+                      color: secondaryColor,
+                    ),
                   ),
                 ],
               ),
@@ -138,100 +127,140 @@ class WorkoutCard extends StatelessWidget {
     }
 
     return BankaiCard(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: EdgeInsets.zero,
       onTap: () => _openDetail(context),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkSurfaceElevated
-                      : AppColors.iceSilver.withValues(alpha: 0.6),
-                  borderRadius: AppSpacing.roundedSm,
-                  border: Border.all(
-                    color: isDark
-                        ? AppColors.darkOutline
-                        : AppColors.lightOutline,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _MinuteBlock(
+              minutes: workout.estimatedMinutes,
+              accentColor: accentColor,
+              isDark: isDark,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    catInfo.title.toUpperCase(),
+                    style: AppTypography.chipLabel.copyWith(
+                      color: secondaryColor,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 0.9,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ),
-                child: Icon(
-                  catInfo.icon,
-                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                  size: 22,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      workout.name,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                  Text(
+                    workout.name,
+                    style: AppTypography.titleMedium.copyWith(
+                      color: primaryColor,
+                      fontWeight: FontWeight.w600,
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      workout.description,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: secondaryTextColor,
-                        height: 1.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    workout.description,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: secondaryColor,
                     ),
-                  ],
-                ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      _MetaText(
+                        label:
+                            '${workout.difficulty.toUpperCase()} • ${workout.totalDrills} DRILLS',
+                        color: secondaryColor,
+                      ),
+                      if (reasonBadge != null)
+                        BankaiChip(
+                          label: reasonBadge!,
+                          variant: BankaiChipVariant.intermediate,
+                          icon: Icons.auto_awesome,
+                        ),
+                    ],
+                  ),
+                ],
               ),
-              const SizedBox(width: AppSpacing.sm),
-              Icon(
-                Icons.chevron_right,
-                color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-              ),
-            ],
+            ),
+            const SizedBox(width: AppSpacing.xs),
+            Icon(Icons.chevron_right, size: 20, color: secondaryColor),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MinuteBlock extends StatelessWidget {
+  const _MinuteBlock({
+    required this.minutes,
+    required this.accentColor,
+    required this.isDark,
+  });
+
+  final int minutes;
+  final Color accentColor;
+  final bool isDark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 54,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        color: isDark ? AppColors.paintWashDark : AppColors.paintWashLight,
+        borderRadius: AppSpacing.roundedSm,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$minutes',
+            style: AppTypography.statNumber.copyWith(
+              color: accentColor,
+              fontSize: 25,
+            ),
           ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              BankaiChip(
-                label: catInfo.title.toUpperCase(),
-                variant: BankaiChipVariant.category,
-              ),
-              BankaiChip(
-                label: workout.difficulty,
-                variant: _getDifficultyVariant(workout.difficulty),
-              ),
-              BankaiChip(
-                label: '${workout.estimatedMinutes} MIN',
-                variant: BankaiChipVariant.outline,
-                icon: Icons.timer_outlined,
-              ),
-              BankaiChip(
-                label: '${workout.totalDrills} DRILLS',
-                variant: BankaiChipVariant.outline,
-              ),
-              if (reasonBadge != null)
-                BankaiChip(
-                  label: reasonBadge!,
-                  variant: BankaiChipVariant.intermediate,
-                  icon: Icons.auto_awesome,
-                ),
-            ],
+          Text(
+            'MIN',
+            style: AppTypography.chipLabel.copyWith(
+              color: isDark
+                  ? AppColors.darkTextSecondary
+                  : AppColors.lightTextSecondary,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.8,
+            ),
           ),
         ],
       ),
+    );
+  }
+}
+
+class _MetaText extends StatelessWidget {
+  const _MetaText({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      label,
+      style: AppTypography.chipLabel.copyWith(color: color),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
     );
   }
 }

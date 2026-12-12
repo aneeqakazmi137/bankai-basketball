@@ -6,6 +6,9 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 
 /// Search bar widget for filtering drills by title, description, or tags.
+///
+/// A single chalk line under the field, so search reads as writing a note on
+/// the floor rather than another boxed control.
 class DrillSearchBar extends ConsumerStatefulWidget {
   const DrillSearchBar({super.key});
 
@@ -33,53 +36,57 @@ class _DrillSearchBarState extends ConsumerState<DrillSearchBar> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
+    final secondaryColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return Container(
       decoration: BoxDecoration(
-        color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-        borderRadius: AppSpacing.roundedMd,
-        border: Border.all(
-          color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
+        border: Border(
+          bottom: BorderSide(
+            color: isDark ? AppColors.courtLineDark : AppColors.courtLineLight,
+          ),
         ),
       ),
-      child: TextField(
-        controller: _controller,
-        onChanged: (value) {
-          setState(() {});
-          ref.read(drillSearchQueryProvider.notifier).setQuery(value);
-        },
-        style: AppTypography.bodyMedium.copyWith(
-          color: isDark
-              ? AppColors.darkTextPrimary
-              : AppColors.lightTextPrimary,
-        ),
-        decoration: InputDecoration(
-          hintText: 'Search drills, skills, goals...',
-          hintStyle: AppTypography.bodyMedium.copyWith(
-            color: isDark
-                ? AppColors.darkTextSecondary
-                : AppColors.lightTextSecondary,
+      child: Row(
+        children: [
+          const Icon(Icons.search, color: AppColors.marigold, size: 20),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: TextField(
+              controller: _controller,
+              onChanged: (value) {
+                setState(() {});
+                ref.read(drillSearchQueryProvider.notifier).setQuery(value);
+              },
+              style: AppTypography.bodyMedium.copyWith(color: primaryColor),
+              decoration: InputDecoration(
+                isDense: true,
+                filled: false,
+                hintText: 'Search drills, skills, goals...',
+                hintStyle: AppTypography.bodyMedium.copyWith(
+                  color: secondaryColor,
+                ),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                contentPadding: const EdgeInsets.symmetric(vertical: 12),
+              ),
+            ),
           ),
-          prefixIcon: const Icon(
-            Icons.search,
-            color: AppColors.marigold,
-            size: 22,
-          ),
-          suffixIcon: _controller.text.isNotEmpty
-              ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18),
-                  onPressed: () {
-                    _controller.clear();
-                    ref.read(drillSearchQueryProvider.notifier).setQuery('');
-                  },
-                )
-              : null,
-          border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.md,
-            vertical: AppSpacing.md,
-          ),
-        ),
+          if (_controller.text.isNotEmpty)
+            IconButton(
+              visualDensity: VisualDensity.compact,
+              icon: Icon(Icons.clear, size: 17, color: secondaryColor),
+              onPressed: () {
+                _controller.clear();
+                ref.read(drillSearchQueryProvider.notifier).setQuery('');
+              },
+            ),
+        ],
       ),
     );
   }

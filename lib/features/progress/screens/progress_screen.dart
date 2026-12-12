@@ -10,7 +10,6 @@ import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
-import 'package:bankai_basketball/core/widgets/bankai_stat_tile.dart';
 import 'package:bankai_basketball/features/progress/models/progress_models.dart';
 import 'package:bankai_basketball/features/progress/providers/progress_providers.dart';
 import 'package:bankai_basketball/features/progress/screens/session_detail_screen.dart';
@@ -155,36 +154,24 @@ class _RangeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final bg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
-    final border = isDark ? AppColors.darkOutline : AppColors.lightOutline;
-
-    return Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: AppSpacing.roundedMd,
-        border: Border.all(color: border),
-      ),
-      child: Row(
-        children: [
-          _RangeTab(
-            label: 'Week',
-            isSelected: selected == ProgressRange.week,
-            onTap: () => onChanged(ProgressRange.week),
-          ),
-          _RangeTab(
-            label: 'Month',
-            isSelected: selected == ProgressRange.month,
-            onTap: () => onChanged(ProgressRange.month),
-          ),
-          _RangeTab(
-            label: 'All',
-            isSelected: selected == ProgressRange.all,
-            onTap: () => onChanged(ProgressRange.all),
-          ),
-        ],
-      ),
+    return Row(
+      children: [
+        _RangeTab(
+          label: 'Week',
+          isSelected: selected == ProgressRange.week,
+          onTap: () => onChanged(ProgressRange.week),
+        ),
+        _RangeTab(
+          label: 'Month',
+          isSelected: selected == ProgressRange.month,
+          onTap: () => onChanged(ProgressRange.month),
+        ),
+        _RangeTab(
+          label: 'All',
+          isSelected: selected == ProgressRange.all,
+          onTap: () => onChanged(ProgressRange.all),
+        ),
+      ],
     );
   }
 }
@@ -203,9 +190,8 @@ class _RangeTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
-    final selectedFg = isDark ? AppColors.deepAubergine : Colors.white;
-    final unselectedFg = isDark
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final idleColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
 
@@ -215,18 +201,22 @@ class _RangeTab extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.only(top: 4, bottom: 9),
           decoration: BoxDecoration(
-            color: isSelected ? selectedBg : Colors.transparent,
-            borderRadius: AppSpacing.roundedSm,
+            border: Border(
+              bottom: BorderSide(
+                color: isSelected ? accentColor : Colors.transparent,
+                width: 2,
+              ),
+            ),
           ),
           alignment: Alignment.center,
           child: Text(
             label.toUpperCase(),
-            style: AppTypography.chipLabel.copyWith(
-              color: isSelected ? selectedFg : unselectedFg,
-              fontWeight: FontWeight.w800,
-              letterSpacing: 0.8,
+            style: AppTypography.titleSmall.copyWith(
+              color: isSelected ? accentColor : idleColor,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 1.1,
             ),
           ),
         ),
@@ -235,6 +225,7 @@ class _RangeTab extends StatelessWidget {
   }
 }
 
+/// Three stat readings on one board, split by chalk hairlines.
 class _SummaryTotalsRow extends StatelessWidget {
   const _SummaryTotalsRow({required this.data});
 
@@ -242,35 +233,39 @@ class _SummaryTotalsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: BankaiStatTile(
-            value: '${data.totalWorkouts}',
-            label: AppStrings.statWorkouts,
-            icon: Icons.fitness_center,
-            iconColor: AppColors.marigold,
-          ),
+    return BankaiCard(
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _BoardStat(
+                value: '${data.totalWorkouts}',
+                label: AppStrings.statWorkouts,
+                icon: Icons.fitness_center,
+              ),
+            ),
+            const _StatDivider(),
+            Expanded(
+              child: _BoardStat(
+                value: '${data.totalMinutes}',
+                label: AppStrings.statMinutes,
+                unit: 'MIN',
+                icon: Icons.timer_outlined,
+              ),
+            ),
+            const _StatDivider(),
+            Expanded(
+              child: _BoardStat(
+                value: '${data.totalXp}',
+                label: AppStrings.statTotalXp,
+                icon: Icons.bolt,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: BankaiStatTile(
-            value: '${data.totalMinutes}',
-            unit: 'MIN',
-            label: AppStrings.statMinutes,
-            icon: Icons.timer_outlined,
-          ),
-        ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: BankaiStatTile(
-            value: '${data.totalXp}',
-            label: AppStrings.statTotalXp,
-            icon: Icons.bolt,
-            iconColor: AppColors.marigold,
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -282,28 +277,118 @@ class _StreaksRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: BankaiStatTile(
-            value: '${data.currentStreakDays}',
-            unit: 'DAYS',
-            label: 'Current Streak',
-            icon: Icons.local_fire_department,
-            iconColor: const Color(0xFFFF6D00),
-          ),
+    return BankaiCard(
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _BoardStat(
+                value: '${data.currentStreakDays}',
+                unit: 'DAYS',
+                label: 'Current Streak',
+                icon: Icons.local_fire_department,
+              ),
+            ),
+            const _StatDivider(),
+            Expanded(
+              child: _BoardStat(
+                value: '${data.bestStreakDays}',
+                unit: 'DAYS',
+                label: 'Best Streak',
+                icon: Icons.emoji_events_outlined,
+              ),
+            ),
+          ],
         ),
-        const SizedBox(width: AppSpacing.sm),
-        Expanded(
-          child: BankaiStatTile(
-            value: '${data.bestStreakDays}',
-            unit: 'DAYS',
-            label: 'Best Streak',
-            icon: Icons.emoji_events_outlined,
-            iconColor: AppColors.marigold,
+      ),
+    );
+  }
+}
+
+class _BoardStat extends StatelessWidget {
+  const _BoardStat({
+    required this.value,
+    required this.label,
+    required this.icon,
+    this.unit,
+  });
+
+  final String value;
+  final String label;
+  final IconData icon;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label.toUpperCase(),
+                  style: AppTypography.chipLabel.copyWith(
+                    color: secondaryColor,
+                    letterSpacing: 0.7,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Icon(icon, size: 13, color: AppColors.marigold),
+            ],
           ),
-        ),
-      ],
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: AppTypography.statNumber.copyWith(fontSize: 28),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (unit != null) ...[
+                const SizedBox(width: 3),
+                Text(
+                  unit!,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: secondaryColor,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatDivider extends StatelessWidget {
+  const _StatDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return VerticalDivider(
+      width: 1,
+      thickness: 1,
+      color: isDark ? AppColors.courtLineDark : AppColors.courtLineLight,
     );
   }
 }
@@ -595,87 +680,103 @@ class _WorkoutHistorySection extends StatelessWidget {
           title: 'WORKOUT HISTORY',
           icon: Icons.history,
         ),
-        ...List.generate(entries.length, (index) {
-          final entry = entries[index];
-          return Padding(
-            padding: EdgeInsets.only(
-              bottom: index < entries.length - 1 ? AppSpacing.sm : 0,
-            ),
-            child: BankaiCard(
-              padding: const EdgeInsets.all(AppSpacing.md),
-              onTap: () => onTapEntry(entry),
-              child: Row(
+        BankaiCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: List.generate(entries.length, (index) {
+              final entry = entries[index];
+              final isLast = index == entries.length - 1;
+              return Column(
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppColors.darkSurfaceElevated
-                          : AppColors.iceSilver.withValues(alpha: 0.6),
-                      borderRadius: AppSpacing.roundedSm,
-                    ),
-                    child: Icon(
-                      Icons.sports_basketball,
-                      color: accentColor,
-                      size: 20,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                entry.workoutName,
-                                style: AppTypography.bodyMedium.copyWith(
-                                  fontWeight: FontWeight.bold,
+                  InkWell(
+                    onTap: () => onTapEntry(entry),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.md,
+                        vertical: AppSpacing.md,
+                      ),
+                      child: Row(
+                        children: [
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                '${DateFormat('MMM').format(entry.startedAt).toUpperCase()} ${DateFormat('d').format(entry.startedAt)}',
+                                style: AppTypography.chipLabel.copyWith(
+                                  color: secondaryText,
+                                  letterSpacing: 0.8,
                                 ),
-                                overflow: TextOverflow.ellipsis,
                               ),
-                            ),
-                            if (entry.isPartial) ...[
-                              const SizedBox(width: AppSpacing.xs),
-                              const BankaiChip(
-                                label: 'PARTIAL',
-                                variant: BankaiChipVariant.outline,
+                              Text(
+                                '${entry.durationMinutes}',
+                                style: AppTypography.statNumber.copyWith(
+                                  color: accentColor,
+                                  fontSize: 22,
+                                ),
                               ),
                             ],
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${DateFormat('MMM d').format(entry.startedAt)} • ${entry.durationMinutes} min • ${entry.completedDrillsCount}/${entry.totalDrillsCount} drills',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: secondaryText,
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Flexible(
+                                      child: Text(
+                                        entry.workoutName,
+                                        style: AppTypography.titleSmall
+                                            .copyWith(
+                                              fontWeight: FontWeight.w600,
+                                            ),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
+                                    ),
+                                    if (entry.isPartial) ...[
+                                      const SizedBox(width: AppSpacing.xs),
+                                      const BankaiChip(
+                                        label: 'PARTIAL',
+                                        variant: BankaiChipVariant.outline,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  '${entry.completedDrillsCount}/${entry.totalDrillsCount} drills • ${entry.durationMinutes} min',
+                                  style: AppTypography.chipLabel.copyWith(
+                                    color: secondaryText,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Text(
+                            '+${entry.xpEarned} XP',
+                            style: AppTypography.titleSmall.copyWith(
+                              color: accentColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  const SizedBox(width: AppSpacing.sm),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '+${entry.xpEarned} XP',
-                        style: AppTypography.chipLabel.copyWith(
-                          color: accentColor,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Icon(Icons.chevron_right, size: 16, color: secondaryText),
-                    ],
-                  ),
+                  if (!isLast)
+                    Divider(
+                      height: 1,
+                      thickness: 1,
+                      color: isDark
+                          ? AppColors.courtLineDark
+                          : AppColors.courtLineLight,
+                    ),
                 ],
-              ),
-            ),
-          );
-        }),
+              );
+            }),
+          ),
+        ),
       ],
     );
   }

@@ -5,7 +5,6 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 
@@ -60,21 +59,22 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            '$unlockedCount / ${catalog.length} UNLOCKED',
-                            style: AppTypography.label.copyWith(
-                              color: AppColors.marigold,
-                              letterSpacing: 1.1,
-                            ),
-                          ),
-                          const Icon(
-                            Icons.emoji_events,
-                            color: AppColors.marigold,
-                          ),
-                        ],
+                      Text(
+                        'BADGE VAULT',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.marigold,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '$unlockedCount / ${catalog.length} UNLOCKED',
+                        style: AppTypography.scoreboardNumber.copyWith(
+                          color: AppColors.darkTextPrimary,
+                          fontSize: 40,
+                          letterSpacing: 0.4,
+                        ),
                       ),
                       const SizedBox(height: AppSpacing.sm),
                       BankaiProgressBar(
@@ -88,51 +88,41 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                             ? 'Complete workouts and build streaks to unlock badges.'
                             : 'Keep stacking sessions to complete your badge vault.',
                         style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.iceSilver,
+                          color: AppColors.iceSilver.withValues(alpha: 0.75),
                         ),
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
-                Wrap(
-                  spacing: AppSpacing.sm,
+                Row(
                   children: [
-                    ChoiceChip(
-                      label: const Text('All'),
-                      selected: _filter == _AchievementFilter.all,
-                      selectedColor: AppColors.marigold,
-                      labelStyle: AppTypography.chipLabel.copyWith(
-                        color: _filter == _AchievementFilter.all
-                            ? AppColors.deepAubergine
-                            : null,
+                    Expanded(
+                      child: _FilterPill(
+                        label: 'All',
+                        isSelected: _filter == _AchievementFilter.all,
+                        onTap: () =>
+                            setState(() => _filter = _AchievementFilter.all),
                       ),
-                      onSelected: (_) =>
-                          setState(() => _filter = _AchievementFilter.all),
                     ),
-                    ChoiceChip(
-                      label: Text('Unlocked ($unlockedCount)'),
-                      selected: _filter == _AchievementFilter.unlocked,
-                      selectedColor: AppColors.marigold,
-                      labelStyle: AppTypography.chipLabel.copyWith(
-                        color: _filter == _AchievementFilter.unlocked
-                            ? AppColors.deepAubergine
-                            : null,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: _FilterPill(
+                        label: 'Unlocked ($unlockedCount)',
+                        isSelected: _filter == _AchievementFilter.unlocked,
+                        onTap: () => setState(
+                          () => _filter = _AchievementFilter.unlocked,
+                        ),
                       ),
-                      onSelected: (_) =>
-                          setState(() => _filter = _AchievementFilter.unlocked),
                     ),
-                    ChoiceChip(
-                      label: Text('Locked (${catalog.length - unlockedCount})'),
-                      selected: _filter == _AchievementFilter.locked,
-                      selectedColor: AppColors.marigold,
-                      labelStyle: AppTypography.chipLabel.copyWith(
-                        color: _filter == _AchievementFilter.locked
-                            ? AppColors.deepAubergine
-                            : null,
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: _FilterPill(
+                        label: 'Locked (${catalog.length - unlockedCount})',
+                        isSelected: _filter == _AchievementFilter.locked,
+                        onTap: () =>
+                            setState(() => _filter = _AchievementFilter.locked),
                       ),
-                      onSelected: (_) =>
-                          setState(() => _filter = _AchievementFilter.locked),
                     ),
                   ],
                 ),
@@ -208,52 +198,46 @@ class _AchievementTile extends StatelessWidget {
       _ => Icons.emoji_events,
     };
 
+    final accent = isDark ? AppColors.marigold : AppColors.deepAubergine;
+
     return BankaiCard(
-      borderColor: isUnlocked ? AppColors.marigold : null,
+      borderColor: isUnlocked
+          ? AppColors.marigold.withValues(alpha: 0.6)
+          : null,
+      accentColor: isUnlocked ? AppColors.marigold : null,
       padding: const EdgeInsets.all(AppSpacing.md),
       child: Opacity(
-        opacity: isUnlocked ? 1.0 : 0.65,
+        opacity: isUnlocked ? 1.0 : 0.62,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isUnlocked
-                        ? AppColors.marigold.withValues(alpha: 0.18)
-                        : (isDark
-                              ? AppColors.darkSurfaceElevated
-                              : AppColors.lightSurfaceElevated),
-                  ),
-                  child: Icon(
-                    isUnlocked ? iconData : Icons.lock_outline,
-                    size: 20,
-                    color: isUnlocked ? AppColors.marigold : secondaryText,
-                  ),
+                Icon(
+                  isUnlocked ? iconData : Icons.lock_outline,
+                  size: 18,
+                  color: isUnlocked ? AppColors.marigold : secondaryText,
                 ),
-                BankaiChip(
-                  label: '+${item.rewardXp} XP',
-                  variant: isUnlocked
-                      ? BankaiChipVariant.intermediate
-                      : BankaiChipVariant.outline,
+                const Spacer(),
+                Text(
+                  '+${item.rewardXp} XP',
+                  style: AppTypography.chipLabel.copyWith(
+                    color: isUnlocked ? accent : secondaryText,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               item.title,
-              style: AppTypography.bodyMedium.copyWith(
+              style: AppTypography.titleSmall.copyWith(
                 fontWeight: FontWeight.w700,
               ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: 2),
             Expanded(
               child: Text(
                 item.description,
@@ -268,10 +252,69 @@ class _AchievementTile extends StatelessWidget {
                   ? 'Unlocked ${DateFormat.yMMMd().format(unlockedAt!)}'
                   : 'Locked',
               style: AppTypography.chipLabel.copyWith(
-                color: isUnlocked ? AppColors.success : secondaryText,
+                color: isUnlocked
+                    ? (isDark ? AppColors.successBright : AppColors.successDeep)
+                    : secondaryText,
+                fontWeight: isUnlocked ? FontWeight.w700 : FontWeight.w500,
               ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Hairline filter pill matching the Train library controls.
+class _FilterPill extends StatelessWidget {
+  const _FilterPill({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final idleText = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        height: 34,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+        decoration: BoxDecoration(
+          color: isSelected ? selectedBg : Colors.transparent,
+          borderRadius: AppSpacing.roundedPill,
+          border: Border.all(
+            color: isSelected
+                ? selectedBg
+                : (isDark ? AppColors.courtLineDark : AppColors.courtLineLight),
+          ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            label,
+            maxLines: 1,
+            style: AppTypography.chipLabel.copyWith(
+              color: isSelected ? AppColors.deepAubergine : idleText,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.4,
+            ),
+          ),
         ),
       ),
     );

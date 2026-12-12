@@ -28,21 +28,37 @@ class WorkoutEndDialog extends StatelessWidget {
     return AlertDialog(
       backgroundColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
       shape: const RoundedRectangleBorder(borderRadius: AppSpacing.roundedHero),
-      title: Text(
-        'End Workout Early?',
-        style: AppTypography.headline.copyWith(
-          fontSize: 22,
-          fontWeight: FontWeight.bold,
-        ),
+      titlePadding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      title: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(width: 26, height: 3, color: AppColors.marigold),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            'End Workout Early?',
+            style: AppTypography.sectionTitle.copyWith(
+              fontSize: 22,
+              color: isDark
+                  ? AppColors.darkTextPrimary
+                  : AppColors.lightTextPrimary,
+            ),
+          ),
+        ],
       ),
       content: Text(
         canSaveProgress
             ? 'You have completed drills. You can save your partial progress or discard this session.'
             : 'No drills were completed yet. Exiting will discard this session.',
-        style: AppTypography.bodyMedium.copyWith(
+        style: AppTypography.bodySmall.copyWith(
           color: isDark
               ? AppColors.darkTextSecondary
               : AppColors.lightTextSecondary,
+          height: 1.5,
         ),
       ),
       actionsPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),

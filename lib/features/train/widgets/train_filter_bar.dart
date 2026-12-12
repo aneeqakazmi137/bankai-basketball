@@ -18,18 +18,21 @@ class TrainFilterBar extends ConsumerWidget {
     final selectedEquipment = ref.watch(selectedEquipmentFilterProvider);
     final soloOnly = ref.watch(soloOnlyFilterProvider);
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final secondaryColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Row 1: Count + Difficulty Quick Pills
         Row(
           children: [
             Text(
               resultCountLabel,
-              style: AppTypography.chipLabel.copyWith(
-                color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                fontWeight: FontWeight.w900,
+              style: AppTypography.titleSmall.copyWith(
+                color: accentColor,
+                fontWeight: FontWeight.w600,
                 letterSpacing: 0.8,
               ),
             ),
@@ -75,22 +78,23 @@ class TrainFilterBar extends ConsumerWidget {
             ),
           ],
         ),
-        const SizedBox(height: AppSpacing.xs),
-        // Row 2: Solo, Duration & Equipment horizontal chips
+        const SizedBox(height: AppSpacing.sm),
         SizedBox(
-          height: 30,
+          height: 27,
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
               _FilterPill(
                 label: 'SOLO ONLY',
                 isSelected: soloOnly,
+                mutedColor: secondaryColor,
                 onTap: () => ref.read(soloOnlyFilterProvider.notifier).toggle(),
               ),
               const SizedBox(width: 6),
               _FilterPill(
                 label: 'SHORT',
                 isSelected: selectedDuration == 'short',
+                mutedColor: secondaryColor,
                 onTap: () => ref
                     .read(selectedDurationFilterProvider.notifier)
                     .setDuration(selectedDuration == 'short' ? null : 'short'),
@@ -99,6 +103,7 @@ class TrainFilterBar extends ConsumerWidget {
               _FilterPill(
                 label: 'MEDIUM',
                 isSelected: selectedDuration == 'medium',
+                mutedColor: secondaryColor,
                 onTap: () => ref
                     .read(selectedDurationFilterProvider.notifier)
                     .setDuration(
@@ -109,6 +114,7 @@ class TrainFilterBar extends ConsumerWidget {
               _FilterPill(
                 label: 'LONG',
                 isSelected: selectedDuration == 'long',
+                mutedColor: secondaryColor,
                 onTap: () => ref
                     .read(selectedDurationFilterProvider.notifier)
                     .setDuration(selectedDuration == 'long' ? null : 'long'),
@@ -124,6 +130,7 @@ class TrainFilterBar extends ConsumerWidget {
                 _FilterPill(
                   label: equip.$2,
                   isSelected: selectedEquipment == equip.$1,
+                  mutedColor: secondaryColor,
                   onTap: () => ref
                       .read(selectedEquipmentFilterProvider.notifier)
                       .setEquipment(
@@ -145,44 +152,46 @@ class _FilterPill extends StatelessWidget {
     required this.label,
     required this.isSelected,
     required this.onTap,
+    this.mutedColor,
   });
 
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
+  final Color? mutedColor;
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
     final selectedFg = isDark ? AppColors.deepAubergine : AppColors.iceSilver;
-    final unselectedBg = isDark
-        ? Colors.transparent
-        : AppColors.iceSilver.withValues(alpha: 0.6);
-    final unselectedFg = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.deepAubergine;
-    final borderColor = isSelected
-        ? (isDark ? AppColors.marigold : AppColors.deepAubergine)
-        : (isDark ? AppColors.darkOutline : AppColors.lightOutline);
+    final idleColor =
+        mutedColor ??
+        (isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary);
+    final borderColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 9),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? selectedBg : unselectedBg,
-          borderRadius: AppSpacing.roundedPill,
-          border: Border.all(color: borderColor, width: 1.2),
+          color: isSelected ? selectedBg : Colors.transparent,
+          borderRadius: AppSpacing.roundedSm,
+          border: Border.all(
+            color: isSelected ? selectedBg : borderColor,
+            width: 1,
+          ),
         ),
         child: Text(
           label,
           style: AppTypography.chipLabel.copyWith(
-            fontSize: 10,
-            color: isSelected ? selectedFg : unselectedFg,
-            fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
+            fontSize: 10.5,
+            color: isSelected ? selectedFg : idleColor,
+            fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+            letterSpacing: 0.4,
           ),
         ),
       ),

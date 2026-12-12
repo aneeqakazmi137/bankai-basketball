@@ -5,7 +5,6 @@ import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
@@ -126,6 +125,9 @@ class _ChallengesSummaryBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
@@ -139,37 +141,34 @@ class _ChallengesSummaryBanner extends StatelessWidget {
 
     return BankaiCard(
       padding: const EdgeInsets.all(AppSpacing.lg),
+      accentColor: AppColors.marigold,
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceElevated
-                  : AppColors.deepAubergine,
-              borderRadius: AppSpacing.roundedSm,
-            ),
-            child: const Icon(
-              Icons.emoji_events,
+          Text(
+            '${state.active.length}',
+            style: AppTypography.scoreboardNumber.copyWith(
               color: AppColors.marigold,
-              size: 22,
+              fontSize: 52,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   '$dailyCount Daily • $weeklyCount Weekly Active',
-                  style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: primaryText,
+                    fontWeight: FontWeight.w600,
                   ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                const SizedBox(height: 2),
                 Text(
-                  '${state.completed.length} completed • ${state.expired.length} expired',
+                  '${state.completed.length} done • ${state.expired.length} expired',
                   style: AppTypography.bodySmall.copyWith(color: secondaryText),
                 ),
               ],
@@ -189,6 +188,9 @@ class _ChallengeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryText = isDark
+        ? AppColors.darkTextPrimary
+        : AppColors.lightTextPrimary;
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
@@ -196,124 +198,124 @@ class _ChallengeCard extends StatelessWidget {
     final isCompleted = item.status == ChallengeStatus.completed;
     final isExpired = item.status == ChallengeStatus.expired;
 
-    final periodChipVariant = switch (item.status) {
-      ChallengeStatus.active =>
-        item.period == ChallengePeriod.daily
-            ? BankaiChipVariant.intermediate
-            : BankaiChipVariant.category,
-      ChallengeStatus.completed => BankaiChipVariant.beginner,
-      ChallengeStatus.expired => BankaiChipVariant.outline,
-    };
-
-    final progressColor = switch (item.status) {
+    final statusColor = switch (item.status) {
       ChallengeStatus.active => AppColors.marigold,
       ChallengeStatus.completed => AppColors.success,
       ChallengeStatus.expired =>
         isDark ? AppColors.darkOutline : AppColors.lightOutline,
     };
 
-    final xpBadgeBg = isCompleted
-        ? AppColors.success.withValues(alpha: isDark ? 0.22 : 0.16)
-        : (isExpired
-              ? Colors.transparent
-              : AppColors.marigold.withValues(alpha: isDark ? 0.2 : 0.22));
-    final xpBadgeFg = isCompleted
-        ? (isDark ? const Color(0xFF66E2A3) : const Color(0xFF135A37))
-        : (isExpired
-              ? secondaryText
-              : (isDark ? AppColors.marigold : AppColors.deepAubergine));
+    final statusTextColor = isCompleted
+        ? (isDark ? AppColors.successBright : AppColors.successDeep)
+        : (isExpired ? secondaryText : AppColors.marigold);
+
+    final periodLabel = item.period == ChallengePeriod.daily
+        ? 'DAILY'
+        : 'WEEKLY';
 
     return Opacity(
-      opacity: isExpired ? 0.78 : 1.0,
+      opacity: isExpired ? 0.72 : 1.0,
       child: BankaiCard(
-        padding: const EdgeInsets.all(AppSpacing.lg),
-        borderColor: isCompleted
-            ? AppColors.success.withValues(alpha: 0.6)
-            : null,
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.md,
+          AppSpacing.sm,
+        ),
+        accentColor: statusColor,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Flexible(
-                  child: Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      BankaiChip(
-                        label: item.period == ChallengePeriod.daily
-                            ? 'DAILY'
-                            : 'WEEKLY',
-                        variant: periodChipVariant,
+                      Row(
+                        children: [
+                          Text(
+                            periodLabel,
+                            style: AppTypography.chipLabel.copyWith(
+                              color: statusTextColor,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.9,
+                            ),
+                          ),
+                          if (item.category != null) ...[
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                              ),
+                              child: Text(
+                                '•',
+                                style: AppTypography.chipLabel.copyWith(
+                                  color: secondaryText,
+                                ),
+                              ),
+                            ),
+                            Flexible(
+                              child: Text(
+                                item.category!.toUpperCase(),
+                                style: AppTypography.chipLabel.copyWith(
+                                  color: secondaryText,
+                                  letterSpacing: 0.6,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
-                      if (item.category != null)
-                        BankaiChip(
-                          label: item.category!,
-                          variant: BankaiChipVariant.outline,
+                      const SizedBox(height: 2),
+                      Text(
+                        item.title,
+                        style: AppTypography.titleMedium.copyWith(
+                          color: primaryText,
+                          fontWeight: FontWeight.w600,
                         ),
+                      ),
                     ],
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: xpBadgeBg,
-                    borderRadius: AppSpacing.roundedPill,
-                    border: Border.all(
-                      color: isExpired
-                          ? (isDark
-                                ? AppColors.darkOutline
-                                : AppColors.lightOutline)
-                          : xpBadgeFg.withValues(alpha: 0.45),
-                    ),
-                  ),
-                  child: Text(
-                    '+${item.rewardXp} XP',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: xpBadgeFg,
-                      fontWeight: FontWeight.w800,
-                    ),
+                Text(
+                  '+${item.rewardXp} XP',
+                  style: AppTypography.statNumber.copyWith(
+                    color: isExpired ? secondaryText : statusTextColor,
+                    fontSize: 22,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              item.title,
-              style: AppTypography.titleMedium.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.sm),
             Text(
               item.description,
               style: AppTypography.bodySmall.copyWith(color: secondaryText),
             ),
             const SizedBox(height: AppSpacing.md),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  item.remainingLabel,
-                  style: AppTypography.chipLabel.copyWith(
-                    color: isCompleted
-                        ? (isDark
-                              ? const Color(0xFF66E2A3)
-                              : const Color(0xFF135A37))
-                        : secondaryText,
-                    fontWeight: FontWeight.bold,
+                  '${item.currentProgress}',
+                  style: AppTypography.statNumber.copyWith(
+                    color: primaryText,
+                    fontSize: 20,
                   ),
                 ),
                 Text(
-                  '${item.currentProgress} / ${item.targetValue}',
+                  ' / ${item.targetValue}',
+                  style: AppTypography.chipLabel.copyWith(color: secondaryText),
+                ),
+                const Spacer(),
+                Text(
+                  item.remainingLabel,
                   style: AppTypography.chipLabel.copyWith(
-                    color: secondaryText,
-                    fontWeight: FontWeight.bold,
+                    color: statusTextColor,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
@@ -321,25 +323,24 @@ class _ChallengeCard extends StatelessWidget {
             const SizedBox(height: AppSpacing.xs),
             BankaiProgressBar(
               progress: item.progressFraction,
-              progressColor: progressColor,
+              progressColor: statusColor,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.xs),
             Row(
               children: [
                 Icon(
                   isCompleted
                       ? Icons.verified_outlined
                       : (isExpired ? Icons.timer_off_outlined : Icons.schedule),
-                  size: 14,
+                  size: 13,
                   color: secondaryText,
                 ),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
                     item.periodLabel,
-                    style: AppTypography.bodySmall.copyWith(
+                    style: AppTypography.chipLabel.copyWith(
                       color: secondaryText,
-                      fontSize: 12,
                     ),
                   ),
                 ),

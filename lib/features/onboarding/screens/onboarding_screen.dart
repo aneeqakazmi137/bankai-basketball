@@ -265,25 +265,43 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
-        _IntroHighlightTile(
-          icon: Icons.fitness_center,
-          title: '40+ Solo Drills & Guided Workouts',
-          subtitle: 'Train ball handling, shooting, finishing, and defense.',
-          secondaryColor: secondaryText,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _IntroHighlightTile(
-          icon: Icons.bolt,
-          title: 'Earn XP & Unlock Ranks',
-          subtitle: 'Ascend from Sealed to Bankai with every completed drill.',
-          secondaryColor: secondaryText,
-        ),
-        const SizedBox(height: AppSpacing.md),
-        _IntroHighlightTile(
-          icon: Icons.insights,
-          title: 'Streaks, Challenges & Analytics',
-          subtitle: 'Track weekly consistency and beat your personal bests.',
-          secondaryColor: secondaryText,
+        BankaiCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              _IntroHighlightRow(
+                index: '01',
+                title: '40+ Solo Drills & Guided Workouts',
+                subtitle:
+                    'Train ball handling, shooting, finishing, and defense.',
+                secondaryColor: secondaryText,
+              ),
+              _OnboardingDivider(
+                color: isDark
+                    ? AppColors.courtLineDark
+                    : AppColors.courtLineLight,
+              ),
+              _IntroHighlightRow(
+                index: '02',
+                title: 'Earn XP & Unlock Ranks',
+                subtitle:
+                    'Ascend from Sealed to Bankai with every completed drill.',
+                secondaryColor: secondaryText,
+              ),
+              _OnboardingDivider(
+                color: isDark
+                    ? AppColors.courtLineDark
+                    : AppColors.courtLineLight,
+              ),
+              _IntroHighlightRow(
+                index: '03',
+                title: 'Streaks, Challenges & Analytics',
+                subtitle:
+                    'Track weekly consistency and beat your personal bests.',
+                secondaryColor: secondaryText,
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -383,18 +401,18 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   padding: const EdgeInsets.all(AppSpacing.xs),
                   decoration: BoxDecoration(
                     color: isSelected
-                        ? AppColors.marigold.withValues(alpha: 0.14)
-                        : (isDark
-                              ? AppColors.darkSurface
-                              : AppColors.lightSurface),
+                        ? (isDark
+                              ? AppColors.paintWashDark
+                              : AppColors.paintWashLight)
+                        : Colors.transparent,
                     borderRadius: AppSpacing.roundedMd,
                     border: Border.all(
                       color: isSelected
                           ? AppColors.marigold
                           : (isDark
-                                ? AppColors.darkOutline
-                                : AppColors.lightOutline),
-                      width: isSelected ? 2 : 1,
+                                ? AppColors.courtLineDark
+                                : AppColors.courtLineLight),
+                      width: isSelected ? 1.6 : 1,
                     ),
                   ),
                   child: Column(
@@ -462,9 +480,12 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
             child: BankaiCard(
               key: Key('skill_option_$level'),
+              accentColor: isSelected ? AppColors.marigold : null,
               borderColor: isSelected ? AppColors.marigold : null,
               backgroundColor: isSelected
-                  ? AppColors.marigold.withValues(alpha: isDark ? 0.14 : 0.12)
+                  ? (isDark
+                        ? AppColors.paintWashDark
+                        : AppColors.paintWashLight)
                   : null,
               onTap: () => setState(() => _selectedSkillLevel = level),
               child: Row(
@@ -571,8 +592,10 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     Text(
                       '$_weeklyGoal',
                       key: const Key('weekly_goal_value'),
-                      style: AppTypography.display.copyWith(
+                      style: AppTypography.scoreboardNumber.copyWith(
                         color: AppColors.marigold,
+                        fontSize: 60,
+                        height: 1,
                       ),
                     ),
                     Text(
@@ -639,32 +662,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 }
 
-class _IntroHighlightTile extends StatelessWidget {
-  const _IntroHighlightTile({
-    required this.icon,
+class _IntroHighlightRow extends StatelessWidget {
+  const _IntroHighlightRow({
+    required this.index,
     required this.title,
     required this.subtitle,
     required this.secondaryColor,
   });
 
-  final IconData icon;
+  final String index;
   final String title;
   final String subtitle;
   final Color secondaryColor;
 
   @override
   Widget build(BuildContext context) {
-    return BankaiCard(
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              color: AppColors.marigold.withValues(alpha: 0.16),
-              borderRadius: AppSpacing.roundedSm,
+          Text(
+            index,
+            style: AppTypography.statNumber.copyWith(
+              color: AppColors.marigold,
+              fontSize: 20,
             ),
-            child: Icon(icon, color: AppColors.marigold, size: 22),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -673,8 +696,8 @@ class _IntroHighlightTile extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.w700,
+                  style: AppTypography.titleSmall.copyWith(
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -690,5 +713,16 @@ class _IntroHighlightTile extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+class _OnboardingDivider extends StatelessWidget {
+  const _OnboardingDivider({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Divider(height: 1, thickness: 1, color: color);
   }
 }

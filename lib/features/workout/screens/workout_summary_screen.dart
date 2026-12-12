@@ -7,9 +7,7 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
-import 'package:bankai_basketball/core/widgets/bankai_stat_tile.dart';
 import 'package:bankai_basketball/domain/models/workout_session_result.dart';
 import 'package:bankai_basketball/features/workout/domain/workout_summary_extras.dart';
 import 'package:bankai_basketball/features/workout/providers/workout_runner_provider.dart';
@@ -153,29 +151,8 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
 
                           const SizedBox(height: AppSpacing.lg),
 
-                          // 3. Quick Stat Tiles
-                          Row(
-                            children: [
-                              Expanded(
-                                child: BankaiStatTile(
-                                  label: 'ACTIVE TIME',
-                                  value: session.formattedActiveDuration,
-                                  unit: '',
-                                  icon: Icons.timer_outlined,
-                                ),
-                              ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: BankaiStatTile(
-                                  label: 'COMPLETED',
-                                  value:
-                                      '${session.completedDrillsCount}/${session.totalDrillsCount}',
-                                  unit: 'DRILLS',
-                                  icon: Icons.check_circle_outline,
-                                ),
-                              ),
-                            ],
-                          ),
+                          // 3. Session stat line
+                          _buildStatStrip(session),
 
                           const SizedBox(height: AppSpacing.lg),
 
@@ -211,91 +188,7 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                           const SizedBox(height: AppSpacing.sm),
 
                           // 8. Drill Results List
-                          ...session.drillResults.map((result) {
-                            final hasShots =
-                                result.makes != null &&
-                                result.attempts != null &&
-                                result.attempts! > 0;
-                            final shotPct = hasShots
-                                ? ((result.makes! / result.attempts!) * 100)
-                                      .round()
-                                : 0;
-
-                            return Container(
-                              margin: const EdgeInsets.only(
-                                bottom: AppSpacing.sm,
-                              ),
-                              child: BankaiCard(
-                                padding: const EdgeInsets.all(AppSpacing.md),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      result.isCompleted
-                                          ? Icons.check_circle
-                                          : Icons.cancel_outlined,
-                                      color: result.isCompleted
-                                          ? AppColors.success
-                                          : AppColors.error,
-                                      size: 22,
-                                    ),
-                                    const SizedBox(width: AppSpacing.md),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            result.drillName,
-                                            style: AppTypography.bodyMedium
-                                                .copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            hasShots
-                                                ? '${result.actualSets}/${result.plannedSets} Sets • ${result.makes}/${result.attempts} ($shotPct%)'
-                                                : '${result.actualSets}/${result.plannedSets} Sets • ${result.category.replaceAll("_", " ").toUpperCase()}',
-                                            style: AppTypography.chipLabel
-                                                .copyWith(
-                                                  color: isDark
-                                                      ? AppColors
-                                                            .darkTextSecondary
-                                                      : AppColors
-                                                            .lightTextSecondary,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (result.isCompleted)
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.marigold.withValues(
-                                            alpha: 0.15,
-                                          ),
-                                          borderRadius: AppSpacing.roundedSm,
-                                        ),
-                                        child: Text(
-                                          '+10 XP',
-                                          style: AppTypography.chipLabel
-                                              .copyWith(
-                                                color: AppColors.marigold,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
+                          _buildDrillResults(session, isDark),
 
                           const SizedBox(height: AppSpacing.xl),
                         ],
@@ -323,13 +216,19 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
   }
 
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: AppTypography.label.copyWith(
-        color: AppColors.marigold,
-        letterSpacing: 1.2,
-        fontWeight: FontWeight.w800,
-      ),
+    return Row(
+      children: [
+        Container(width: 3, height: 16, color: AppColors.marigold),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTypography.sectionTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ],
     );
   }
 
@@ -338,6 +237,10 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
     XpBreakdownData xp,
     bool isPartial,
   ) {
+    final completion = session.totalDrillsCount == 0
+        ? 0.0
+        : session.completedDrillsCount / session.totalDrillsCount;
+
     return BankaiHeroCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,27 +252,26 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                 isPartial ? 'PARTIAL WORKOUT' : 'SESSION COMPLETE',
                 style: AppTypography.chipLabel.copyWith(
                   color: AppColors.marigold,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 1.2,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.4,
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
-                  vertical: 4,
+                  vertical: 3,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.marigold.withValues(alpha: 0.2),
                   borderRadius: AppSpacing.roundedPill,
                   border: Border.all(
-                    color: AppColors.marigold.withValues(alpha: 0.6),
+                    color: AppColors.marigold.withValues(alpha: 0.55),
                   ),
                 ),
                 child: Text(
                   '+${xp.awardedXp} XP',
                   style: AppTypography.chipLabel.copyWith(
                     color: AppColors.marigold,
-                    fontWeight: FontWeight.w900,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -377,79 +279,229 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            isPartial ? 'SESSION RECORDED' : 'WORKOUT COMPLETE!',
-            style: AppTypography.headline.copyWith(
-              color: Colors.white,
-              fontSize: 26,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
             session.workoutName,
-            style: AppTypography.bodyMedium.copyWith(
-              color: AppColors.iceSilver,
+            style: AppTypography.headline.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontSize: 32,
             ),
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '${session.completedDrillsCount}',
+                style: AppTypography.scoreboardNumber.copyWith(
+                  color: AppColors.marigold,
+                  fontSize: 52,
+                ),
+              ),
+              const SizedBox(width: 4),
+              Text(
+                '/ ${session.totalDrillsCount} DRILLS',
+                style: AppTypography.chipLabel.copyWith(
+                  color: AppColors.iceSilver.withValues(alpha: 0.72),
+                  letterSpacing: 1.0,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          BankaiProgressBar(progress: completion),
         ],
       ),
     );
   }
 
+  Widget _buildStatStrip(WorkoutSessionResult session) {
+    return BankaiCard(
+      padding: EdgeInsets.zero,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: _SummaryStatCell(
+                label: 'ACTIVE TIME',
+                value: session.formattedActiveDuration,
+              ),
+            ),
+            const _SummaryDivider(),
+            Expanded(
+              child: _SummaryStatCell(
+                label: 'COMPLETED',
+                value: '${session.completedDrillsCount}',
+                unit: '/ ${session.totalDrillsCount} DRILLS',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDrillResults(WorkoutSessionResult session, bool isDark) {
+    final dividerColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
+
+    return BankaiCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        children: List.generate(session.drillResults.length, (index) {
+          final result = session.drillResults[index];
+          final hasShots =
+              result.makes != null &&
+              result.attempts != null &&
+              result.attempts! > 0;
+          final shotPct = hasShots
+              ? ((result.makes! / result.attempts!) * 100).round()
+              : 0;
+
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.md,
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      result.isCompleted
+                          ? Icons.check_circle
+                          : Icons.cancel_outlined,
+                      color: result.isCompleted
+                          ? AppColors.success
+                          : AppColors.error,
+                      size: 20,
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            result.drillName,
+                            style: AppTypography.titleSmall,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            hasShots
+                                ? '${result.actualSets}/${result.plannedSets} Sets • ${result.makes}/${result.attempts} ($shotPct%)'
+                                : '${result.actualSets}/${result.plannedSets} Sets • ${result.category.replaceAll("_", " ").toUpperCase()}',
+                            style: AppTypography.chipLabel.copyWith(
+                              color: isDark
+                                  ? AppColors.darkTextSecondary
+                                  : AppColors.lightTextSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (result.isCompleted)
+                      Text(
+                        '+10 XP',
+                        style: AppTypography.titleSmall.copyWith(
+                          color: isDark
+                              ? AppColors.marigold
+                              : AppColors.deepAubergine,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              if (index < session.drillResults.length - 1)
+                Divider(height: 1, thickness: 1, color: dividerColor),
+            ],
+          );
+        }),
+      ),
+    );
+  }
+
   Widget _buildXpBreakdownCard(XpBreakdownData xp, bool isDark) {
+    final dividerColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         _buildSectionTitle('XP BREAKDOWN'),
         const SizedBox(height: AppSpacing.sm),
         BankaiCard(
-          padding: const EdgeInsets.all(AppSpacing.md),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
           child: Column(
             children: [
               _XpRow(label: 'Drill XP', value: '+${xp.drillXp} XP'),
-              const SizedBox(height: AppSpacing.xs),
+              Divider(height: 1, thickness: 1, color: dividerColor),
               _XpRow(
                 label: 'Completion Bonus',
                 value: '+${xp.completionBonus} XP',
               ),
-              const SizedBox(height: AppSpacing.xs),
+              Divider(height: 1, thickness: 1, color: dividerColor),
               _XpRow(label: 'Time Bonus', value: '+${xp.timeBonus} XP'),
-              const SizedBox(height: AppSpacing.xs),
+              Divider(height: 1, thickness: 1, color: dividerColor),
               _XpRow(label: 'Streak Bonus', value: '+${xp.streakBonus} XP'),
-              Divider(
-                height: AppSpacing.lg,
-                color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'TOTAL WORKOUT XP',
-                    style: AppTypography.label.copyWith(
-                      fontWeight: FontWeight.w900,
+              Divider(height: 1, thickness: 2, color: dividerColor),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        'TOTAL WORKOUT XP',
+                        style: AppTypography.label.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
                     ),
-                  ),
-                  Text(
-                    '+${xp.awardedXp} XP',
-                    key: const Key('summary_total_xp'),
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.marigold,
-                      fontWeight: FontWeight.w900,
+                    Text(
+                      '+${xp.awardedXp}',
+                      key: const Key('summary_total_xp'),
+                      style: AppTypography.statNumber.copyWith(
+                        color: isDark
+                            ? AppColors.marigold
+                            : AppColors.deepAubergine,
+                        fontSize: 30,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 4),
+                    Text(
+                      'XP',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: isDark
+                            ? AppColors.marigold
+                            : AppColors.deepAubergine,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (xp.wasDailyCapReached) ...[
-                const SizedBox(height: AppSpacing.sm),
                 Container(
                   key: const Key('summary_daily_cap_notice'),
                   width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: AppSpacing.xs),
                   padding: const EdgeInsets.all(AppSpacing.sm),
                   decoration: BoxDecoration(
-                    color: AppColors.warning.withValues(alpha: 0.14),
+                    color: AppColors.marigold.withValues(alpha: 0.1),
                     borderRadius: AppSpacing.roundedSm,
                     border: Border.all(
-                      color: AppColors.warning.withValues(alpha: 0.5),
+                      color: AppColors.marigold.withValues(alpha: 0.4),
                     ),
                   ),
                   child: Row(
@@ -458,14 +510,14 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                       const Icon(
                         Icons.info_outline,
                         color: AppColors.marigold,
-                        size: 18,
+                        size: 16,
                       ),
                       const SizedBox(width: AppSpacing.xs),
                       Expanded(
                         child: Text(
                           'Daily 250 XP workout cap reached (${xp.rawTotalXp} XP earned, capped at +${xp.awardedXp} XP). Challenges & achievements still grant full XP.',
                           style: AppTypography.bodySmall.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w500,
                           ),
                         ),
                       ),
@@ -481,13 +533,13 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
   }
 
   Widget _buildChallengeUpdateCard(ChallengeProgressUpdate update) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: BankaiCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        borderColor: update.isCompleted
-            ? AppColors.marigold.withValues(alpha: 0.7)
-            : null,
+        accentColor: update.isCompleted ? AppColors.marigold : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -496,18 +548,27 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                 Expanded(
                   child: Text(
                     update.title,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTypography.titleSmall,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                BankaiChip(
-                  label: update.isCompleted
+                const SizedBox(width: AppSpacing.sm),
+                Text(
+                  update.isCompleted
                       ? 'COMPLETED +${update.rewardXp} XP'
                       : '${update.newProgress}/${update.target}',
-                  variant: update.isCompleted
-                      ? BankaiChipVariant.intermediate
-                      : BankaiChipVariant.outline,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: update.isCompleted
+                        ? (isDark
+                              ? AppColors.successBright
+                              : AppColors.successDeep)
+                        : (isDark
+                              ? AppColors.marigold
+                              : AppColors.deepAubergine),
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.6,
+                  ),
                 ),
               ],
             ),
@@ -532,20 +593,13 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: BankaiCard(
         padding: const EdgeInsets.all(AppSpacing.md),
-        borderColor: AppColors.marigold.withValues(alpha: 0.6),
+        accentColor: AppColors.marigold,
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: AppColors.marigold.withValues(alpha: 0.16),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.emoji_events_rounded,
-                color: AppColors.marigold,
-                size: 22,
-              ),
+            const Icon(
+              Icons.emoji_events_outlined,
+              color: AppColors.marigold,
+              size: 22,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
@@ -554,11 +608,11 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                 children: [
                   Text(
                     achievement.title,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTypography.titleSmall,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     achievement.description,
                     style: AppTypography.bodySmall.copyWith(
@@ -566,18 +620,96 @@ class _WorkoutSummaryScreenState extends ConsumerState<WorkoutSummaryScreen>
                           ? AppColors.darkTextSecondary
                           : AppColors.lightTextSecondary,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
               ),
             ),
             const SizedBox(width: AppSpacing.sm),
-            BankaiChip(
-              label: '+${achievement.rewardXp} XP',
-              variant: BankaiChipVariant.intermediate,
+            Text(
+              '+${achievement.rewardXp} XP',
+              style: AppTypography.titleSmall.copyWith(
+                color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// A reading on the session stat line, split by a chalk hairline.
+class _SummaryStatCell extends StatelessWidget {
+  const _SummaryStatCell({required this.label, required this.value, this.unit});
+
+  final String label;
+  final String value;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: secondaryColor,
+              letterSpacing: 0.8,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: AppTypography.statNumber.copyWith(fontSize: 26),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              if (unit != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  unit!,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: secondaryColor,
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryDivider extends StatelessWidget {
+  const _SummaryDivider();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return VerticalDivider(
+      width: 1,
+      thickness: 1,
+      color: isDark ? AppColors.courtLineDark : AppColors.courtLineLight,
     );
   }
 }
@@ -590,15 +722,30 @@ class _XpRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(label, style: AppTypography.bodyMedium),
-        Text(
-          value,
-          style: AppTypography.bodyMedium.copyWith(fontWeight: FontWeight.w700),
-        ),
-      ],
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              label,
+              style: AppTypography.bodySmall.copyWith(
+                color: isDark
+                    ? AppColors.darkTextSecondary
+                    : AppColors.lightTextSecondary,
+              ),
+            ),
+          ),
+          Text(
+            value,
+            style: AppTypography.titleSmall.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

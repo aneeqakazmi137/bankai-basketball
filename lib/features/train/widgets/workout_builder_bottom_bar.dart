@@ -6,7 +6,7 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 import 'package:bankai_basketball/features/train/widgets/workout_builder_sheet.dart';
 
-/// Floating bottom tray that appears when drills are selected in the workout builder.
+/// Floating bottom tray that appears when drills are selected in the builder.
 class WorkoutBuilderBottomBar extends ConsumerWidget {
   const WorkoutBuilderBottomBar({super.key});
 
@@ -19,26 +19,20 @@ class WorkoutBuilderBottomBar extends ConsumerWidget {
       return const SizedBox.shrink();
     }
 
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.lg,
-        vertical: AppSpacing.md,
-      ),
       decoration: BoxDecoration(
-        color: isDark ? AppColors.deepAubergine : const Color(0xFF2E0C2A),
+        color: AppColors.deepAubergine,
         border: Border(
           top: BorderSide(
-            color: AppColors.marigold.withValues(alpha: 0.6),
+            color: AppColors.marigold.withValues(alpha: 0.7),
             width: 1.5,
           ),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 16,
+            color: AppColors.scoreboard.withValues(alpha: 0.5),
+            blurRadius: 18,
             offset: const Offset(0, -4),
           ),
         ],
@@ -51,85 +45,79 @@ class WorkoutBuilderBottomBar extends ConsumerWidget {
             constraints: const BoxConstraints(
               maxWidth: AppSpacing.maxContentWidth,
             ),
-            child: Row(
-              children: [
-                // Count Badge
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 6,
-                  ),
-                  decoration: const BoxDecoration(
-                    color: AppColors.marigold,
-                    borderRadius: AppSpacing.roundedSm,
-                  ),
-                  child: Text(
-                    '$count ${count == 1 ? "DRILL" : "DRILLS"}',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.deepAubergine,
-                      fontWeight: FontWeight.w900,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Text(
+                    '$count',
+                    style: AppTypography.statNumber.copyWith(
+                      color: AppColors.marigold,
+                      fontSize: 26,
                     ),
                   ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Row(
+                  const SizedBox(width: 5),
+                  Column(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.timer_outlined,
-                        size: 16,
-                        color: AppColors.iceSilver,
+                      Text(
+                        count == 1 ? 'DRILL' : 'DRILLS',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.iceSilver,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.7,
+                        ),
                       ),
-                      const SizedBox(width: 4),
-                      Flexible(
-                        child: Text(
-                          '~$duration Min',
-                          style: AppTypography.titleMedium.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                      Text(
+                        '~$duration MIN',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.iceSilver.withValues(alpha: 0.65),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const Spacer(),
-                // View / Configure Workout Button
-                ElevatedButton.icon(
-                  onPressed: () {
-                    showModalBottomSheet<void>(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const WorkoutBuilderSheet(),
-                    );
-                  },
-                  icon: const Icon(Icons.tune, size: 18),
-                  label: Text(
-                    'BUILD WORKOUT',
-                    style: AppTypography.label.copyWith(
-                      color: AppColors.deepAubergine,
-                      fontWeight: FontWeight.w800,
+                  const Spacer(),
+                  ElevatedButton(
+                    onPressed: () {
+                      showModalBottomSheet<void>(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const WorkoutBuilderSheet(),
+                      );
+                    },
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(0, 40),
+                      backgroundColor: AppColors.marigold,
+                      foregroundColor: AppColors.deepAubergine,
+                      elevation: 0,
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: AppSpacing.roundedSm,
+                      ),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.tune, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          'BUILD WORKOUT',
+                          style: AppTypography.button.copyWith(
+                            color: AppColors.deepAubergine,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  style: ElevatedButton.styleFrom(
-                    minimumSize: const Size(0, 44),
-                    backgroundColor: AppColors.marigold,
-                    foregroundColor: AppColors.deepAubergine,
-                    shape: const RoundedRectangleBorder(
-                      borderRadius: AppSpacing.roundedMd,
-                    ),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 8,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

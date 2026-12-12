@@ -68,3 +68,33 @@ This log tracks development milestones and tasks in BANKAI BASKETBALL per `AGENT
   - `test/widget_test.dart`: 1/1 passed (includes full builder-to-runner lifecycle).
   - Total test suite: 22/22 tests passed.
 - **Status**: Completed.
+
+---
+
+## [2026-12-12] Visual Redesign: "Midnight Practice Gym / Courtside Scoreboard"
+- **Role**: UI/UX Designer
+- **Milestone**: M1 (Design System), plus visual pass over M4, M5, M6, M7, M8, M9, M10, M11, M12, M13
+- **PRD Reference**: Sections 12.1 to 12.4 (design system, typography, themes, accessibility), 11.1 to 11.9 (screen specs)
+- **Summary**: Rebuilt the visual language around court geometry and scoreboard numerals. Court baselines, paint wash and a marigold tick replace uniform bordered cards; content sits on hairlines with open spacing. Marigold is the only light source, Barlow Condensed carries numerals and displays, Inter carries body copy.
+  1. **Tokens and themes**: Rewrote `app_colors.dart` with court/brand tokens, `app_typography.dart` with the two family scale, `app_theme.dart` with M3 light and dark component themes (buttons, inputs, dialogs, sheets, snackbars, nav, chips).
+  2. **Shared widgets**: `BankaiCard` gained a painted accent stripe and `BankaiHeroCard` a forced dark inner theme; added `BankaiStepButton`; restyled buttons, chips, stat tiles, section headers, progress bar, empty state and court line decoration. Added the scoreboard bottom nav in `lib/app/shell_scaffold.dart`.
+  3. **Fonts**: Bundled Inter 400/500/600/700 and Barlow Condensed 500/600/700/800 with their OFL licences under `assets/fonts/` and registered them in `pubspec.yaml` (PRD 12.3 offline requirement).
+  4. **Screens**: Home, Train and all train subviews, workout runner (preview, active, paused, rest, timer, progress), summary, end dialog, shooting log sheet, modify sheet, Challenges, Progress and session detail, Profile, edit profile, settings, achievements and XP rules.
+  5. **Tests touched**: only `test/features/progress/dashboard_screens_test.dart` scroll helpers were adjusted to reach the redesigned home sections; every pinned string, key and interaction used by existing tests was preserved.
+- **Verification**:
+  - `dart format lib test`: clean.
+  - `flutter analyze`: 4 pre-existing `prefer_initializing_formals` infos in the owner's `lib/data/repositories/workout_completion_service.dart` (untracked file, not edited); 0 errors and 0 warnings otherwise.
+  - `flutter test --concurrency=1`: 118/118 passed.
+  - Render check: a temporary golden harness loaded the bundled fonts and rendered Home (dark and light), Train, Challenges, Progress, Profile, Settings, drill detail, workout detail and the app shell at 390x844 logical pixels. All nine screen renders completed with no overflow or paint exceptions; the harness and its PNGs were deleted afterwards. Screenshot review could not be done visually in this environment.
+  - Not run: `flutter build apk --debug`, blocked by a Gradle/AGP error in `jni_flutter` unrelated to this work; `flutter run -d windows`, no desktop project configured.
+- **Status**: Completed, uncommitted.
+
+---
+
+## [2026-12-12] Android Launcher Icon & APK Build
+- **Role**: UI/UX Designer
+- **Milestone**: M1 (Design System)
+- **PRD Reference**: Section 12 (UI/UX Design System)
+- **Summary**: Replaced Android launcher icons at all five mipmap densities with versions generated from the owner's `basketballicon.jpg`; retained the JPEG as the source asset.
+- **Verification**: `flutter build apk --debug` succeeded; output: `build/app/outputs/flutter-apk/app-debug.apk`.
+- **Status**: Completed.

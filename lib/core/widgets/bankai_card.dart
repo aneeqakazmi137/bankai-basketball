@@ -1,8 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
+import 'package:bankai_basketball/core/widgets/bankai_court_lines.dart';
 
-/// Standard themed card container for BANKAI BASKETBALL.
+/// Standard themed panel for BANKAI BASKETBALL.
+///
+/// Panels sit on the court, so the border is a quiet chalk hairline rather
+/// than a heavy floating outline. Use [backgroundColor] with
+/// `AppColors.paintWashDark` to mark the "key" of a section.
 class BankaiCard extends StatelessWidget {
   const BankaiCard({
     required this.child,
@@ -10,6 +15,8 @@ class BankaiCard extends StatelessWidget {
     this.onTap,
     this.borderColor,
     this.backgroundColor,
+    this.radius,
+    this.accentColor,
     super.key,
   });
 
@@ -18,34 +25,57 @@ class BankaiCard extends StatelessWidget {
   final VoidCallback? onTap;
   final Color? borderColor;
   final Color? backgroundColor;
+  final BorderRadius? radius;
+
+  /// Painted stripe on the leading edge, like the key of a court.
+  final Color? accentColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
     final defaultBorder = isDark
-        ? AppColors.darkOutline
+        ? AppColors.darkOutline.withValues(alpha: 0.7)
         : AppColors.lightOutline;
     final defaultBg = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final shape = radius ?? AppSpacing.roundedMd;
 
-    final border = BorderSide(color: borderColor ?? defaultBorder, width: 1.0);
-
-    final cardContent = Container(
+    final panel = Container(
       decoration: BoxDecoration(
         color: backgroundColor ?? defaultBg,
-        borderRadius: AppSpacing.roundedMd,
-        border: Border.fromBorderSide(border),
+        borderRadius: shape,
+        border: Border.all(color: borderColor ?? defaultBorder, width: 1),
       ),
       padding: padding,
       child: child,
     );
+
+    final accent = accentColor;
+    final cardContent = accent == null
+        ? panel
+        : ClipRRect(
+            borderRadius: shape,
+            child: Stack(
+              children: [
+                panel,
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: SizedBox(width: 4, child: ColoredBox(color: accent)),
+                ),
+              ],
+            ),
+          );
 
     if (onTap != null) {
       return Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: onTap,
-          borderRadius: AppSpacing.roundedMd,
+          borderRadius: shape,
+          splashColor: AppColors.marigold.withValues(alpha: 0.08),
+          highlightColor: AppColors.marigold.withValues(alpha: 0.04),
           child: cardContent,
         ),
       );
@@ -55,9 +85,10 @@ class BankaiCard extends StatelessWidget {
   }
 }
 
-/// Featured Hero Card with gradient background and 20 dp radius.
+/// Featured hero surface: a slice of court under the lights.
 ///
-/// Follows PRD section 12.5: Aubergine gradient with subtle Marigold accent, 20 dp radius.
+/// Follows PRD section 12.5: aubergine gradient, diagonal marigold accent,
+/// 20 dp radius. Court markings are painted behind the content.
 class BankaiHeroCard extends StatelessWidget {
   const BankaiHeroCard({
     required this.child,
@@ -72,44 +103,66 @@ class BankaiHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final content = Container(
+    final content = ClipRRect(
+      borderRadius: AppSpacing.roundedHero,
+      child: Stack(
+        children: [
+          const Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF45113D),
+                    Color(0xFF2A0B26),
+                    Color(0xFF1B0619),
+                  ],
+                  stops: [0.0, 0.55, 1.0],
+                ),
+              ),
+            ),
+          ),
+          Positioned.fill(
+            child: BankaiCourtLines(
+              lineColor: AppColors.iceSilver.withValues(alpha: 0.13),
+              accentColor: AppColors.marigold,
+            ),
+          ),
+          Padding(padding: padding, child: child),
+        ],
+      ),
+    );
+
+    final bordered = DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: AppSpacing.roundedHero,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF4A1444), // Rich Aubergine
-            Color(0xFF2A0B26), // Deep Dark Aubergine
-          ],
-        ),
         border: Border.all(
-          color: AppColors.marigold.withValues(alpha: 0.45),
-          width: 1.5,
+          color: AppColors.marigold.withValues(alpha: 0.42),
+          width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.25),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.3),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
           ),
         ],
       ),
-      padding: padding,
-      // Provide a Dark Theme context so that chips, text, and icons inside
-      // the Hero Card always render in high contrast against the dark aubergine gradient.
-      child: Theme(
-        data: ThemeData(
-          brightness: Brightness.dark,
-          colorScheme: const ColorScheme.dark(
-            primary: AppColors.marigold,
-            onPrimary: AppColors.deepAubergine,
-            surface: Color(0xFF2A0B26),
-            onSurface: Colors.white,
-          ),
+      child: content,
+    );
+
+    final themed = Theme(
+      data: ThemeData(
+        brightness: Brightness.dark,
+        colorScheme: const ColorScheme.dark(
+          primary: AppColors.marigold,
+          onPrimary: AppColors.deepAubergine,
+          surface: Color(0xFF2A0B26),
+          onSurface: AppColors.darkTextPrimary,
         ),
-        child: child,
       ),
+      child: bordered,
     );
 
     if (onTap != null) {
@@ -118,11 +171,11 @@ class BankaiHeroCard extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: AppSpacing.roundedHero,
-          child: content,
+          child: themed,
         ),
       );
     }
 
-    return content;
+    return themed;
   }
 }

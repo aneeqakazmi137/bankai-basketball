@@ -5,7 +5,6 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
 import 'package:bankai_basketball/features/train/models/skill_category.dart';
@@ -79,58 +78,69 @@ class CategoryDetailScreen extends ConsumerWidget {
                         children: [
                           Row(
                             children: [
-                              Container(
-                                width: 44,
-                                height: 44,
-                                decoration: BoxDecoration(
-                                  color: AppColors.marigold.withValues(
-                                    alpha: 0.16,
-                                  ),
-                                  borderRadius: AppSpacing.roundedSm,
-                                  border: Border.all(
-                                    color: AppColors.marigold.withValues(
-                                      alpha: 0.5,
-                                    ),
-                                  ),
-                                ),
-                                child: Icon(
-                                  info.icon,
-                                  color: AppColors.marigold,
-                                  size: 24,
-                                ),
+                              Icon(
+                                info.icon,
+                                color: AppColors.marigold,
+                                size: 17,
                               ),
-                              const SizedBox(width: AppSpacing.md),
-                              Expanded(
-                                child: Text(
-                                  info.title,
-                                  style: AppTypography.headline.copyWith(
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                'SKILL CATEGORY',
+                                style: AppTypography.chipLabel.copyWith(
+                                  color: AppColors.marigold,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: 1.3,
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: AppSpacing.sm),
                           Text(
-                            info.description,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: AppColors.iceSilver.withValues(alpha: 0.9),
-                              height: 1.4,
+                            info.title,
+                            style: AppTypography.headline.copyWith(
+                              color: AppColors.darkTextPrimary,
+                              fontSize: 32,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.md),
-                          Wrap(
-                            spacing: AppSpacing.xs,
-                            children: [
-                              BankaiChip(
-                                label: '${categoryDrills.length} DRILLS',
-                                variant: BankaiChipVariant.outline,
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            info.description,
+                            style: AppTypography.bodySmall.copyWith(
+                              color: AppColors.iceSilver.withValues(
+                                alpha: 0.78,
                               ),
-                              BankaiChip(
-                                label: '${categoryWorkouts.length} WORKOUTS',
-                                variant: BankaiChipVariant.outline,
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.lg),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              vertical: AppSpacing.sm,
+                            ),
+                            decoration: const BoxDecoration(
+                              border: Border.symmetric(
+                                horizontal: BorderSide(
+                                  color: AppColors.courtLineDark,
+                                ),
                               ),
-                            ],
+                            ),
+                            child: Row(
+                              children: [
+                                _CategoryCount(
+                                  value: '${categoryDrills.length}',
+                                  label: 'DRILLS',
+                                ),
+                                Container(
+                                  width: 1,
+                                  height: 26,
+                                  color: AppColors.courtLineDark,
+                                ),
+                                _CategoryCount(
+                                  value: '${categoryWorkouts.length}',
+                                  label: 'WORKOUTS',
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -174,6 +184,38 @@ class CategoryDetailScreen extends ConsumerWidget {
             right: 0,
             bottom: 0,
             child: WorkoutBuilderBottomBar(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CategoryCount extends StatelessWidget {
+  const _CategoryCount({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Row(
+        children: [
+          Text(
+            value,
+            style: AppTypography.statNumber.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontSize: 24,
+            ),
+          ),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: AppColors.iceSilver.withValues(alpha: 0.6),
+              letterSpacing: 0.9,
+            ),
           ),
         ],
       ),

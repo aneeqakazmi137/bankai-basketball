@@ -3,7 +3,6 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
 
 /// Displays the BANKAI BASKETBALL XP earning rules, level formula, and rank
@@ -34,24 +33,28 @@ class XpRulesScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const BankaiChip(
-                        label: 'PROGRESSION SYSTEM',
-                        variant: BankaiChipVariant.intermediate,
-                        icon: Icons.bolt,
-                      ),
-                      const SizedBox(height: AppSpacing.md),
                       Text(
-                        'How You Earn XP',
-                        style: AppTypography.titleLarge.copyWith(
-                          color: AppColors.darkTextPrimary,
+                        'PROGRESSION SYSTEM',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.marigold,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
+                      const SizedBox(height: AppSpacing.sm),
+                      Text(
+                        'How You Earn XP',
+                        style: AppTypography.headline.copyWith(
+                          color: AppColors.darkTextPrimary,
+                          fontSize: 32,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
                       Text(
                         'Every completed drill, full session, active minute, '
                         'and streak day fuels your rank from Sealed to Bankai.',
-                        style: AppTypography.bodyMedium.copyWith(
-                          color: AppColors.iceSilver,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: AppColors.iceSilver.withValues(alpha: 0.75),
                         ),
                       ),
                     ],
@@ -63,6 +66,10 @@ class XpRulesScreen extends StatelessWidget {
                   icon: Icons.calculate_outlined,
                 ),
                 BankaiCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Column(
                     children: [
                       _RuleRow(
@@ -72,7 +79,7 @@ class XpRulesScreen extends StatelessWidget {
                             'Full credit per drill. Partial drills (≥ 50% work) earn +5 XP; skipped drills earn 0 XP.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.xl),
+                      Divider(height: 1),
                       _RuleRow(
                         title: 'Full Completion Bonus',
                         value: '+20 XP',
@@ -80,26 +87,26 @@ class XpRulesScreen extends StatelessWidget {
                             'Awarded when every planned drill in a workout is completed with zero skips.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.xl),
+                      Divider(height: 1),
                       _RuleRow(
                         title: 'Active Time Bonus',
-                        value: '+1 XP / 2 min',
+                        value: '+1 XP / 2 MIN',
                         subtitle:
                             'Earned for active training time, capped at +15 XP per workout.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.xl),
+                      Divider(height: 1),
                       _RuleRow(
                         title: 'Streak Bonus',
-                        value: '+2 XP × streak',
+                        value: '+2 XP x STREAK',
                         subtitle:
                             'Multiplies up to a 7-day streak (+14 XP max per workout). Rest-day tolerance R = 1 day.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.xl),
+                      Divider(height: 1),
                       _RuleRow(
                         title: 'Daily Workout XP Cap',
-                        value: '250 XP / day',
+                        value: '250 XP / DAY',
                         subtitle:
                             'Protects balanced training. Challenge & achievement XP rewards are additive above this cap.',
                         secondaryColor: secondaryText,
@@ -113,14 +120,16 @@ class XpRulesScreen extends StatelessWidget {
                   icon: Icons.trending_up,
                 ),
                 BankaiCard(
+                  accentColor: AppColors.marigold,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         'Total XP for Level L = 25 × (L − 1) × (L + 2)',
-                        style: AppTypography.bodyMedium.copyWith(
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.marigold,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: isDark
+                              ? AppColors.marigold
+                              : AppColors.deepAubergine,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
@@ -140,6 +149,10 @@ class XpRulesScreen extends StatelessWidget {
                   icon: Icons.workspace_premium_outlined,
                 ),
                 BankaiCard(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Column(
                     children: [
                       _RankTierRow(
@@ -148,28 +161,28 @@ class XpRulesScreen extends StatelessWidget {
                         description: 'Learning fundamentals and building form.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.lg),
+                      Divider(height: 1),
                       _RankTierRow(
                         rank: 'Awakened',
                         levels: 'Levels 5 – 9',
                         description: 'Consistent habits and crisp execution.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.lg),
+                      Divider(height: 1),
                       _RankTierRow(
                         rank: 'Released',
                         levels: 'Levels 10 – 14',
                         description: 'High-speed skills across multiple areas.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.lg),
+                      Divider(height: 1),
                       _RankTierRow(
                         rank: 'Ascended',
                         levels: 'Levels 15 – 19',
                         description: 'Relentless work ethic and game mastery.',
                         secondaryColor: secondaryText,
                       ),
-                      const Divider(height: AppSpacing.lg),
+                      Divider(height: 1),
                       _RankTierRow(
                         rank: 'Bankai',
                         levels: 'Level 20+',
@@ -205,29 +218,42 @@ class _RuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Text(
-                title,
-                style: AppTypography.bodyMedium.copyWith(
-                  fontWeight: FontWeight.w700,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(
+                child: Text(
+                  title,
+                  style: AppTypography.titleSmall,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ),
-            BankaiChip(label: value, variant: BankaiChipVariant.intermediate),
-          ],
-        ),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          subtitle,
-          style: AppTypography.bodySmall.copyWith(color: secondaryColor),
-        ),
-      ],
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                value,
+                style: AppTypography.statNumber.copyWith(
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+                  fontSize: 22,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: AppTypography.bodySmall.copyWith(color: secondaryColor),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -249,45 +275,57 @@ class _RankTierRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(
-          highlight ? Icons.workspace_premium : Icons.shield_outlined,
-          color: highlight ? AppColors.marigold : secondaryColor,
-          size: 22,
-        ),
-        const SizedBox(width: AppSpacing.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    rank,
-                    style: AppTypography.bodyMedium.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: highlight ? AppColors.marigold : null,
-                    ),
-                  ),
-                  Text(
-                    levels,
-                    style: AppTypography.chipLabel.copyWith(
-                      color: secondaryColor,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 2),
-              Text(
-                description,
-                style: AppTypography.bodySmall.copyWith(color: secondaryColor),
-              ),
-            ],
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        children: [
+          Container(
+            width: 3,
+            height: 30,
+            color: highlight
+                ? AppColors.marigold
+                : (isDark ? AppColors.courtLineDark : AppColors.courtLineLight),
           ),
-        ),
-      ],
+          const SizedBox(width: AppSpacing.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        rank,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: highlight ? AppColors.marigold : null,
+                          fontWeight: FontWeight.w700,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    Text(
+                      levels,
+                      style: AppTypography.chipLabel.copyWith(
+                        color: secondaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  description,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: secondaryColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

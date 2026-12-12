@@ -4,9 +4,10 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/domain/models/workout_item.dart';
 
-/// Large digital display showing active countdown seconds or target reps.
+/// Scoreboard readout for the active set: countdown clock or target reps.
 ///
-/// Follows PRD section 11.6 and AGENTS.md big number athletic styling.
+/// Follows PRD section 11.6. Like a gym scoreboard, the digits are the loudest
+/// element on screen, framed by a single painted hairline.
 class RunnerTimerDisplay extends StatelessWidget {
   const RunnerTimerDisplay({
     required this.item,
@@ -36,107 +37,103 @@ class RunnerTimerDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTimed = item.drill.type == 'timed';
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     if (isTimed) {
       final remaining = _calculateRemainingSeconds();
       final isUrgent = remaining <= 5 && isTimedSetRunning;
+      final isLive = isTimedSetRunning && !isUrgent;
 
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            decoration: BoxDecoration(
-              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-              borderRadius: AppSpacing.roundedHero,
-              border: Border.all(
-                color: isUrgent
-                    ? AppColors.error
-                    : (isTimedSetRunning
-                          ? AppColors.marigold
-                          : (isDark
-                                ? AppColors.darkOutline
-                                : AppColors.lightOutline)),
-                width: isTimedSetRunning ? 2.5 : 1.5,
-              ),
-              boxShadow: isTimedSetRunning
-                  ? [
-                      BoxShadow(
-                        color: (isUrgent ? AppColors.error : AppColors.marigold)
-                            .withValues(alpha: 0.2),
-                        blurRadius: 20,
-                        spreadRadius: 2,
-                      ),
-                    ]
-                  : null,
-            ),
-            child: Text(
-              _formatTime(remaining),
-              style: AppTypography.display.copyWith(
-                fontSize: 64,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 2.0,
-                color: isUrgent
-                    ? AppColors.error
-                    : (isDark ? Colors.white : AppColors.deepAubergine),
-              ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            isTimedSetRunning ? 'TIME REMAINING' : 'READY TO START',
-            style: AppTypography.chipLabel.copyWith(
-              color: isTimedSetRunning
-                  ? AppColors.marigold
-                  : (isDark
-                        ? AppColors.darkTextSecondary
-                        : AppColors.lightTextSecondary),
-              letterSpacing: 1.5,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
+      final digitColor = isUrgent
+          ? AppColors.error
+          : (isLive ? AppColors.marigold : AppColors.darkTextPrimary);
+      final labelColor = isUrgent
+          ? AppColors.error
+          : (isLive
+                ? AppColors.marigold
+                : AppColors.iceSilver.withValues(alpha: 0.62));
+
+      return _ScoreboardPanel(
+        borderColor: isUrgent
+            ? AppColors.error.withValues(alpha: 0.8)
+            : (isLive
+                  ? AppColors.marigold.withValues(alpha: 0.55)
+                  : AppColors.courtLineDark),
+        label: isUrgent
+            ? 'FINAL SECONDS'
+            : (isTimedSetRunning ? 'TIME REMAINING' : 'READY TO START'),
+        labelColor: labelColor,
+        digits: _formatTime(remaining),
+        digitColor: digitColor,
       );
     }
 
-    // Reps-based Drill Display
-    final target = item.effectiveReps;
+    return _ScoreboardPanel(
+      borderColor: AppColors.marigold.withValues(alpha: 0.45),
+      label: item.drill.tracking == 'makes' ? 'TARGET MAKES' : 'TARGET REPS',
+      labelColor: AppColors.iceSilver.withValues(alpha: 0.62),
+      digits: '${item.effectiveReps}',
+      digitColor: AppColors.marigold,
+    );
+  }
+}
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 16),
-          decoration: BoxDecoration(
-            color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
-            borderRadius: AppSpacing.roundedHero,
-            border: Border.all(
-              color: isDark ? AppColors.darkOutline : AppColors.lightOutline,
-              width: 2.0,
+/// A near-black court panel with tabular digits and a marigold tick.
+class _ScoreboardPanel extends StatelessWidget {
+  const _ScoreboardPanel({
+    required this.borderColor,
+    required this.label,
+    required this.labelColor,
+    required this.digits,
+    required this.digitColor,
+  });
+
+  final Color borderColor;
+  final String label;
+  final Color labelColor;
+  final String digits;
+  final Color digitColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.lg,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.scoreboard,
+        borderRadius: AppSpacing.roundedMd,
+        border: Border.all(color: borderColor),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: labelColor,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.8,
             ),
           ),
-          child: Text(
-            '$target',
-            style: AppTypography.display.copyWith(
-              fontSize: 72,
-              fontWeight: FontWeight.w900,
-              color: AppColors.marigold,
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            digits,
+            style: AppTypography.scoreboardNumber.copyWith(
+              color: digitColor,
+              fontSize: 76,
+              letterSpacing: 1.5,
             ),
           ),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        Text(
-          item.drill.tracking == 'makes' ? 'TARGET MAKES' : 'TARGET REPS',
-          style: AppTypography.chipLabel.copyWith(
-            color: isDark
-                ? AppColors.darkTextSecondary
-                : AppColors.lightTextSecondary,
-            letterSpacing: 1.5,
-            fontWeight: FontWeight.bold,
+          const SizedBox(height: AppSpacing.xs),
+          Container(
+            width: 36,
+            height: 2,
+            color: AppColors.marigold.withValues(alpha: 0.8),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

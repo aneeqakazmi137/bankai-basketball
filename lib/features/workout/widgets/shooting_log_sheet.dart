@@ -3,7 +3,7 @@ import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
-import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
+import 'package:bankai_basketball/core/widgets/bankai_step_button.dart';
 import 'package:bankai_basketball/domain/models/workout_item.dart';
 
 /// Result returned from [ShootingLogSheet] when completing a shooting set.
@@ -63,13 +63,24 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final percentage = _attempts > 0 ? ((_makes / _attempts) * 100).round() : 0;
+    final lineColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
 
     return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
       decoration: BoxDecoration(
         color: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(
         top: false,
@@ -79,64 +90,58 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
           children: [
             Center(
               child: Container(
-                width: 48,
-                height: 4,
+                width: 44,
+                height: 3,
                 margin: const EdgeInsets.only(bottom: AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.darkOutline
-                      : AppColors.lightOutline,
+                  color: lineColor,
                   borderRadius: AppSpacing.roundedPill,
                 ),
               ),
             ),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'LOG SHOOTING SET ${widget.currentSet}/${widget.item.sets}',
-                      style: AppTypography.label.copyWith(
-                        color: AppColors.marigold,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w800,
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'LOG SHOOTING SET ${widget.currentSet}/${widget.item.sets}',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: AppColors.marigold,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.item.drill.name,
-                      style: AppTypography.titleMedium.copyWith(
-                        fontWeight: FontWeight.bold,
+                      const SizedBox(height: 2),
+                      Text(
+                        widget.item.drill.name,
+                        style: AppTypography.titleSmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.marigold.withValues(alpha: 0.15),
-                    borderRadius: AppSpacing.roundedMd,
-                    border: Border.all(
-                      color: AppColors.marigold.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: Text(
-                    '$percentage%',
-                    key: const Key('shooting_percentage_label'),
-                    style: AppTypography.titleMedium.copyWith(
-                      color: AppColors.marigold,
-                      fontWeight: FontWeight.w900,
-                    ),
+                const SizedBox(width: AppSpacing.md),
+                Text(
+                  '$percentage%',
+                  key: const Key('shooting_percentage_label'),
+                  style: AppTypography.statNumber.copyWith(
+                    color: isDark
+                        ? AppColors.marigold
+                        : AppColors.deepAubergine,
+                    fontSize: 40,
+                    height: 1,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.lg),
+            const SizedBox(height: AppSpacing.md),
+            Divider(height: 1, thickness: 1, color: lineColor),
             _CounterRow(
               label: 'MAKES',
               value: _makes,
@@ -150,8 +155,9 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
               onQuickAdd: _makes + 5 <= _attempts
                   ? () => _updateMakes(5)
                   : null,
+              secondaryColor: secondary,
             ),
-            const SizedBox(height: AppSpacing.md),
+            Divider(height: 1, thickness: 1, color: lineColor),
             _CounterRow(
               label: 'ATTEMPTS',
               value: _attempts,
@@ -165,8 +171,10 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
               onQuickAdd: _attempts + 5 <= 200
                   ? () => _updateAttempts(5)
                   : null,
+              secondaryColor: secondary,
             ),
-            const SizedBox(height: AppSpacing.xl),
+            Divider(height: 1, thickness: 1, color: lineColor),
+            const SizedBox(height: AppSpacing.lg),
             BankaiPrimaryButton(
               key: const Key('shooting_log_submit'),
               label: 'LOG & COMPLETE SET',
@@ -181,11 +189,7 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
             TextButton(
               key: const Key('shooting_log_skip'),
               onPressed: () => Navigator.of(context).pop(null),
-              style: TextButton.styleFrom(
-                foregroundColor: isDark
-                    ? AppColors.darkTextSecondary
-                    : AppColors.lightTextSecondary,
-              ),
+              style: TextButton.styleFrom(foregroundColor: secondary),
               child: const Text('SKIP SHOT LOG'),
             ),
           ],
@@ -206,6 +210,7 @@ class _CounterRow extends StatelessWidget {
     required this.canIncrement,
     required this.onDecrement,
     required this.onIncrement,
+    required this.secondaryColor,
     this.onQuickAdd,
   });
 
@@ -218,46 +223,89 @@ class _CounterRow extends StatelessWidget {
   final bool canIncrement;
   final VoidCallback onDecrement;
   final VoidCallback onIncrement;
+  final Color secondaryColor;
   final VoidCallback? onQuickAdd;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        BankaiChip(label: label, variant: BankaiChipVariant.outline),
-        const Spacer(),
-        IconButton.outlined(
-          key: decrementKey,
-          onPressed: canDecrement ? onDecrement : null,
-          icon: const Icon(Icons.remove, size: 18),
-        ),
-        SizedBox(
-          width: 48,
-          child: Text(
-            '$value',
-            key: valueKey,
-            textAlign: TextAlign.center,
-            style: AppTypography.titleLarge.copyWith(
-              fontWeight: FontWeight.w900,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? AppColors.marigold : AppColors.deepAubergine;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: AppTypography.chipLabel.copyWith(
+                    color: secondaryColor,
+                    letterSpacing: 1.0,
+                  ),
+                ),
+                if (onQuickAdd != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4),
+                    child: GestureDetector(
+                      onTap: onQuickAdd,
+                      behavior: HitTestBehavior.opaque,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 7,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(3),
+                          border: Border.all(
+                            color: isDark
+                                ? AppColors.courtLineDark
+                                : AppColors.courtLineLight,
+                          ),
+                        ),
+                        child: Text(
+                          '+5',
+                          style: AppTypography.chipLabel.copyWith(
+                            color: accent,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 2),
+              ],
             ),
           ),
-        ),
-        IconButton.outlined(
-          key: incrementKey,
-          onPressed: canIncrement ? onIncrement : null,
-          icon: const Icon(Icons.add, size: 18),
-        ),
-        const SizedBox(width: AppSpacing.xs),
-        TextButton(
-          onPressed: onQuickAdd,
-          style: TextButton.styleFrom(
-            minimumSize: const Size(44, 36),
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            foregroundColor: AppColors.marigold,
+          BankaiStepButton(
+            key: decrementKey,
+            icon: Icons.remove,
+            onPressed: canDecrement ? onDecrement : null,
           ),
-          child: const Text('+5'),
-        ),
-      ],
+          SizedBox(
+            width: 62,
+            child: Text(
+              '$value',
+              key: valueKey,
+              textAlign: TextAlign.center,
+              style: AppTypography.statNumber.copyWith(
+                fontSize: 28,
+                color: isDark
+                    ? AppColors.darkTextPrimary
+                    : AppColors.lightTextPrimary,
+              ),
+            ),
+          ),
+          BankaiStepButton(
+            key: incrementKey,
+            icon: Icons.add,
+            onPressed: canIncrement ? onIncrement : null,
+          ),
+        ],
+      ),
     );
   }
 }

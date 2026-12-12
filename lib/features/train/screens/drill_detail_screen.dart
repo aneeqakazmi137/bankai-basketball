@@ -31,19 +31,6 @@ class DrillDetailScreen extends ConsumerStatefulWidget {
 class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
   bool _forceSideBySide = false;
 
-  BankaiChipVariant _getDifficultyVariant(String diff) {
-    switch (diff.toLowerCase()) {
-      case 'beginner':
-        return BankaiChipVariant.beginner;
-      case 'intermediate':
-        return BankaiChipVariant.intermediate;
-      case 'advanced':
-        return BankaiChipVariant.advanced;
-      default:
-        return BankaiChipVariant.category;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final drill = ref.watch(drillByIdProvider(widget.drillId));
@@ -190,19 +177,69 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Chips Row
+          Text(
+            '${drill.category.replaceAll('_', ' ').toUpperCase()} • ${drill.difficulty.toUpperCase()}',
+            style: AppTypography.chipLabel.copyWith(
+              color: AppColors.marigold,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.2,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            drill.name,
+            style: AppTypography.headline.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontSize: 32,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          Text(
+            drill.description,
+            style: AppTypography.bodySmall.copyWith(
+              color: AppColors.iceSilver.withValues(alpha: 0.78),
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.lg),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+            decoration: const BoxDecoration(
+              border: Border.symmetric(
+                horizontal: BorderSide(color: AppColors.courtLineDark),
+              ),
+            ),
+            child: Row(
+              children: [
+                _StatColumn(value: '${drill.sets}', label: 'SETS', flex: 1),
+                _HeroDivider(),
+                _StatColumn(
+                  value: drill.type == 'timed'
+                      ? '${drill.durationSeconds}s'
+                      : '${drill.reps}',
+                  label: drill.type == 'timed' ? 'WORK' : 'REPS',
+                  flex: 1,
+                ),
+                _HeroDivider(),
+                _StatColumn(
+                  value: '${drill.restSeconds}s',
+                  label: 'REST',
+                  flex: 1,
+                ),
+                _HeroDivider(),
+                _StatColumn(
+                  value: '~${drill.estimatedMinutes}m',
+                  label: 'TOTAL',
+                  flex: 1,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
             children: [
-              BankaiChip(
-                label: drill.category.replaceAll('_', ' '),
-                variant: BankaiChipVariant.category,
-              ),
-              BankaiChip(
-                label: drill.difficulty,
-                variant: _getDifficultyVariant(drill.difficulty),
-              ),
               BankaiChip(
                 label: drill.type == 'timed' ? 'TIMED' : 'REPS',
                 variant: BankaiChipVariant.outline,
@@ -212,37 +249,6 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
                   label: 'SOLO FRIENDLY',
                   variant: BankaiChipVariant.outline,
                 ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Text(
-            drill.name,
-            style: AppTypography.headline.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            drill.description,
-            style: AppTypography.body.copyWith(
-              color: AppColors.iceSilver.withValues(alpha: 0.9),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.lg),
-          // Stats Row
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _StatColumn(value: '${drill.sets}', label: 'SETS'),
-              _StatColumn(
-                value: drill.type == 'timed'
-                    ? '${drill.durationSeconds}s'
-                    : '${drill.reps}',
-                label: drill.type == 'timed' ? 'WORK' : 'REPS',
-              ),
-              _StatColumn(value: '${drill.restSeconds}s', label: 'REST'),
-              _StatColumn(value: '~${drill.estimatedMinutes}m', label: 'TOTAL'),
             ],
           ),
         ],
@@ -355,39 +361,49 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
   }
 
   Widget _buildInstructionsCard(Drill drill) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dividerColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
+
     return BankaiCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: Column(
         children: List.generate(drill.instructions.length, (index) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.md),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 24,
-                  height: 24,
-                  decoration: const BoxDecoration(
-                    color: AppColors.marigold,
-                    shape: BoxShape.circle,
-                  ),
-                  alignment: Alignment.center,
-                  child: Text(
-                    '${index + 1}',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: AppColors.deepAubergine,
-                      fontWeight: FontWeight.w900,
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(
+                      width: 26,
+                      child: Text(
+                        (index + 1).toString().padLeft(2, '0'),
+                        style: AppTypography.statNumber.copyWith(
+                          color: AppColors.marigold,
+                          fontSize: 18,
+                          height: 1.25,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        drill.instructions[index],
+                        style: AppTypography.bodySmall.copyWith(height: 1.45),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Text(
-                    drill.instructions[index],
-                    style: AppTypography.body.copyWith(height: 1.4),
-                  ),
-                ),
-              ],
-            ),
+              ),
+              if (index < drill.instructions.length - 1)
+                Divider(height: 1, thickness: 1, color: dividerColor),
+            ],
           );
         }),
       ),
@@ -395,26 +411,46 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
   }
 
   Widget _buildCoachingTipsCard(Drill drill) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dividerColor = isDark
+        ? AppColors.courtLineDark
+        : AppColors.courtLineLight;
+
     return BankaiCard(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.xs,
+      ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: drill.coachingTips.map((tip) {
-          return Padding(
-            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.check_circle_outline,
-                  color: AppColors.marigold,
-                  size: 18,
+        children: List.generate(drill.coachingTips.length, (index) {
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 3,
+                      height: 16,
+                      margin: const EdgeInsets.only(top: 3),
+                      color: AppColors.marigold,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        drill.coachingTips[index],
+                        style: AppTypography.bodySmall.copyWith(height: 1.45),
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(child: Text(tip, style: AppTypography.bodyMedium)),
-              ],
-            ),
+              ),
+              if (index < drill.coachingTips.length - 1)
+                Divider(height: 1, thickness: 1, color: dividerColor),
+            ],
           );
-        }).toList(),
+        }),
       ),
     );
   }
@@ -426,9 +462,12 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
         children: [
           Text(
             'EQUIPMENT NEEDED',
-            style: AppTypography.chipLabel.copyWith(color: secondaryTextColor),
+            style: AppTypography.chipLabel.copyWith(
+              color: secondaryTextColor,
+              letterSpacing: 0.8,
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
@@ -439,9 +478,12 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
           const SizedBox(height: AppSpacing.md),
           Text(
             'TARGET SKILLS & GOALS',
-            style: AppTypography.chipLabel.copyWith(color: secondaryTextColor),
+            style: AppTypography.chipLabel.copyWith(
+              color: secondaryTextColor,
+              letterSpacing: 0.8,
+            ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Wrap(
             spacing: AppSpacing.xs,
             runSpacing: AppSpacing.xs,
@@ -458,30 +500,49 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
   }
 }
 
-class _StatColumn extends StatelessWidget {
-  const _StatColumn({required this.value, required this.label});
-
-  final String value;
-  final String label;
+class _HeroDivider extends StatelessWidget {
+  const _HeroDivider();
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          value,
-          style: AppTypography.statNumber.copyWith(
-            color: Colors.white,
-            fontSize: 22,
+    return Container(width: 1, height: 26, color: AppColors.courtLineDark);
+  }
+}
+
+class _StatColumn extends StatelessWidget {
+  const _StatColumn({required this.value, required this.label, this.flex = 1});
+
+  final String value;
+  final String label;
+  final int flex;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      flex: flex,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            value,
+            style: AppTypography.statNumber.copyWith(
+              color: AppColors.darkTextPrimary,
+              fontSize: 22,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
-        ),
-        Text(
-          label,
-          style: AppTypography.chipLabel.copyWith(
-            color: AppColors.iceSilver.withValues(alpha: 0.75),
+          const SizedBox(height: 1),
+          Text(
+            label,
+            style: AppTypography.chipLabel.copyWith(
+              color: AppColors.iceSilver.withValues(alpha: 0.6),
+              letterSpacing: 0.9,
+            ),
+            maxLines: 1,
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

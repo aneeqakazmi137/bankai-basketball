@@ -6,6 +6,9 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 
 /// Horizontal scrolling category selector chips for the Train tab.
+///
+/// Unselected chips are bare chalk outlines; the active filter is the only
+/// solid marigold block in the row, like a lit panel on the board.
 class CategoryFilterChips extends ConsumerWidget {
   const CategoryFilterChips({this.includeMixed = false, super.key});
 
@@ -35,7 +38,7 @@ class CategoryFilterChips extends ConsumerWidget {
         : categories;
 
     return SizedBox(
-      height: 38,
+      height: 34,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: items.length,
@@ -46,47 +49,68 @@ class CategoryFilterChips extends ConsumerWidget {
           final catId = cat['id']!;
           final isSelected = selectedCategory == catId;
 
-          return GestureDetector(
+          return _CategoryChip(
+            label: cat['label']!,
+            isSelected: isSelected,
+            isDark: isDark,
             onTap: () {
               ref
                   .read(selectedCategoryFilterProvider.notifier)
                   .setCategory(catId == 'all' ? null : catId);
             },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.marigold
-                    : (isDark
-                          ? AppColors.darkSurfaceElevated
-                          : AppColors.iceSilver),
-                borderRadius: AppSpacing.roundedPill,
-                border: Border.all(
-                  color: isSelected
-                      ? AppColors.marigold
-                      : (isDark
-                            ? AppColors.darkOutline
-                            : AppColors.lightOutline),
-                  width: 1.2,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                cat['label']!,
-                style: AppTypography.chipLabel.copyWith(
-                  color: isSelected
-                      ? AppColors.deepAubergine
-                      : (isDark
-                            ? AppColors.darkTextPrimary
-                            : AppColors.deepAubergine),
-                  fontWeight: isSelected ? FontWeight.w900 : FontWeight.w700,
-                  letterSpacing: 0.6,
-                ),
-              ),
-            ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.isSelected,
+    required this.isDark,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final bool isDark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final selectedBg = isDark ? AppColors.marigold : AppColors.deepAubergine;
+    final selectedFg = isDark ? AppColors.deepAubergine : AppColors.iceSilver;
+    final idleColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isSelected ? selectedBg : Colors.transparent,
+          borderRadius: AppSpacing.roundedPill,
+          border: Border.all(
+            color: isSelected
+                ? selectedBg
+                : (isDark ? AppColors.courtLineDark : AppColors.courtLineLight),
+            width: 1,
+          ),
+        ),
+        child: Text(
+          label,
+          style: AppTypography.button.copyWith(
+            color: isSelected ? selectedFg : idleColor,
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 0.6,
+          ),
+        ),
       ),
     );
   }

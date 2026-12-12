@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:bankai_basketball/app/app_providers.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
@@ -8,17 +10,22 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
+import 'package:bankai_basketball/core/widgets/bankai_court_lines.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
-import 'package:bankai_basketball/core/widgets/bankai_stat_tile.dart';
+import 'package:bankai_basketball/domain/models/workout.dart';
 import 'package:bankai_basketball/features/home/models/home_dashboard_data.dart';
 import 'package:bankai_basketball/features/home/providers/home_providers.dart';
 import 'package:bankai_basketball/features/progress/screens/session_detail_screen.dart';
+import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
+import 'package:bankai_basketball/features/workout/providers/workout_runner_provider.dart';
 
 /// Reactive Home dashboard screen for BANKAI BASKETBALL.
 ///
-/// Follows PRD section 11.1.
+/// Follows PRD section 11.1. The screen opens like a scoreboard: player
+/// identity, the level numeral and the XP lane. Everything below sits on
+/// court baselines instead of floating cards.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -34,6 +41,51 @@ class HomeScreen extends ConsumerWidget {
       } else {
         router.go(route);
       }
+    }
+  }
+
+  Future<void> _resumeActiveWorkout(BuildContext context, WidgetRef ref) async {
+    final runnerNotifier = ref.read(workoutRunnerProvider.notifier);
+    if (ref.read(workoutRunnerProvider) == null &&
+        ref.read(onboardingGateEnabledProvider)) {
+      final row = await ref
+          .read(sessionRepositoryProvider)
+          .loadActiveSnapshot();
+      if (row != null) {
+        try {
+          final decoded = jsonDecode(row.snapshotJson) as Map<String, dynamic>;
+          runnerNotifier.restoreFromSnapshot(decoded);
+        } catch (_) {}
+      }
+    }
+    if (context.mounted) {
+      _navigateToRoute(context, '/workout/runner', push: true);
+    }
+  }
+
+  Future<void> _startTodayWorkout(
+    BuildContext context,
+    WidgetRef ref,
+    RecommendedWorkoutSummary summary,
+  ) async {
+    final templates = ref.read(allWorkoutsProvider);
+    final drills = ref.read(allDrillsProvider);
+    final drillsById = {for (final d in drills) d.id: d};
+    Workout? workout;
+    for (final t in templates) {
+      if (t.id == summary.id) {
+        workout = t.toWorkout(drillsById);
+        break;
+      }
+    }
+    if (workout == null && drills.isNotEmpty) {
+      workout = Workout.fromSingleDrill(drills.first);
+    }
+    if (workout != null) {
+      ref.read(workoutRunnerProvider.notifier).initializeWorkout(workout);
+    }
+    if (context.mounted) {
+      _navigateToRoute(context, '/workout/runner', push: true);
     }
   }
 
@@ -63,79 +115,97 @@ class HomeScreen extends ConsumerWidget {
               ),
               data: (data) {
                 final snapshot = snapshotAsync.value;
-                return RefreshIndicator(
-                  color: AppColors.marigold,
-                  onRefresh: () =>
-                      ref.read(homeDashboardProvider.notifier).refresh(),
-                  child: ListView(
-                    padding: AppSpacing.screenPadding,
-                    children: [
-                      if (snapshot != null) ...[
-                        _ResumeWorkoutBanner(
-                          snapshot: snapshot,
-                          onResume: () => _navigateToRoute(
-                            context,
-                            '/workout/runner',
-                            push: true,
-                          ),
-                          onSavePartial: () => ref
-                              .read(activeSessionSnapshotProvider.notifier)
-                              .savePartialSnapshot(),
-                          onDiscard: () => ref
-                              .read(activeSessionSnapshotProvider.notifier)
-                              .discardSnapshot(),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionGapVertical),
-                      ],
-                      _HomeHeaderSection(data: data),
-                      if (data.isNewUser) ...[
-                        const SizedBox(height: AppSpacing.sectionGapVertical),
-                        _NewUserPromptBanner(
-                          onBrowseTraining: () =>
-                              _navigateToRoute(context, '/train'),
-                        ),
-                      ],
-                      const SizedBox(height: AppSpacing.sectionGapVertical),
-                      if (data.todayWorkout != null) ...[
-                        _TodayWorkoutHeroCard(
-                          workout: data.todayWorkout!,
-                          onStart: () => _navigateToRoute(
-                            context,
-                            '/workout/runner',
-                            push: true,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionGapVertical),
-                      ],
-                      _TrainingSummarySection(data: data),
-                      const SizedBox(height: AppSpacing.sectionGapVertical),
-                      _WeeklyActivitySection(data: data),
-                      const SizedBox(height: AppSpacing.sectionGapVertical),
-                      if (data.activeChallenge != null) ...[
-                        _ActiveChallengeSection(
-                          challenge: data.activeChallenge!,
-                          onSeeAll: () =>
-                              _navigateToRoute(context, '/challenges'),
-                        ),
-                        const SizedBox(height: AppSpacing.sectionGapVertical),
-                      ],
-                      _RecentWorkoutsSection(
-                        sessions: data.recentSessions,
-                        onSeeAll: () => _navigateToRoute(context, '/progress'),
-                        onBrowseTraining: () =>
-                            _navigateToRoute(context, '/train'),
-                        onTapSession: (sessionId) {
-                          Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) =>
-                                  SessionDetailScreen(sessionId: sessionId),
+                return Stack(
+                  children: [
+                    const Positioned(
+                      top: -30,
+                      left: 0,
+                      right: 0,
+                      height: 280,
+                      child: BankaiCourtLines(showAccent: false),
+                    ),
+                    RefreshIndicator(
+                      color: AppColors.marigold,
+                      backgroundColor: AppColors.darkSurface,
+                      onRefresh: () =>
+                          ref.read(homeDashboardProvider.notifier).refresh(),
+                      child: ListView(
+                        padding: AppSpacing.screenPadding,
+                        children: [
+                          if (snapshot != null) ...[
+                            _ResumeWorkoutBanner(
+                              snapshot: snapshot,
+                              onResume: () =>
+                                  _resumeActiveWorkout(context, ref),
+                              onSavePartial: () => ref
+                                  .read(activeSessionSnapshotProvider.notifier)
+                                  .savePartialSnapshot(),
+                              onDiscard: () => ref
+                                  .read(activeSessionSnapshotProvider.notifier)
+                                  .discardSnapshot(),
                             ),
-                          );
-                        },
+                            const SizedBox(
+                              height: AppSpacing.sectionGapVertical,
+                            ),
+                          ],
+                          _HomeHeaderSection(data: data),
+                          if (data.isNewUser) ...[
+                            const SizedBox(
+                              height: AppSpacing.sectionGapVertical,
+                            ),
+                            _NewUserPromptBanner(
+                              onBrowseTraining: () =>
+                                  _navigateToRoute(context, '/train'),
+                            ),
+                          ],
+                          const SizedBox(height: AppSpacing.sectionGapVertical),
+                          _TrainingSummarySection(data: data),
+                          const SizedBox(height: AppSpacing.sectionGapVertical),
+                          if (data.todayWorkout != null) ...[
+                            _TodayWorkoutHeroCard(
+                              workout: data.todayWorkout!,
+                              onStart: () => _startTodayWorkout(
+                                context,
+                                ref,
+                                data.todayWorkout!,
+                              ),
+                            ),
+                            const SizedBox(
+                              height: AppSpacing.sectionGapVertical,
+                            ),
+                          ],
+                          _WeeklyActivitySection(data: data),
+                          const SizedBox(height: AppSpacing.sectionGapVertical),
+                          if (data.activeChallenge != null) ...[
+                            _ActiveChallengeSection(
+                              challenge: data.activeChallenge!,
+                              onSeeAll: () =>
+                                  _navigateToRoute(context, '/challenges'),
+                            ),
+                            const SizedBox(
+                              height: AppSpacing.sectionGapVertical,
+                            ),
+                          ],
+                          _RecentWorkoutsSection(
+                            sessions: data.recentSessions,
+                            onSeeAll: () =>
+                                _navigateToRoute(context, '/progress'),
+                            onBrowseTraining: () =>
+                                _navigateToRoute(context, '/train'),
+                            onTapSession: (sessionId) {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) =>
+                                      SessionDetailScreen(sessionId: sessionId),
+                                ),
+                              );
+                            },
+                          ),
+                          const SizedBox(height: AppSpacing.xxl),
+                        ],
                       ),
-                      const SizedBox(height: AppSpacing.xxl),
-                    ],
-                  ),
+                    ),
+                  ],
                 );
               },
             ),
@@ -146,7 +216,7 @@ class HomeScreen extends ConsumerWidget {
   }
 }
 
-/// Resume Workout Banner when an active/interrupted session snapshot exists.
+/// Resume Workout banner when an active/interrupted session snapshot exists.
 class _ResumeWorkoutBanner extends StatelessWidget {
   const _ResumeWorkoutBanner({
     required this.snapshot,
@@ -173,98 +243,102 @@ class _ResumeWorkoutBanner extends StatelessWidget {
         : AppColors.lightTextSecondary;
 
     return BankaiCard(
-      borderColor: accentColor,
       backgroundColor: isDark
           ? AppColors.darkSurfaceElevated
           : AppColors.iceSilver.withValues(alpha: 0.45),
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(
-                isStale ? Icons.schedule : Icons.play_circle_outline,
-                color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                size: 20,
-              ),
-              const SizedBox(width: AppSpacing.sm),
-              Expanded(
-                child: Text(
-                  isStale
-                      ? 'INCOMPLETE SESSION (>24H OLD)'
-                      : 'WORKOUT IN PROGRESS',
-                  style: AppTypography.label.copyWith(
-                    color: isDark
-                        ? AppColors.marigold
-                        : AppColors.deepAubergine,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              BankaiChip(
-                label: snapshot.category,
-                variant: BankaiChipVariant.category,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            snapshot.workoutName,
-            style: AppTypography.titleMedium.copyWith(
-              color: primaryText,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            isStale
-                ? 'Saved over 24 hours ago • ${snapshot.formattedElapsed} active. Save partial progress or discard.'
-                : 'Drill ${snapshot.currentDrillIndex + 1} of ${snapshot.totalDrills} • Set ${snapshot.currentSet} • ${snapshot.formattedElapsed}',
-            style: AppTypography.bodySmall.copyWith(color: secondaryText),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          if (isStale)
+      accentColor: accentColor,
+      padding: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
               children: [
-                Expanded(
-                  child: BankaiPrimaryButton(
-                    label: 'SAVE PARTIAL',
-                    icon: Icons.save_outlined,
-                    onPressed: onSavePartial,
-                  ),
+                Icon(
+                  isStale ? Icons.schedule : Icons.play_circle_outline,
+                  color: isDark ? accentColor : AppColors.deepAubergine,
+                  size: 18,
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
-                  child: BankaiSecondaryButton(
-                    label: 'DISCARD',
-                    icon: Icons.delete_outline,
-                    onPressed: onDiscard,
+                  child: Text(
+                    isStale
+                        ? 'INCOMPLETE SESSION (>24H OLD)'
+                        : 'WORKOUT IN PROGRESS',
+                    style: AppTypography.chipLabel.copyWith(
+                      color: isDark ? accentColor : AppColors.deepAubergine,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 0.8,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-              ],
-            )
-          else
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: BankaiPrimaryButton(
-                    label: AppStrings.resumeWorkout,
-                    icon: Icons.play_arrow_rounded,
-                    onPressed: onResume,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: BankaiSecondaryButton(
-                    label: 'DISCARD',
-                    onPressed: onDiscard,
-                  ),
+                BankaiChip(
+                  label: snapshot.category,
+                  variant: BankaiChipVariant.category,
                 ),
               ],
             ),
-        ],
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              snapshot.workoutName,
+              style: AppTypography.titleLarge.copyWith(
+                color: primaryText,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              isStale
+                  ? 'Saved over 24 hours ago, ${snapshot.formattedElapsed} active. Save what you did or discard it.'
+                  : 'Drill ${snapshot.currentDrillIndex + 1} of ${snapshot.totalDrills} · Set ${snapshot.currentSet} · ${snapshot.formattedElapsed}',
+              style: AppTypography.bodySmall.copyWith(color: secondaryText),
+            ),
+            const SizedBox(height: AppSpacing.md),
+            if (isStale)
+              Row(
+                children: [
+                  Expanded(
+                    child: BankaiPrimaryButton(
+                      label: 'SAVE PARTIAL',
+                      icon: Icons.save_outlined,
+                      onPressed: onSavePartial,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: BankaiSecondaryButton(
+                      label: 'DISCARD',
+                      icon: Icons.delete_outline,
+                      onPressed: onDiscard,
+                    ),
+                  ),
+                ],
+              )
+            else
+              Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: BankaiPrimaryButton(
+                      label: AppStrings.resumeWorkout,
+                      icon: Icons.play_arrow_rounded,
+                      onPressed: onResume,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: BankaiSecondaryButton(
+                      label: 'DISCARD',
+                      onPressed: onDiscard,
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -284,22 +358,23 @@ class _NewUserPromptBanner extends StatelessWidget {
         : AppColors.lightTextSecondary;
 
     return BankaiCard(
-      borderColor: AppColors.marigold.withValues(alpha: 0.6),
+      borderColor: AppColors.marigold.withValues(alpha: 0.5),
+      backgroundColor: isDark
+          ? AppColors.paintWashDark
+          : AppColors.paintWashLight,
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Row(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: isDark
-                  ? AppColors.darkSurfaceElevated
-                  : AppColors.deepAubergine,
+              color: AppColors.marigold,
               borderRadius: AppSpacing.roundedSm,
             ),
             child: const Icon(
               Icons.sports_basketball,
-              color: AppColors.marigold,
+              color: AppColors.deepAubergine,
               size: 22,
             ),
           ),
@@ -311,12 +386,12 @@ class _NewUserPromptBanner extends StatelessWidget {
                 Text(
                   'Complete your first workout',
                   style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Earn XP, start your training streak, and unlock daily challenges.',
+                  'Earn XP, start your streak and unlock daily challenges.',
                   style: AppTypography.bodySmall.copyWith(color: secondaryText),
                 ),
               ],
@@ -326,10 +401,10 @@ class _NewUserPromptBanner extends StatelessWidget {
           TextButton(
             onPressed: onBrowseTraining,
             child: Text(
-              'EXPLORE',
-              style: AppTypography.chipLabel.copyWith(
+              'Explore',
+              style: AppTypography.label.copyWith(
                 color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ),
@@ -339,7 +414,7 @@ class _NewUserPromptBanner extends StatelessWidget {
   }
 }
 
-/// 1. Welcome & Player Level Header Section
+/// 1. Player identity, level numeral and XP lane.
 class _HomeHeaderSection extends StatelessWidget {
   const _HomeHeaderSection({required this.data});
 
@@ -357,83 +432,122 @@ class _HomeHeaderSection extends StatelessWidget {
     final secondaryTextColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
 
-    return BankaiCard(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.deepAubergine,
-                  border: Border.all(color: AppColors.marigold, width: 2),
-                ),
-                child: const Icon(
-                  Icons.sports_basketball,
-                  color: AppColors.marigold,
-                  size: 24,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _greetingForHour(DateTime.now().hour),
-                      style: AppTypography.bodySmall.copyWith(
-                        color: secondaryTextColor,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: AppSpacing.xs),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(width: 20, height: 2, color: accentColor),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        _greetingForHour(DateTime.now().hour),
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: secondaryTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    data.playerName,
+                    style: AppTypography.display.copyWith(
+                      fontSize: 42,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: accentColor, width: 3),
                       ),
                     ),
-                    Text(
-                      data.playerName,
-                      style: AppTypography.titleLarge.copyWith(
-                        fontWeight: FontWeight.w800,
+                    child: Text(
+                      'LEVEL ${data.level} • ${data.rankTitle.toUpperCase()}',
+                      style: AppTypography.chipLabel.copyWith(
+                        color: accentColor,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.8,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                  ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${data.currentStreakDays}',
+                  style: AppTypography.scoreboardNumber.copyWith(
+                    color: isDark
+                        ? AppColors.iceSilver
+                        : AppColors.deepAubergine,
+                    fontSize: 52,
+                  ),
                 ),
-              ),
-              BankaiChip(
-                label: 'LEVEL ${data.level} • ${data.rankTitle.toUpperCase()}',
-                variant: BankaiChipVariant.intermediate,
-              ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'XP TO LEVEL ${data.level + 1}',
-                style: AppTypography.chipLabel.copyWith(
-                  color: secondaryTextColor,
-                  letterSpacing: 0.6,
+                Text(
+                  'DAY STREAK',
+                  style: AppTypography.chipLabel.copyWith(
+                    color: secondaryTextColor,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.1,
+                  ),
                 ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'XP to level ${data.level + 1}',
+              style: AppTypography.bodySmall.copyWith(
+                color: secondaryTextColor,
               ),
-              Text(
-                '${data.currentLevelXp} / ${data.xpToNextLevel} XP',
-                style: AppTypography.chipLabel.copyWith(
-                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
-                  fontWeight: FontWeight.bold,
-                ),
+            ),
+            Text(
+              '${data.currentLevelXp} / ${data.xpToNextLevel} XP',
+              style: AppTypography.label.copyWith(
+                color: isDark ? AppColors.iceSilver : AppColors.deepAubergine,
+                fontWeight: FontWeight.w600,
               ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.xs),
-          BankaiProgressBar(progress: data.levelProgressFraction),
-        ],
-      ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        BankaiProgressBar(
+          progress: data.levelProgressFraction,
+          height: 10,
+          showTicks: true,
+        ),
+      ],
     );
   }
 }
 
-/// 2. Today's Workout Featured Hero Card
+/// 2. Today's Workout featured hero.
 class _TodayWorkoutHeroCard extends StatelessWidget {
   const _TodayWorkoutHeroCard({required this.workout, required this.onStart});
 
@@ -470,15 +584,11 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
                 children: [
                   BankaiChip(
                     label: workout.category,
-                    variant: BankaiChipVariant.category,
+                    variant: BankaiChipVariant.intermediate,
                   ),
                   BankaiChip(
                     label: workout.difficulty,
                     variant: _difficultyVariant(workout.difficulty),
-                  ),
-                  BankaiChip(
-                    label: '${workout.durationMinutes} Min',
-                    variant: BankaiChipVariant.outline,
                   ),
                 ],
               ),
@@ -486,55 +596,36 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
               Text(
                 workout.title,
                 style: AppTypography.headline.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w900,
+                  color: AppColors.darkTextPrimary,
+                  fontSize: 34,
+                  height: 36 / 34,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: AppSpacing.xs),
               Text(
                 workout.description,
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.iceSilver.withValues(alpha: 0.85),
+                  color: AppColors.iceSilver.withValues(alpha: 0.82),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              Wrap(
-                spacing: AppSpacing.lg,
-                runSpacing: AppSpacing.xs,
+              Container(
+                height: 1,
+                color: AppColors.iceSilver.withValues(alpha: 0.18),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Row(
                 children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.format_list_numbered,
-                        size: 16,
-                        color: AppColors.marigold,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${workout.drillsCount} Drills',
-                        style: AppTypography.chipLabel.copyWith(
-                          color: AppColors.iceSilver,
-                        ),
-                      ),
-                    ],
+                  _HeroMetric(value: '${workout.drillsCount}', label: 'drills'),
+                  _HeroMetric(
+                    value: '${workout.durationMinutes}',
+                    label: 'minutes',
                   ),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.timer_outlined,
-                        size: 16,
-                        color: AppColors.marigold,
-                      ),
-                      const SizedBox(width: AppSpacing.xs),
-                      Text(
-                        '${workout.durationMinutes} Min',
-                        style: AppTypography.chipLabel.copyWith(
-                          color: AppColors.iceSilver,
-                        ),
-                      ),
-                    ],
+                  _HeroMetric(
+                    value: workout.difficulty,
+                    label: 'level',
+                    isText: true,
                   ),
                 ],
               ),
@@ -552,7 +643,57 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
   }
 }
 
-/// 3. Training Summary (3 Stat Tiles)
+class _HeroMetric extends StatelessWidget {
+  const _HeroMetric({
+    required this.value,
+    required this.label,
+    this.isText = false,
+  });
+
+  final String value;
+  final String label;
+  final bool isText;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Flexible(
+            child: Text(
+              value,
+              style: isText
+                  ? AppTypography.titleMedium.copyWith(
+                      color: AppColors.iceSilver,
+                    )
+                  : AppTypography.statNumber.copyWith(
+                      color: AppColors.iceSilver,
+                      fontSize: 26,
+                    ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          if (!isText) ...[
+            const SizedBox(width: 4),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 3),
+              child: Text(
+                label,
+                style: AppTypography.chipLabel.copyWith(
+                  color: AppColors.iceSilver.withValues(alpha: 0.7),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// 3. Training summary board.
 class _TrainingSummarySection extends StatelessWidget {
   const _TrainingSummarySection({required this.data});
 
@@ -567,49 +708,121 @@ class _TrainingSummarySection extends StatelessWidget {
           title: AppStrings.sectionTrainingSummary,
           icon: Icons.analytics_outlined,
         ),
-        Row(
-          children: [
-            Expanded(
-              child: BankaiStatTile(
-                value: '${data.totalXp}',
-                label: AppStrings.statTotalXp,
-                icon: Icons.bolt,
-                iconColor: AppColors.marigold,
-              ),
+        BankaiCard(
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _BoardCell(
+                  value: '${data.totalXp}',
+                  label: AppStrings.statTotalXp,
+                ),
+                const _BoardSeparator(),
+                _BoardCell(
+                  value: '${data.currentStreakDays}',
+                  unit: 'days',
+                  label: AppStrings.statStreak,
+                ),
+                const _BoardSeparator(),
+                _BoardCell(
+                  value:
+                      '${data.weeklySessionsCompleted}/${data.weeklyGoalSessions}',
+                  label: AppStrings.statWeeklyGoal,
+                ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: BankaiStatTile(
-                value: '${data.currentStreakDays}',
-                unit: 'DAYS',
-                label: AppStrings.statStreak,
-                icon: Icons.local_fire_department,
-                iconColor: const Color(0xFFFF6D00),
-              ),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: BankaiStatTile(
-                value:
-                    '${data.weeklySessionsCompleted}/${data.weeklyGoalSessions}',
-                unit: 'GOAL',
-                label: AppStrings.statWeeklyGoal,
-                icon: Icons.check_circle_outline,
-                iconColor: AppColors.success,
-              ),
-            ),
-          ],
+          ),
         ),
       ],
     );
   }
 }
 
-/// 4. Weekly Activity 7-Day Strip
+class _BoardCell extends StatelessWidget {
+  const _BoardCell({required this.value, required this.label, this.unit});
+
+  final String value;
+  final String label;
+  final String? unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label.toUpperCase(),
+              style: AppTypography.chipLabel.copyWith(
+                color: secondary,
+                fontWeight: FontWeight.w500,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Flexible(
+                  child: Text(
+                    value,
+                    style: AppTypography.statNumber.copyWith(fontSize: 28),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                if (unit != null) ...[
+                  const SizedBox(width: 3),
+                  Text(
+                    unit!,
+                    style: AppTypography.chipLabel.copyWith(color: secondary),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 6),
+            Container(
+              width: 14,
+              height: 2,
+              color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BoardSeparator extends StatelessWidget {
+  const _BoardSeparator();
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      width: 1,
+      color: isDark ? AppColors.courtLineDark : AppColors.courtLineLight,
+    );
+  }
+}
+
+/// 4. Weekly Activity strip.
 class _WeeklyActivitySection extends StatelessWidget {
   const _WeeklyActivitySection({required this.data});
 
   final HomeDashboardData data;
+
+  static const _dayInitials = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
   @override
   Widget build(BuildContext context) {
@@ -617,8 +830,7 @@ class _WeeklyActivitySection extends StatelessWidget {
     final secondaryTextColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
-
-    const days = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
     final minutes = data.weeklyMinutesByDay.length == 7
         ? data.weeklyMinutesByDay
         : const [0, 0, 0, 0, 0, 0, 0];
@@ -637,86 +849,101 @@ class _WeeklyActivitySection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text(
-                    '${data.totalWeeklyMinutes} MINUTES TOTAL',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: isDark
-                          ? AppColors.marigold
-                          : AppColors.deepAubergine,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.sm),
                   Flexible(
                     child: Text(
-                      '${data.weeklySessionsCompleted} of ${data.weeklyGoalSessions} sessions completed',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: secondaryTextColor,
-                      ),
+                      '${data.totalWeeklyMinutes} MINUTES TOTAL',
+                      style: AppTypography.statNumber.copyWith(fontSize: 22),
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
+                    ),
+                  ),
+                  const Spacer(),
+                  Flexible(
+                    child: Text(
+                      '${data.weeklySessionsCompleted} of ${data.weeklyGoalSessions} sessions',
+                      style: AppTypography.label.copyWith(
+                        color: accentColor,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.right,
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: AppSpacing.lg),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: List.generate(7, (index) {
                   final isToday = index == data.todayIndex;
                   final min = minutes[index];
                   final heightRatio = min > 0
-                      ? (min / maxMinute).clamp(0.2, 1.0)
-                      : 0.08;
-                  final barHeight = 60.0 * heightRatio;
+                      ? (min / maxMinute).clamp(0.22, 1.0)
+                      : 0.06;
+                  final barHeight = 64.0 * heightRatio;
 
-                  return Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 24,
-                        height: barHeight,
-                        decoration: BoxDecoration(
-                          color: min > 0
-                              ? (isToday
-                                    ? AppColors.marigold
-                                    : (isDark
-                                          ? AppColors.iceSilver
-                                          : AppColors.deepAubergine))
-                              : (isDark
-                                    ? AppColors.darkOutline.withValues(
-                                        alpha: 0.4,
-                                      )
-                                    : AppColors.lightOutline),
-                          borderRadius: AppSpacing.roundedSm,
-                          border: isToday
-                              ? Border.all(
-                                  color: isDark
-                                      ? Colors.white
-                                      : AppColors.deepAubergine,
-                                  width: 1.5,
-                                )
-                              : null,
+                  return Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          min > 0 ? '$min' : '',
+                          style: AppTypography.chipLabel.copyWith(
+                            color: isToday ? accentColor : secondaryTextColor,
+                            fontSize: 10,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        days[index],
-                        style: AppTypography.chipLabel.copyWith(
+                        const SizedBox(height: 2),
+                        Container(
+                          width: 16,
+                          height: barHeight,
+                          decoration: BoxDecoration(
+                            color: min > 0
+                                ? (isToday
+                                      ? AppColors.marigold
+                                      : (isDark
+                                            ? AppColors.iceSilver.withValues(
+                                                alpha: 0.35,
+                                              )
+                                            : AppColors.deepAubergine
+                                                  .withValues(alpha: 0.35)))
+                                : (isDark
+                                      ? AppColors.darkOutline.withValues(
+                                          alpha: 0.35,
+                                        )
+                                      : AppColors.lightOutline.withValues(
+                                          alpha: 0.5,
+                                        )),
+                            borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(2),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Container(
+                          width: 20,
+                          height: 2,
                           color: isToday
-                              ? (isDark
-                                    ? AppColors.marigold
-                                    : AppColors.deepAubergine)
-                              : secondaryTextColor,
-                          fontWeight: isToday
-                              ? FontWeight.bold
-                              : FontWeight.normal,
+                              ? AppColors.marigold
+                              : Colors.transparent,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 2),
+                        Text(
+                          _dayInitials[index],
+                          style: AppTypography.chipLabel.copyWith(
+                            fontFamily: AppTypography.scoreboardFamily,
+                            color: isToday ? accentColor : secondaryTextColor,
+                            fontSize: 12,
+                            fontWeight: isToday
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 }),
               ),
@@ -728,7 +955,7 @@ class _WeeklyActivitySection extends StatelessWidget {
   }
 }
 
-/// 5. Active Challenge Preview
+/// 5. Active Challenge preview.
 class _ActiveChallengeSection extends StatelessWidget {
   const _ActiveChallengeSection({
     required this.challenge,
@@ -744,6 +971,7 @@ class _ActiveChallengeSection extends StatelessWidget {
     final secondaryTextColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -755,65 +983,71 @@ class _ActiveChallengeSection extends StatelessWidget {
           onAction: onSeeAll,
         ),
         BankaiCard(
-          padding: const EdgeInsets.all(AppSpacing.lg),
+          padding: EdgeInsets.zero,
+          accentColor: AppColors.marigold,
           onTap: onSeeAll,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  BankaiChip(
-                    label: challenge.typeLabel,
-                    variant: BankaiChipVariant.intermediate,
-                  ),
-                  Text(
-                    '+${challenge.rewardXp} XP',
-                    style: AppTypography.label.copyWith(
-                      color: isDark
-                          ? AppColors.marigold
-                          : AppColors.deepAubergine,
-                      fontWeight: FontWeight.w800,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    BankaiChip(
+                      label: challenge.typeLabel,
+                      variant: BankaiChipVariant.intermediate,
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              Text(
-                challenge.title,
-                style: AppTypography.titleMedium.copyWith(
-                  fontWeight: FontWeight.bold,
+                    const Spacer(),
+                    Text(
+                      '+${challenge.rewardXp} XP',
+                      style: AppTypography.statNumber.copyWith(
+                        color: accentColor,
+                        fontSize: 22,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                challenge.description,
-                style: AppTypography.bodySmall.copyWith(
-                  color: secondaryTextColor,
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  challenge.title,
+                  style: AppTypography.titleLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'PROGRESS',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: secondaryTextColor,
-                    ),
+                const SizedBox(height: 2),
+                Text(
+                  challenge.description,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: secondaryTextColor,
                   ),
-                  Text(
-                    '${challenge.currentValue} / ${challenge.targetValue} Completed',
-                    style: AppTypography.chipLabel.copyWith(
-                      color: secondaryTextColor,
-                      fontWeight: FontWeight.bold,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${challenge.currentValue}',
+                      style: AppTypography.statNumber.copyWith(fontSize: 26),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              BankaiProgressBar(progress: challenge.progressFraction),
-            ],
+                    const SizedBox(width: 3),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text(
+                        'of ${challenge.targetValue} complete',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: secondaryTextColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                BankaiProgressBar(
+                  progress: challenge.progressFraction,
+                  showTicks: true,
+                ),
+              ],
+            ),
           ),
         ),
       ],
@@ -821,7 +1055,7 @@ class _ActiveChallengeSection extends StatelessWidget {
   }
 }
 
-/// 6. Recent Workouts Preview
+/// 6. Recent workouts as a training log, not a stack of cards.
 class _RecentWorkoutsSection extends StatelessWidget {
   const _RecentWorkoutsSection({
     required this.sessions,
@@ -845,12 +1079,18 @@ class _RecentWorkoutsSection extends StatelessWidget {
     return '$diffDays days ago';
   }
 
+  String _weekday(DateTime date) {
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return labels[date.weekday - 1];
+  }
+
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryTextColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -865,24 +1105,24 @@ class _RecentWorkoutsSection extends StatelessWidget {
           BankaiCard(
             padding: const EdgeInsets.all(AppSpacing.lg),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'No workouts logged yet',
                   style: AppTypography.titleMedium.copyWith(
-                    fontWeight: FontWeight.bold,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
-                  'Complete your first workout to track sessions, streaks, and XP.',
+                  'Finish your first session to start the log, build a streak and bank XP.',
                   style: AppTypography.bodySmall.copyWith(
                     color: secondaryTextColor,
                   ),
-                  textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 BankaiSecondaryButton(
-                  label: 'BROWSE DRILLS',
+                  label: 'Browse drills',
                   icon: Icons.fitness_center,
                   onPressed: onBrowseTraining,
                 ),
@@ -890,69 +1130,106 @@ class _RecentWorkoutsSection extends StatelessWidget {
             ),
           )
         else
-          ...List.generate(sessions.length, (index) {
-            final session = sessions[index];
-            return Padding(
-              padding: EdgeInsets.only(
-                bottom: index < sessions.length - 1 ? AppSpacing.sm : 0,
-              ),
-              child: BankaiCard(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                onTap: () => onTapSession(session.id),
-                child: Row(
+          BankaiCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: List.generate(sessions.length, (index) {
+                final session = sessions[index];
+                return Column(
                   children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: isDark
-                            ? AppColors.darkSurfaceElevated
-                            : AppColors.iceSilver.withValues(alpha: 0.6),
-                        borderRadius: AppSpacing.roundedSm,
-                      ),
-                      child: Icon(
-                        Icons.sports_basketball,
-                        color: isDark
-                            ? AppColors.marigold
-                            : AppColors.deepAubergine,
-                        size: 20,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.md),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            session.title,
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.bold,
+                    InkWell(
+                      onTap: () => onTapSession(session.id),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.lg,
+                          vertical: AppSpacing.md,
+                        ),
+                        child: Row(
+                          children: [
+                            SizedBox(
+                              width: 42,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${session.completedAt.day}',
+                                    style: AppTypography.statNumber.copyWith(
+                                      fontSize: 26,
+                                      color: isDark
+                                          ? AppColors.iceSilver
+                                          : AppColors.deepAubergine,
+                                    ),
+                                  ),
+                                  Text(
+                                    _weekday(session.completedAt),
+                                    style: AppTypography.chipLabel.copyWith(
+                                      color: secondaryTextColor,
+                                      fontSize: 10,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            '${_formatRelativeDate(session.completedAt)} • ${session.durationMinutes} min • ${session.drillsCompleted} drills',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: secondaryTextColor,
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    session.title,
+                                    style: AppTypography.titleSmall.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${_formatRelativeDate(session.completedAt)} · ${session.durationMinutes} min · ${session.drillsCompleted} drills',
+                                    style: AppTypography.bodySmall.copyWith(
+                                      color: secondaryTextColor,
+                                      fontSize: 12,
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: AppSpacing.sm),
+                            Text(
+                              '+${session.xpEarned}',
+                              style: AppTypography.statNumber.copyWith(
+                                fontSize: 20,
+                                color: accentColor,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            Text(
+                              'XP',
+                              style: AppTypography.chipLabel.copyWith(
+                                color: secondaryTextColor,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
-                    Text(
-                      '+${session.xpEarned} XP',
-                      style: AppTypography.chipLabel.copyWith(
+                    if (index < sessions.length - 1)
+                      Divider(
+                        height: 1,
+                        indent: AppSpacing.lg,
+                        endIndent: AppSpacing.lg,
                         color: isDark
-                            ? AppColors.marigold
-                            : AppColors.deepAubergine,
-                        fontWeight: FontWeight.w800,
+                            ? AppColors.courtLineDark
+                            : AppColors.courtLineLight,
                       ),
-                    ),
                   ],
-                ),
-              ),
-            );
-          }),
+                );
+              }),
+            ),
+          ),
       ],
     );
   }

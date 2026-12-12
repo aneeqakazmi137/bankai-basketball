@@ -5,6 +5,7 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
+import 'package:bankai_basketball/core/widgets/bankai_step_button.dart';
 import 'package:bankai_basketball/domain/models/player_profile.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/widgets/avatar_emblem.dart';
@@ -100,10 +101,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
               child: ListView(
                 padding: AppSpacing.screenPadding,
                 children: [
-                  Text(
-                    'USERNAME',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const _FormSectionLabel('USERNAME'),
                   const SizedBox(height: AppSpacing.sm),
                   TextFormField(
                     key: const Key('edit_profile_username_field'),
@@ -126,11 +124,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                     ),
                     validator: ProfileValidation.validateUsername,
                   ),
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'EMBLEM AVATAR',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  const _FormSectionLabel('EMBLEM AVATAR'),
                   const SizedBox(height: AppSpacing.sm),
                   GridView.builder(
                     shrinkWrap: true,
@@ -148,24 +143,23 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       final isSelected = emblem.id == _selectedAvatarId;
                       return InkWell(
                         key: Key('edit_avatar_${emblem.id}'),
-                        borderRadius: AppSpacing.roundedMd,
+                        borderRadius: BorderRadius.circular(4),
                         onTap: () =>
                             setState(() => _selectedAvatarId = emblem.id),
                         child: Container(
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? AppColors.marigold.withValues(alpha: 0.14)
-                                : (isDark
-                                      ? AppColors.darkSurface
-                                      : AppColors.lightSurface),
-                            borderRadius: AppSpacing.roundedMd,
+                                ? (isDark
+                                      ? AppColors.paintWashDark
+                                      : AppColors.paintWashLight)
+                                : Colors.transparent,
+                            borderRadius: BorderRadius.circular(4),
                             border: Border.all(
                               color: isSelected
                                   ? AppColors.marigold
                                   : (isDark
-                                        ? AppColors.darkOutline
-                                        : AppColors.lightOutline),
-                              width: isSelected ? 2 : 1,
+                                        ? AppColors.courtLineDark
+                                        : AppColors.courtLineLight),
                             ),
                           ),
                           child: Column(
@@ -182,6 +176,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                                 style: AppTypography.chipLabel.copyWith(
                                   color: secondaryText,
                                 ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -189,11 +185,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       );
                     },
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'SKILL LEVEL',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('SKILL LEVEL'),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -206,7 +199,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                         selected: selected,
                         selectedColor: AppColors.marigold,
                         labelStyle: AppTypography.bodySmall.copyWith(
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w600,
                           color: selected ? AppColors.deepAubergine : null,
                         ),
                         onSelected: (_) =>
@@ -214,11 +207,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'POSITION (OPTIONAL)',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('POSITION (OPTIONAL)'),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -239,47 +229,41 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'WEEKLY GOAL (SESSIONS)',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('WEEKLY GOAL (SESSIONS)'),
                   const SizedBox(height: AppSpacing.sm),
                   BankaiCard(
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        IconButton(
+                        BankaiStepButton(
                           key: const Key('edit_goal_decrement'),
+                          icon: Icons.remove,
                           onPressed:
                               _weeklyGoal > ProfileValidation.minWeeklyGoal
                               ? () => setState(() => _weeklyGoal -= 1)
                               : null,
-                          icon: const Icon(Icons.remove_circle_outline),
-                          color: AppColors.marigold,
                         ),
                         Text(
                           '$_weeklyGoal / week',
                           key: const Key('edit_goal_value'),
-                          style: AppTypography.titleLarge,
+                          style: AppTypography.statNumber.copyWith(
+                            fontSize: 26,
+                          ),
                         ),
-                        IconButton(
+                        BankaiStepButton(
                           key: const Key('edit_goal_increment'),
+                          icon: Icons.add,
                           onPressed:
                               _weeklyGoal < ProfileValidation.maxWeeklyGoal
                               ? () => setState(() => _weeklyGoal += 1)
                               : null,
-                          icon: const Icon(Icons.add_circle_outline),
-                          color: AppColors.marigold,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
-                  Text(
-                    'TRAINING FOCUS AREAS',
-                    style: AppTypography.label.copyWith(color: secondaryText),
-                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('TRAINING FOCUS AREAS'),
                   const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
@@ -323,6 +307,36 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Small marigold tick that marks a new block on the editing sheet.
+class _FormSectionLabel extends StatelessWidget {
+  const _FormSectionLabel(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Row(
+      children: [
+        Container(width: 3, height: 14, color: AppColors.marigold),
+        const SizedBox(width: AppSpacing.sm),
+        Text(
+          label,
+          style: AppTypography.label.copyWith(
+            color: secondary,
+            fontWeight: FontWeight.w600,
+            letterSpacing: 1.1,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -9,7 +9,6 @@ import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
-import 'package:bankai_basketball/core/widgets/bankai_stat_tile.dart';
 import 'package:bankai_basketball/features/onboarding/screens/onboarding_screen.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/screens/achievements_screen.dart';
@@ -114,10 +113,11 @@ class ProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           AvatarEmblemBadge(
                             avatarId: profile?.avatarId ?? 'hoop',
-                            size: 58,
+                            size: 56,
                             selected: true,
                           ),
                           const SizedBox(width: AppSpacing.md),
@@ -129,14 +129,14 @@ class ProfileScreen extends ConsumerWidget {
                                   profile?.username ??
                                       AppStrings.defaultPlayerName,
                                   key: const Key('profile_username_text'),
-                                  style: AppTypography.titleLarge.copyWith(
+                                  style: AppTypography.headline.copyWith(
                                     color: AppColors.darkTextPrimary,
-                                    fontWeight: FontWeight.w800,
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w700,
                                   ),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                 ),
-                                const SizedBox(height: 2),
                                 Text(
                                   _buildRoleSubtitle(
                                     skillLevel:
@@ -144,34 +144,55 @@ class ProfileScreen extends ConsumerWidget {
                                     position: profile?.position,
                                   ),
                                   style: AppTypography.bodySmall.copyWith(
-                                    color: AppColors.iceSilver,
+                                    color: AppColors.iceSilver.withValues(
+                                      alpha: 0.72,
+                                    ),
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                          BankaiChip(
-                            label:
-                                'LVL ${progress.level} • ${progress.rankTitle}',
-                            variant: BankaiChipVariant.intermediate,
+                          const SizedBox(width: AppSpacing.sm),
+                          _LevelStamp(
+                            level: progress.level,
+                            rankTitle: progress.rankTitle,
                           ),
                         ],
                       ),
                       const SizedBox(height: AppSpacing.lg),
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'XP TO LEVEL ${progress.level + 1}',
-                            style: AppTypography.chipLabel.copyWith(
-                              color: AppColors.iceSilver,
+                            '${progress.xpIntoLevel}',
+                            style: AppTypography.statNumber.copyWith(
+                              color: AppColors.marigold,
+                              fontSize: 32,
                             ),
                           ),
-                          Text(
-                            '${progress.xpIntoLevel} / ${progress.xpForNextLevel} XP',
-                            style: AppTypography.chipLabel.copyWith(
-                              color: AppColors.marigold,
-                              fontWeight: FontWeight.w800,
+                          const SizedBox(width: 4),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text(
+                              '/ ${progress.xpForNextLevel} XP',
+                              style: AppTypography.chipLabel.copyWith(
+                                color: AppColors.iceSilver.withValues(
+                                  alpha: 0.72,
+                                ),
+                              ),
+                            ),
+                          ),
+                          const Spacer(),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              'TO LEVEL ${progress.level + 1}',
+                              style: AppTypography.chipLabel.copyWith(
+                                color: AppColors.iceSilver.withValues(
+                                  alpha: 0.72,
+                                ),
+                                letterSpacing: 0.8,
+                              ),
                             ),
                           ),
                         ],
@@ -183,42 +204,62 @@ class ProfileScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: AppSpacing.sectionGapVertical),
 
-                // 2. Player Stats Grid
+                // 2. Player Stats Board
                 const BankaiSectionHeader(
                   title: 'CAREER STATS',
                   icon: Icons.bar_chart_rounded,
                 ),
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: AppSpacing.md,
-                  crossAxisSpacing: AppSpacing.md,
-                  childAspectRatio: 1.75,
-                  children: [
-                    BankaiStatTile(
-                      label: AppStrings.statTotalXp,
-                      value: '${progress.totalXp}',
-                      icon: Icons.bolt,
-                    ),
-                    BankaiStatTile(
-                      label: AppStrings.statWorkouts,
-                      value: '${progress.totalWorkouts}',
-                      icon: Icons.fitness_center,
-                    ),
-                    BankaiStatTile(
-                      label: 'Active Min',
-                      value: '${progress.totalMinutes}',
-                      unit: 'min',
-                      icon: Icons.timer_outlined,
-                    ),
-                    BankaiStatTile(
-                      label: 'Best Streak',
-                      value: '${progress.bestStreak}',
-                      unit: 'days',
-                      icon: Icons.local_fire_department,
-                    ),
-                  ],
+                BankaiCard(
+                  padding: EdgeInsets.zero,
+                  child: Column(
+                    children: [
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _StatCell(
+                                label: AppStrings.statTotalXp,
+                                value: '${progress.totalXp}',
+                                unit: 'XP',
+                              ),
+                            ),
+                            const _BoardDivider(vertical: true),
+                            Expanded(
+                              child: _StatCell(
+                                label: AppStrings.statWorkouts,
+                                value: '${progress.totalWorkouts}',
+                                unit: 'sessions',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const _BoardDivider(),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: _StatCell(
+                                label: 'Active Min',
+                                value: '${progress.totalMinutes}',
+                                unit: 'min',
+                              ),
+                            ),
+                            const _BoardDivider(vertical: true),
+                            Expanded(
+                              child: _StatCell(
+                                label: 'Best Streak',
+                                value: '${progress.bestStreak}',
+                                unit: 'days',
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.sectionGapVertical),
 
@@ -232,20 +273,36 @@ class ProfileScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            'Weekly Session Goal',
-                            style: AppTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.w700,
+                            '${progress.weeklyWorkoutsCompleted}',
+                            style: AppTypography.statNumber.copyWith(
+                              color: isDark
+                                  ? AppColors.marigold
+                                  : AppColors.deepAubergine,
+                              fontSize: 28,
                             ),
                           ),
-                          BankaiChip(
-                            label:
-                                '${progress.weeklyWorkoutsCompleted} / ${profile?.weeklyGoalSessions ?? 3} THIS WEEK',
-                            variant: BankaiChipVariant.category,
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 3),
+                            child: Text(
+                              ' / ${profile?.weeklyGoalSessions ?? 3} '
+                              'WEEKLY SESSIONS',
+                              style: AppTypography.chipLabel.copyWith(
+                                color: secondaryText,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
                           ),
                         ],
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        'Weekly Session Goal',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: secondaryText,
+                        ),
                       ),
                       if (profile != null &&
                           profile.trainingGoals.isNotEmpty) ...[
@@ -254,6 +311,7 @@ class ProfileScreen extends ConsumerWidget {
                           'FOCUS AREAS',
                           style: AppTypography.chipLabel.copyWith(
                             color: secondaryText,
+                            letterSpacing: 0.8,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
@@ -306,7 +364,7 @@ class ProfileScreen extends ConsumerWidget {
                           Text(
                             '$unlockedCount of ${catalog.length} Unlocked',
                             style: AppTypography.bodyMedium.copyWith(
-                              fontWeight: FontWeight.w700,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                           Icon(Icons.chevron_right, color: secondaryText),
@@ -334,19 +392,15 @@ class ProfileScreen extends ConsumerWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: unlocked
-                                      ? AppColors.marigold.withValues(
-                                          alpha: 0.14,
-                                        )
-                                      : (isDark
-                                            ? AppColors.darkSurfaceElevated
-                                            : AppColors.lightSurfaceElevated),
+                                      ? AppColors.paintWashDark
+                                      : Colors.transparent,
                                   borderRadius: AppSpacing.roundedSm,
                                   border: Border.all(
                                     color: unlocked
                                         ? AppColors.marigold
                                         : (isDark
-                                              ? AppColors.darkOutline
-                                              : AppColors.lightOutline),
+                                              ? AppColors.courtLineDark
+                                              : AppColors.courtLineLight),
                                   ),
                                 ),
                                 child: Column(
@@ -355,12 +409,12 @@ class ProfileScreen extends ConsumerWidget {
                                       unlocked
                                           ? Icons.emoji_events
                                           : Icons.lock_outline,
-                                      size: 18,
+                                      size: 17,
                                       color: unlocked
                                           ? AppColors.marigold
                                           : secondaryText,
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: 3),
                                     Text(
                                       item.title,
                                       style: AppTypography.chipLabel.copyWith(
@@ -423,5 +477,128 @@ class ProfileScreen extends ConsumerWidget {
       return '$levelText • $position';
     }
     return levelText;
+  }
+}
+
+/// Compact level plate in the hero: the number is the loud element, the rank
+/// runs underneath like a title on a scoreboard nameplate.
+class _LevelStamp extends StatelessWidget {
+  const _LevelStamp({required this.level, required this.rankTitle});
+
+  final int level;
+  final String rankTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.deepAubergine.withValues(alpha: 0.55),
+        borderRadius: AppSpacing.roundedSm,
+        border: Border.all(color: AppColors.marigold.withValues(alpha: 0.5)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            '$level',
+            style: AppTypography.statNumber.copyWith(
+              color: AppColors.marigold,
+              fontSize: 24,
+            ),
+          ),
+          Text(
+            rankTitle.toUpperCase(),
+            style: AppTypography.chipLabel.copyWith(
+              color: AppColors.iceSilver.withValues(alpha: 0.8),
+              fontSize: 9.5,
+              letterSpacing: 0.7,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatCell extends StatelessWidget {
+  const _StatCell({
+    required this.label,
+    required this.value,
+    required this.unit,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondaryColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label.toUpperCase(),
+            style: AppTypography.chipLabel.copyWith(
+              color: secondaryColor,
+              letterSpacing: 0.8,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Flexible(
+                child: Text(
+                  value,
+                  style: AppTypography.statNumber.copyWith(fontSize: 28),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 3),
+              Text(
+                unit,
+                style: AppTypography.chipLabel.copyWith(color: secondaryColor),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Container(
+            width: 16,
+            height: 2,
+            color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BoardDivider extends StatelessWidget {
+  const _BoardDivider({this.vertical = false});
+
+  final bool vertical;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final color = isDark ? AppColors.courtLineDark : AppColors.courtLineLight;
+
+    if (vertical) {
+      return VerticalDivider(width: 1, thickness: 1, color: color);
+    }
+    return Divider(height: 1, thickness: 1, color: color);
   }
 }

@@ -1,0 +1,172 @@
+[
+  {
+    "id": "first_step",
+    "title": "First Step",
+    "description": "Complete your very first workout session.",
+    "category": "milestone",
+    "icon": "sports_basketball",
+    "metric": "total_sessions",
+    "target": 1,
+    "xpReward": 25
+  },
+  {
+    "id": "getting_warmed_up",
+    "title": "Getting Warmed Up",
+    "description": "Complete 5 total workout sessions.",
+    "category": "milestone",
+    "icon": "local_fire_department",
+    "metric": "total_sessions",
+    "target": 5,
+    "xpReward": 50
+  },
+  {
+    "id": "gym_rat",
+    "title": "Gym Rat",
+    "description": "Complete 25 total workout sessions.",
+    "category": "milestone",
+    "icon": "fitness_center",
+    "metric": "total_sessions",
+    "target": 25,
+    "xpReward": 100
+  },
+  {
+    "id": "court_legend",
+    "title": "Court Legend",
+    "description": "Complete 50 total workout sessions.",
+    "category": "milestone",
+    "icon": "military_tech",
+    "metric": "total_sessions",
+    "target": 50,
+    "xpReward": 200
+  },
+  {
+    "id": "three_day_spark",
+    "title": "Three-Day Spark",
+    "description": "Maintain a 3-day training streak.",
+    "category": "streak",
+    "icon": "bolt",
+    "metric": "best_streak",
+    "target": 3,
+    "xpReward": 30
+  },
+  {
+    "id": "week_warrior",
+    "title": "Week Warrior",
+    "description": "Maintain a 7-day training streak.",
+    "category": "streak",
+    "icon": "whatshot",
+    "metric": "best_streak",
+    "target": 7,
+    "xpReward": 75
+  },
+  {
+    "id": "iron_discipline",
+    "title": "Iron Discipline",
+    "description": "Maintain a 14-day training streak.",
+    "category": "streak",
+    "icon": "shield",
+    "metric": "best_streak",
+    "target": 14,
+    "xpReward": 125
+  },
+  {
+    "id": "bankai_unstoppable",
+    "title": "Bankai Unstoppable",
+    "description": "Maintain a 30-day training streak.",
+    "category": "streak",
+    "icon": "auto_awesome",
+    "metric": "best_streak",
+    "target": 30,
+    "xpReward": 250
+  },
+  {
+    "id": "hour_logged",
+    "title": "First Hour Logged",
+    "description": "Accumulate 60 total active training minutes.",
+    "category": "volume",
+    "icon": "timer",
+    "metric": "total_minutes",
+    "target": 60,
+    "xpReward": 40
+  },
+  {
+    "id": "five_hours_logged",
+    "title": "5-Hour Grind",
+    "description": "Accumulate 300 total active training minutes.",
+    "category": "volume",
+    "icon": "schedule",
+    "metric": "total_minutes",
+    "target": 300,
+    "xpReward": 100
+  },
+  {
+    "id": "twenty_hours_logged",
+    "title": "20-Hour Craftsman",
+    "description": "Accumulate 1,200 total active training minutes.",
+    "category": "volume",
+    "icon": "workspace_premium",
+    "metric": "total_minutes",
+    "target": 1200,
+    "xpReward": 250
+  },
+  {
+    "id": "dialed_in",
+    "title": "Dialed In",
+    "description": "Shoot 70% or higher with at least 20 attempts in a single session.",
+    "category": "shooting",
+    "icon": "adjust",
+    "metric": "session_shooting_pct",
+    "target": 70,
+    "xpReward": 75
+  },
+  {
+    "id": "century_shooter",
+    "title": "Century Shooter",
+    "description": "Log 100 cumulative made shots across shooting and finishing drills.",
+    "category": "shooting",
+    "icon": "gps_fixed",
+    "metric": "total_makes",
+    "target": 100,
+    "xpReward": 75
+  },
+  {
+    "id": "all_around_hooper",
+    "title": "All-Around Hooper",
+    "description": "Complete at least one drill in all 8 skill categories.",
+    "category": "skill",
+    "icon": "grid_view",
+    "metric": "categories_trained",
+    "target": 8,
+    "xpReward": 120
+  },
+  {
+    "id": "workout_architect",
+    "title": "Workout Architect",
+    "description": "Build and complete a custom workout session.",
+    "category": "special",
+    "icon": "build",
+    "metric": "custom_workouts_completed",
+    "target": 1,
+    "xpReward": 40
+  },
+  {
+    "id": "challenge_accepted",
+    "title": "Challenge Accepted",
+    "description": "Complete 5 daily or weekly challenges.",
+    "category": "challenge",
+    "icon": "emoji_events",
+    "metric": "challenges_completed",
+    "target": 5,
+    "xpReward": 80
+  },
+  {
+    "id": "bankai_released",
+    "title": "Bankai Released",
+    "description": "Reach Player Level 10 and unlock the Released rank.",
+    "category": "milestone",
+    "icon": "flash_on",
+    "metric": "level",
+    "target": 10,
+    "xpReward": 150
+  }
+]

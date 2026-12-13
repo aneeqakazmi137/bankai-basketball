@@ -1,0 +1,177 @@
+[
+  {
+    "id": "wk_quick_warmup",
+    "name": "Quick Warmup",
+    "description": "Eight minutes of easy movement and close-range shooting to get your body ready.",
+    "primaryCategory": "athleticism",
+    "difficulty": "beginner",
+    "estimatedMinutes": 8,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "goals": ["warmup", "footwork", "shooting"],
+    "tags": ["warmup", "quick", "pre-game"],
+    "items": [
+      {
+        "drillId": "at_line_hops",
+        "sets": 2,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 15,
+        "restAfterSeconds": 20
+      },
+      {
+        "drillId": "fw_athletic_stance",
+        "sets": 2,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 15,
+        "restAfterSeconds": 20
+      },
+      {
+        "drillId": "bh_basic_control",
+        "sets": 2,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 15,
+        "restAfterSeconds": 20
+      },
+      {
+        "drillId": "sh_close_form",
+        "sets": 2,
+        "reps": 8,
+        "restBetweenSetsSeconds": 15,
+        "restAfterSeconds": 20
+      }
+    ]
+  },
+  {
+    "id": "wk_beginner_fundamentals",
+    "name": "Beginner Fundamentals",
+    "description": "The five base skills: stance, handle, form shooting, layups, and defensive slides.",
+    "primaryCategory": "ball_handling",
+    "difficulty": "beginner",
+    "estimatedMinutes": 15,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "goals": ["ball_handling", "footwork", "shooting", "finishing", "defense"],
+    "tags": ["foundation", "beginner", "basics"],
+    "items": [
+      {
+        "drillId": "bh_basic_control",
+        "sets": 3,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 20,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "fw_athletic_stance",
+        "sets": 2,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 20,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "sh_close_form",
+        "sets": 3,
+        "reps": 8,
+        "restBetweenSetsSeconds": 20,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "fn_mikan_layup",
+        "sets": 3,
+        "reps": 10,
+        "restBetweenSetsSeconds": 25,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "df_basic_slide",
+        "sets": 2,
+        "durationSeconds": 30,
+        "restBetweenSetsSeconds": 25,
+        "restAfterSeconds": 30
+      }
+    ]
+  },
+  {
+    "id": "wk_scoring_handles",
+    "name": "Scoring & Handles",
+    "description": "Create your own shot with crossovers, pull-ups, paint finishes, and a live pass.",
+    "primaryCategory": "shooting",
+    "difficulty": "intermediate",
+    "estimatedMinutes": 20,
+    "equipment": ["ball", "hoop", "wall"],
+    "solo": true,
+    "goals": ["ball_handling", "shooting", "finishing", "passing"],
+    "tags": ["scoring", "handle", "intermediate"],
+    "items": [
+      {
+        "drillId": "bh_crossover",
+        "sets": 4,
+        "durationSeconds": 40,
+        "restBetweenSetsSeconds": 25,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "sh_one_dribble_pull_up",
+        "sets": 3,
+        "reps": 8,
+        "restBetweenSetsSeconds": 30,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "fn_finishing_move",
+        "sets": 3,
+        "reps": 8,
+        "restBetweenSetsSeconds": 30,
+        "restAfterSeconds": 30
+      },
+      {
+        "drillId": "ps_chest_pass",
+        "sets": 3,
+        "reps": 12,
+        "restBetweenSetsSeconds": 20,
+        "restAfterSeconds": 30
+      }
+    ]
+  },
+  {
+    "id": "wk_game_conditioning",
+    "name": "Game Conditioning",
+    "description": "A hard session of tempo runs, live combo dribbles, tough finishes, and recovery slides.",
+    "primaryCategory": "conditioning",
+    "difficulty": "advanced",
+    "estimatedMinutes": 24,
+    "equipment": ["ball", "hoop"],
+    "solo": true,
+    "goals": ["conditioning", "ball_handling", "finishing", "defense"],
+    "tags": ["conditioning", "advanced", "game"],
+    "items": [
+      {
+        "drillId": "cd_tempo",
+        "sets": 4,
+        "durationSeconds": 45,
+        "restBetweenSetsSeconds": 40,
+        "restAfterSeconds": 40
+      },
+      {
+        "drillId": "bh_combo_dribble",
+        "sets": 4,
+        "durationSeconds": 45,
+        "restBetweenSetsSeconds": 30,
+        "restAfterSeconds": 40
+      },
+      {
+        "drillId": "fn_floater_euro",
+        "sets": 4,
+        "reps": 8,
+        "restBetweenSetsSeconds": 35,
+        "restAfterSeconds": 40
+      },
+      {
+        "drillId": "df_slide_recover",
+        "sets": 4,
+        "durationSeconds": 40,
+        "restBetweenSetsSeconds": 30,
+        "restAfterSeconds": 40
+      }
+    ]
+  }
+]

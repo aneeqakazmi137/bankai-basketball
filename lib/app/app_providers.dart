@@ -18,7 +18,7 @@ import 'package:bankai_basketball/domain/rules/analytics_calculator.dart';
 import 'package:bankai_basketball/domain/rules/challenge_evaluator.dart';
 import 'package:bankai_basketball/domain/rules/level_calculator.dart';
 import 'package:bankai_basketball/domain/rules/streak_calculator.dart';
-import 'package:bankai_basketball/domain/rules/workout_recommender.dart';
+import 'package:bankai_basketball/domain/rules/training_plan_builder.dart';
 import 'package:bankai_basketball/features/challenges/models/challenge_models.dart';
 import 'package:bankai_basketball/features/challenges/providers/challenges_providers.dart';
 import 'package:bankai_basketball/features/home/models/home_dashboard_data.dart';
@@ -26,6 +26,7 @@ import 'package:bankai_basketball/features/home/providers/home_providers.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/progress/models/progress_models.dart';
 import 'package:bankai_basketball/features/progress/providers/progress_providers.dart';
+import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 import 'package:bankai_basketball/features/workout/domain/workout_execution_state.dart';
 import 'package:bankai_basketball/features/workout/domain/workout_runner.dart';
 import 'package:bankai_basketball/features/workout/providers/workout_runner_provider.dart';
@@ -217,35 +218,42 @@ class DbHomeDashboardNotifier extends HomeDashboardNotifier {
       );
     }).toList();
 
+    final lastTrained = <String, DateTime>{};
+    for (final row in sessionRows) {
+      final existing = lastTrained[row.primaryCategory];
+      if (existing == null || row.startedAt.isAfter(existing)) {
+        lastTrained[row.primaryCategory] = row.startedAt;
+      }
+    }
+
+    final plan = const TrainingPlanBuilder().build(
+      playerName: profile?.username ?? 'Hooper',
+      drills: drills,
+      workouts: templates,
+      categoryLastTrainedAt: lastTrained,
+      recentWorkoutIds: sessionRows
+          .take(3)
+          .map((row) => row.workoutId)
+          .toList(),
+      position: profile?.position,
+      skillLevel: profile?.skillLevel ?? 'beginner',
+      goals: profile?.trainingGoals ?? const [],
+      weaknesses: profile?.weaknesses ?? const [],
+      focus: profile?.focusCategories ?? const [],
+    );
+
     RecommendedWorkoutSummary? todayWorkout;
-    if (templates.isNotEmpty) {
-      final lastTrained = <String, DateTime>{};
-      for (final r in sessionRows) {
-        final existing = lastTrained[r.primaryCategory];
-        if (existing == null || r.startedAt.isAfter(existing)) {
-          lastTrained[r.primaryCategory] = r.startedAt;
-        }
-      }
-      final ranked = const WorkoutRecommender().scoreWorkouts(
-        workouts: templates,
-        skillLevel: profile?.skillLevel ?? 'beginner',
-        trainingGoals: profile?.trainingGoals ?? const [],
-        categoryLastTrainedAt: lastTrained,
-        recentWorkoutIds: sessionRows.take(3).map((r) => r.workoutId).toList(),
-        now: now,
+    if (plan.workouts.isNotEmpty) {
+      final top = plan.workouts.first;
+      todayWorkout = RecommendedWorkoutSummary(
+        id: top.id,
+        title: top.name,
+        category: top.primaryCategory,
+        difficulty: top.difficulty,
+        durationMinutes: top.estimatedMinutes,
+        drillsCount: top.items.length,
+        description: top.description,
       );
-      if (ranked.isNotEmpty) {
-        final top = ranked.first.workout;
-        todayWorkout = RecommendedWorkoutSummary(
-          id: top.id,
-          title: top.name,
-          category: top.primaryCategory,
-          difficulty: top.difficulty,
-          durationMinutes: top.estimatedMinutes,
-          drillsCount: top.items.length,
-          description: top.description,
-        );
-      }
     }
 
     // Weekly Mon..Sun strip minutes
@@ -325,6 +333,8 @@ class DbHomeDashboardNotifier extends HomeDashboardNotifier {
 
     return HomeDashboardData(
       playerName: profile?.username ?? 'Hooper',
+      trainingPriorities: plan.priorities.map((p) => p.label).toList(),
+      position: profile?.position,
       avatarId: int.tryParse(profile?.avatarId.split('_').last ?? '0') ?? 0,
       level: summary.level,
       rankTitle: summary.rankTitle,
@@ -674,5 +684,12 @@ List<dynamic> buildAppProviderOverrides(AppDatabase db) {
         return extras;
       },
     ),
+    workoutRecommendationContextProvider.overrideWith((ref) {
+      final profile = ref.watch(profileProvider).value;
+      return WorkoutRecommendationContext(
+        skillLevel: profile?.skillLevel ?? 'beginner',
+        trainingGoals: profile?.trainingGoals ?? const [],
+      );
+    }),
   ];
 }

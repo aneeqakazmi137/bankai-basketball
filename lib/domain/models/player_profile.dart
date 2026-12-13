@@ -10,6 +10,8 @@ class PlayerProfile {
     this.position,
     required this.weeklyGoalSessions,
     this.trainingGoals = const [],
+    this.weaknesses = const [],
+    this.focusCategories = const [],
     this.themeMode = 'system',
     required this.createdAt,
   });
@@ -21,6 +23,8 @@ class PlayerProfile {
   final String? position; // PG, SG, SF, PF, C, or null
   final int weeklyGoalSessions; // 1..7
   final List<String> trainingGoals;
+  final List<String> weaknesses;
+  final List<String> focusCategories;
   final String themeMode; // system, light, dark
   final DateTime createdAt;
 
@@ -33,6 +37,8 @@ class PlayerProfile {
     bool clearPosition = false,
     int? weeklyGoalSessions,
     List<String>? trainingGoals,
+    List<String>? weaknesses,
+    List<String>? focusCategories,
     String? themeMode,
     DateTime? createdAt,
   }) {
@@ -44,6 +50,8 @@ class PlayerProfile {
       position: clearPosition ? null : (position ?? this.position),
       weeklyGoalSessions: weeklyGoalSessions ?? this.weeklyGoalSessions,
       trainingGoals: trainingGoals ?? this.trainingGoals,
+      weaknesses: weaknesses ?? this.weaknesses,
+      focusCategories: focusCategories ?? this.focusCategories,
       themeMode: themeMode ?? this.themeMode,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -58,6 +66,8 @@ class PlayerProfile {
       'position': position,
       'weeklyGoalSessions': weeklyGoalSessions,
       'trainingGoals': trainingGoals,
+      'weaknesses': weaknesses,
+      'focusCategories': focusCategories,
       'themeMode': themeMode,
       'createdAt': createdAt.toIso8601String(),
     };
@@ -73,6 +83,16 @@ class PlayerProfile {
       weeklyGoalSessions: (json['weeklyGoalSessions'] as num?)?.toInt() ?? 3,
       trainingGoals:
           (json['trainingGoals'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
+      weaknesses:
+          (json['weaknesses'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          const [],
+      focusCategories:
+          (json['focusCategories'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           const [],
@@ -95,11 +115,19 @@ class PlayerProfile {
         other.weeklyGoalSessions != weeklyGoalSessions ||
         other.themeMode != themeMode ||
         other.createdAt != createdAt ||
-        other.trainingGoals.length != trainingGoals.length) {
+        other.trainingGoals.length != trainingGoals.length ||
+        other.weaknesses.length != weaknesses.length ||
+        other.focusCategories.length != focusCategories.length) {
       return false;
     }
     for (var i = 0; i < trainingGoals.length; i++) {
       if (other.trainingGoals[i] != trainingGoals[i]) return false;
+    }
+    for (var i = 0; i < weaknesses.length; i++) {
+      if (other.weaknesses[i] != weaknesses[i]) return false;
+    }
+    for (var i = 0; i < focusCategories.length; i++) {
+      if (other.focusCategories[i] != focusCategories[i]) return false;
     }
     return true;
   }
@@ -113,6 +141,8 @@ class PlayerProfile {
     position,
     weeklyGoalSessions,
     Object.hashAll(trainingGoals),
+    Object.hashAll(weaknesses),
+    Object.hashAll(focusCategories),
     themeMode,
     createdAt,
   );

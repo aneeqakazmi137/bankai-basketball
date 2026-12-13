@@ -68,14 +68,14 @@ void main() {
       final mikanResults = container.read(filteredDrillsProvider);
 
       expect(mikanResults.isNotEmpty, isTrue);
-      expect(mikanResults.any((d) => d.id == 'fn_mikan_drill'), isTrue);
+      expect(mikanResults.any((d) => d.id == 'fn_mikan_layup'), isTrue);
 
-      // Search for "two-ball"
-      container.read(drillSearchQueryProvider.notifier).setQuery('two-ball');
-      final twoBallResults = container.read(filteredDrillsProvider);
+      // Search for "combo"
+      container.read(drillSearchQueryProvider.notifier).setQuery('combo');
+      final comboResults = container.read(filteredDrillsProvider);
 
-      expect(twoBallResults.isNotEmpty, isTrue);
-      expect(twoBallResults.first.id, 'bh_two_ball_pound');
+      expect(comboResults.isNotEmpty, isTrue);
+      expect(comboResults.first.id, 'bh_combo_dribble');
     });
 
     test(

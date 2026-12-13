@@ -7,6 +7,7 @@ import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_step_button.dart';
 import 'package:bankai_basketball/domain/models/player_profile.dart';
+import 'package:bankai_basketball/features/onboarding/models/onboarding_options.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/widgets/avatar_emblem.dart';
 
@@ -28,6 +29,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
   String? _selectedPosition;
   late int _weeklyGoal;
   late Set<String> _selectedGoals;
+  late Set<String> _selectedWeaknesses;
+  late Set<String> _selectedFocus;
   bool _isSaving = false;
 
   @override
@@ -42,6 +45,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     _selectedPosition = profile?.position;
     _weeklyGoal = profile?.weeklyGoalSessions ?? 3;
     _selectedGoals = Set<String>.from(profile?.trainingGoals ?? const []);
+    _selectedWeaknesses = Set<String>.from(profile?.weaknesses ?? const []);
+    _selectedFocus = Set<String>.from(profile?.focusCategories ?? const []);
   }
 
   @override
@@ -67,6 +72,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             clearPosition: _selectedPosition == null,
             weeklyGoalSessions: _weeklyGoal,
             trainingGoals: _selectedGoals.toList(),
+            weaknesses: _selectedWeaknesses.toList(),
+            focusCategories: _selectedFocus.toList(),
           );
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -286,6 +293,66 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                               _selectedGoals.add(goal);
                             } else {
                               _selectedGoals.remove(goal);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('WEAKNESSES'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: kWeaknessOptions.map((option) {
+                      final selected = _selectedWeaknesses.contains(option.id);
+                      return FilterChip(
+                        key: Key('edit_weakness_chip_${option.id}'),
+                        label: Text(option.label),
+                        selected: selected,
+                        selectedColor: AppColors.marigold,
+                        checkmarkColor: AppColors.deepAubergine,
+                        labelStyle: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: selected ? AppColors.deepAubergine : null,
+                        ),
+                        onSelected: (isSel) {
+                          setState(() {
+                            if (isSel) {
+                              _selectedWeaknesses.add(option.id);
+                            } else {
+                              _selectedWeaknesses.remove(option.id);
+                            }
+                          });
+                        },
+                      );
+                    }).toList(),
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  const _FormSectionLabel('TRAINING FOCUS'),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: kFocusOptions.map((option) {
+                      final selected = _selectedFocus.contains(option.id);
+                      return FilterChip(
+                        key: Key('edit_focus_chip_${option.id}'),
+                        label: Text(option.label),
+                        selected: selected,
+                        selectedColor: AppColors.marigold,
+                        checkmarkColor: AppColors.deepAubergine,
+                        labelStyle: AppTypography.bodySmall.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: selected ? AppColors.deepAubergine : null,
+                        ),
+                        onSelected: (isSel) {
+                          setState(() {
+                            if (isSel) {
+                              _selectedFocus.add(option.id);
+                            } else {
+                              _selectedFocus.remove(option.id);
                             }
                           });
                         },

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
@@ -17,27 +18,6 @@ class DrillCard extends ConsumerWidget {
 
   final Drill drill;
 
-  IconData _categoryIcon(String category) {
-    switch (category.toLowerCase()) {
-      case 'ball_handling':
-        return Icons.sports_basketball;
-      case 'shooting':
-        return Icons.adjust;
-      case 'finishing':
-        return Icons.sports_handball;
-      case 'defense':
-        return Icons.shield_outlined;
-      case 'athleticism':
-        return Icons.bolt;
-      case 'conditioning':
-        return Icons.speed;
-      case 'passing':
-        return Icons.swap_horiz;
-      default:
-        return Icons.fitness_center;
-    }
-  }
-
   String _categoryLabel(String category) {
     return category.replaceAll('_', ' ').toUpperCase();
   }
@@ -51,8 +31,6 @@ class DrillCard extends ConsumerWidget {
     final secondaryColor = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
-    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
-
     final isSelected = ref
         .watch(workoutBuilderProvider)
         .any((item) => item.drill.id == drill.id);
@@ -69,19 +47,13 @@ class DrillCard extends ConsumerWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isDark
-                      ? AppColors.paintWashDark
-                      : AppColors.paintWashLight,
-                  borderRadius: AppSpacing.roundedSm,
-                ),
-                child: Icon(
-                  _categoryIcon(drill.category),
-                  color: accentColor,
-                  size: 19,
+              ClipRRect(
+                borderRadius: AppSpacing.roundedSm,
+                child: Image.asset(
+                  AppImages.forCategory(drill.category),
+                  width: 42,
+                  height: 42,
+                  fit: BoxFit.cover,
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -120,13 +92,6 @@ class DrillCard extends ConsumerWidget {
                 },
               ),
             ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            drill.description,
-            style: AppTypography.bodySmall.copyWith(color: secondaryColor),
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: AppSpacing.md),
           Row(

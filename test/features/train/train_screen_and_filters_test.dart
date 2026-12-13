@@ -13,7 +13,7 @@ import 'package:bankai_basketball/features/train/widgets/drill_animation_demonst
 void main() {
   group('Train Tab - Extended Filters & Providers', () {
     test(
-      'drillsByCategoryCountProvider reports >= 5 drills in all 8 categories',
+      'drillsByCategoryCountProvider reports >= 1 drill in all 8 categories',
       () {
         final container = ProviderContainer();
         addTearDown(container.dispose);
@@ -22,19 +22,19 @@ void main() {
         for (final cat in kSkillCategories) {
           expect(
             counts[cat.id] ?? 0,
-            greaterThanOrEqualTo(5),
-            reason: '${cat.id} should have at least 5 drills',
+            greaterThanOrEqualTo(1),
+            reason: '${cat.id} should have at least 1 drill',
           );
         }
       },
     );
 
-    test('soloOnlyFilterProvider excludes partner-only drills', () {
+    test('soloOnlyFilterProvider keeps solo drills', () {
       final container = ProviderContainer();
       addTearDown(container.dispose);
 
       final all = container.read(filteredDrillsProvider);
-      expect(all.any((d) => !d.solo), isTrue);
+      expect(all, isNotEmpty);
 
       container.read(soloOnlyFilterProvider.notifier).setSoloOnly(true);
       final soloDrills = container.read(filteredDrillsProvider);
@@ -104,7 +104,7 @@ void main() {
       addTearDown(container.dispose);
 
       final recommended = container.read(recommendedWorkoutsProvider);
-      expect(recommended.length, 5);
+      expect(recommended.length, 4);
     });
   });
 
@@ -128,8 +128,8 @@ void main() {
         await tester.pumpWidget(wrapWithApp(const TrainScreen()));
         await tester.pumpAndSettle();
 
-        expect(find.text('RECOMMENDED WORKOUTS'), findsOneWidget);
         expect(find.text('SKILL CATEGORIES'), findsOneWidget);
+        expect(find.text('RECOMMENDED WORKOUTS'), findsNothing);
 
         // Verify all 8 skill categories appear in the 2x4 grid
         for (final cat in kSkillCategories) {
@@ -142,12 +142,14 @@ void main() {
         await tester.tap(find.text('Workouts'));
         await tester.pumpAndSettle();
 
-        expect(find.text('13 WORKOUTS'), findsOneWidget);
+        expect(find.text('4 WORKOUTS'), findsOneWidget);
+        expect(find.text('RECOMMENDED WORKOUTS'), findsOneWidget);
+        expect(find.text('SKILL CATEGORIES'), findsNothing);
 
         // Toggle back to Drills
         await tester.tap(find.text('Drills'));
         await tester.pumpAndSettle();
-        expect(find.text('42 DRILLS'), findsOneWidget);
+        expect(find.text('14 DRILLS'), findsOneWidget);
       },
     );
 
@@ -168,8 +170,8 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(CategoryDetailScreen), findsOneWidget);
-        expect(find.text('ALL PASSING DRILLS (5)'), findsOneWidget);
-        expect(find.text('Wall Crisp Chest & Bounce Passes'), findsOneWidget);
+        expect(find.text('ALL PASSING DRILLS (1)'), findsOneWidget);
+        expect(find.text('Wall Chest Pass'), findsOneWidget);
       },
     );
 
@@ -185,20 +187,20 @@ void main() {
 
         await tester.pumpWidget(
           wrapWithApp(
-            const WorkoutDetailScreen(workoutId: 'wk_handle_foundations'),
+            const WorkoutDetailScreen(workoutId: 'wk_beginner_fundamentals'),
           ),
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('Handle Foundations'), findsWidgets);
-        expect(find.text('WORKOUT SEQUENCE (4)'), findsOneWidget);
+        expect(find.text('Beginner Fundamentals'), findsWidgets);
+        expect(find.text('WORKOUT SEQUENCE (5)'), findsOneWidget);
         expect(find.text('START WORKOUT'), findsOneWidget);
         expect(find.text('LOAD INTO BUILDER'), findsOneWidget);
 
         await tester.tap(find.text('LOAD INTO BUILDER'));
         await tester.pumpAndSettle();
         expect(
-          find.text('Handle Foundations loaded into Workout Builder.'),
+          find.text('Beginner Fundamentals loaded into Workout Builder.'),
           findsOneWidget,
         );
       },
@@ -215,12 +217,12 @@ void main() {
       });
 
       await tester.pumpWidget(
-        wrapWithApp(const DrillDetailScreen(drillId: 'ps_wall_chest_bounce')),
+        wrapWithApp(const DrillDetailScreen(drillId: 'ps_chest_pass')),
       );
       await tester.pumpAndSettle();
 
       expect(find.byType(DrillAnimationDemonstration), findsOneWidget);
-      expect(find.text('Wall Crisp Chest & Bounce Passes'), findsWidgets);
+      expect(find.text('Wall Chest Pass'), findsWidgets);
     });
   });
 }

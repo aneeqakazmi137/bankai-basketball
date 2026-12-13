@@ -15,6 +15,8 @@ class Profiles extends Table {
   IntColumn get weeklyGoalSessions =>
       integer().withDefault(const Constant(3))();
   TextColumn get trainingGoals => text().withDefault(const Constant('[]'))();
+  TextColumn get weaknesses => text().withDefault(const Constant('[]'))();
+  TextColumn get focusCategories => text().withDefault(const Constant('[]'))();
   TextColumn get themeMode => text().withDefault(const Constant('system'))();
   DateTimeColumn get createdAt => dateTime()();
 

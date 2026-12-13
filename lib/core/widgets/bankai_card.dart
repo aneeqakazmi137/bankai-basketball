@@ -94,12 +94,18 @@ class BankaiHeroCard extends StatelessWidget {
     required this.child,
     this.padding = AppSpacing.heroPadding,
     this.onTap,
+    this.imageAsset,
+    this.imageAlignment = Alignment.center,
     super.key,
   });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
   final VoidCallback? onTap;
+
+  /// Optional local photograph painted behind the content.
+  final String? imageAsset;
+  final Alignment imageAlignment;
 
   @override
   Widget build(BuildContext context) {
@@ -123,6 +129,31 @@ class BankaiHeroCard extends StatelessWidget {
               ),
             ),
           ),
+          if (imageAsset != null) ...[
+            Positioned.fill(
+              child: Image.asset(
+                imageAsset!,
+                fit: BoxFit.cover,
+                alignment: imageAlignment,
+              ),
+            ),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      AppColors.deepAubergine.withValues(alpha: 0.35),
+                      AppColors.deepAubergine.withValues(alpha: 0.72),
+                      AppColors.deepAubergine.withValues(alpha: 0.94),
+                    ],
+                    stops: const [0.0, 0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ],
           Positioned.fill(
             child: BankaiCourtLines(
               lineColor: AppColors.iceSilver.withValues(alpha: 0.13),

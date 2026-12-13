@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
@@ -8,6 +9,7 @@ import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
+import 'package:bankai_basketball/features/challenges/models/challenge_drill_hint.dart';
 import 'package:bankai_basketball/features/challenges/models/challenge_models.dart';
 import 'package:bankai_basketball/features/challenges/providers/challenges_providers.dart';
 
@@ -180,6 +182,41 @@ class _ChallengesSummaryBanner extends StatelessWidget {
   }
 }
 
+class _StartDrillButton extends StatelessWidget {
+  const _StartDrillButton({required this.drillName, required this.onTap});
+
+  final String drillName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark ? AppColors.marigold : AppColors.deepAubergine;
+
+    return Semantics(
+      button: true,
+      label: 'Start $drillName',
+      child: TextButton(
+        onPressed: onTap,
+        style: TextButton.styleFrom(
+          foregroundColor: accentColor,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          minimumSize: const Size(0, 32),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
+        child: Text(
+          'START DRILL',
+          style: AppTypography.chipLabel.copyWith(
+            color: accentColor,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 0.6,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _ChallengeCard extends StatelessWidget {
   const _ChallengeCard({required this.item});
 
@@ -197,6 +234,7 @@ class _ChallengeCard extends StatelessWidget {
 
     final isCompleted = item.status == ChallengeStatus.completed;
     final isExpired = item.status == ChallengeStatus.expired;
+    final hint = drillHintForChallenge(item);
 
     final statusColor = switch (item.status) {
       ChallengeStatus.active => AppColors.marigold,
@@ -325,25 +363,28 @@ class _ChallengeCard extends StatelessWidget {
               progress: item.progressFraction,
               progressColor: statusColor,
             ),
-            const SizedBox(height: AppSpacing.xs),
+            const SizedBox(height: AppSpacing.sm),
             Row(
               children: [
-                Icon(
-                  isCompleted
-                      ? Icons.verified_outlined
-                      : (isExpired ? Icons.timer_off_outlined : Icons.schedule),
-                  size: 13,
-                  color: secondaryText,
-                ),
+                Icon(Icons.lightbulb_outline, size: 13, color: secondaryText),
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    item.periodLabel,
-                    style: AppTypography.chipLabel.copyWith(
+                    hint.cue,
+                    style: AppTypography.bodySmall.copyWith(
                       color: secondaryText,
                     ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
+                if (!isCompleted && !isExpired) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  _StartDrillButton(
+                    drillName: hint.drillName,
+                    onTap: () => context.go('/train/drill/${hint.drillId}'),
+                  ),
+                ],
               ],
             ),
           ],

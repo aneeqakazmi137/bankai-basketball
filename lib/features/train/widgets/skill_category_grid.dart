@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
@@ -111,7 +112,15 @@ class _CategoryTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(category.icon, size: 17, color: accentColor),
+            ClipRRect(
+              borderRadius: AppSpacing.roundedSm,
+              child: Image.asset(
+                AppImages.forCategory(category.id),
+                width: 34,
+                height: 34,
+                fit: BoxFit.cover,
+              ),
+            ),
             const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(

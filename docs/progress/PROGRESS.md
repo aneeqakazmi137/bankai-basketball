@@ -98,3 +98,117 @@ This log tracks development milestones and tasks in BANKAI BASKETBALL per `AGENT
 - **Summary**: Replaced Android launcher icons at all five mipmap densities with versions generated from the owner's `basketballicon.jpg`; retained the JPEG as the source asset.
 - **Verification**: `flutter build apk --debug` succeeded; output: `build/app/outputs/flutter-apk/app-debug.apk`.
 - **Status**: Completed.
+
+---
+
+## [2026-12-13] Content Simplification & Screen Polish
+- **Role**: UI/UX Designer (with Training Library, Challenges and Progress edits)
+- **Milestone**: M5 content, M9 to M12 screen polish
+- **PRD Reference**: Section 12 (design system), 11.2, 11.8, 11.9, 11.10, 13 (content), 17.2 (no fake metrics)
+- **Summary**:
+  1. **Content**: Replaced 42 drills with 14 curated drills in three tiers (5 beginner, 4 intermediate, 3 advanced, plus 2 single drills that keep Passing and Athleticism covered). Replaced 13 workouts with 4: Quick Warmup (8 min), Beginner Fundamentals (15 min), Scoring & Handles (20 min), Game Conditioning (24 min). Updated `assets/content/drills.json`, `assets/content/workouts.json`, `defaultDrillCatalog` and `defaultWorkoutCatalog` to stay in sync.
+  2. **Train**: Only one discovery section shows per tab (skill grid on Drills, recommended rail on Workouts), so cards sit near the top. The second filter chip row now hides behind one MORE pill.
+  3. **Progress**: New `ProgressEmptyState` preview (ghost bars and activity dots, no fake numbers) with a START TRAINING button that goes to `/train`.
+  4. **Challenges**: Cards show a coaching cue plus a START DRILL action that opens the matched drill detail route (`challenge_drill_hint.dart` map). Removed the duplicated period footer.
+  5. **Profile**: List bottom padding now clears the bottom navigation bar.
+  6. **Theme**: `appBarTheme.systemOverlayStyle` set per brightness so status bar icons stay dark on the light Ice Silver background.
+- **Verification**:
+  - `dart format lib test/...`: clean on the final pass. One pass reformatted `test/widget_test.dart` after its edit.
+  - `flutter analyze`: no new issues from this work. Existing: 4 `prefer_initializing_formals` infos in `workout_completion_service.dart`; 5 errors in the untracked scratch file `test/tmp_text_scale_test.dart`, which was already broken and is not part of this change.
+  - `flutter test test/features/train test/features/progress`: 37/37 passed. `flutter test test/app_integration_test.dart test/domain test/data test/features/workout`: 69/69 passed. `flutter test test/widget_test.dart`: passed after updating drill names to the new catalog.
+  - Not run: device run or screenshots, no device or desktop target in this environment.
+- **Status**: Completed, uncommitted.
+
+### Follow-up: cones filter removed and D: disk setup
+- Removed the CONES pill from the Train equipment filters; no curated drill needs cones.
+- New `run_tests.bat` runs format, analyze and test with `TMP`, `TEMP`, `PUB_CACHE` and `GRADLE_USER_HOME` on `D:`. The same env was used for the verified runs below.
+- Verified on the Android emulator (`bankai_pixel`, debug APK): Home, Train (14 drills, one filter row, MORE row has no CONES), Progress empty state, Challenges cue and START DRILL to drill detail, Profile bottom clear of the nav bar.
+- `flutter test test/features/train test/features/progress test/widget_test.dart`: 38 passed with the D: temp folder.
+- Blocker: `C:` has about 1.6 GB free, which starves the Windows page file. The Dart compiler and the emulator both die from memory errors while C: stays full.
+
+---
+
+## [2026-12-13] Personalized Onboarding & Smart Training Plan
+- **Role**: Flutter Frontend Developer (with Training Library and Profile edits)
+- **Milestone**: M4 onboarding, M5 training library, M9 Home
+- **PRD Reference**: FR-01 to FR-04, FR-11, FR-14, AC-01; AGENTS sections 4, 8, 9
+- **Summary**:
+  1. **Onboarding**: `OnboardingScreen` is now a seven step journey: Welcome, Name, Position, Goals, Weaknesses, Training Focus, Plan. Each question step has a Back button, a `STEP n OF 7` indicator, per step Skip, and answers stay in state when the player moves backwards. The footer button is always visible.
+  2. **Collected data**: username and emblem, position (single select, optional), skill level, weekly session goal, goals (multi select of the 8 categories), weaknesses (multi select of 9), training focus (multi select of 8). `kGoalOptions`, `kWeaknessOptions`, `kFocusOptions` and `kPositionOptions` live in `lib/features/onboarding/models/onboarding_options.dart`.
+  3. **Persistence**: `PlayerProfile` gained `weaknesses` and `focusCategories`. Drift `Profiles` gained `weaknesses` and `focus_categories` (JSON text), schema version 1 to 2 with `onUpgrade` adding both columns through `Migrator.addColumn`. No table is dropped and no existing row is rewritten.
+  4. **Plan engine**: `TrainingPlanBuilder` (pure Dart, `lib/domain/rules/training_plan_builder.dart`) scores every catalog drill: weakness 6, goal 4, focus 3, position 2, difficulty fit 4/2/-8, keyword bonus 3. It keeps at most two drills per category, forces at least three categories when the catalog allows it, and ranks workouts with the existing `WorkoutRecommender`. Output is a `TrainingPlan` (welcome line, priorities, drills, workouts, estimated minutes).
+  5. **Generated plan screen**: tapping BUILD MY PLAN waits for the real drill and workout assets (5 s timeout), builds the plan, and shows it in the same screen. Nothing is saved until START TRAINING, so an abandoned flow leaves no half profile. The router then sends the player to Home.
+  6. **Home**: today's workout now comes from the plan, with a RECOMMENDED chip, and a compact priority strip under the player header.
+  7. **Train**: the Drills tab shows a RECOMMENDED FOR YOU rail built from the plan; browsing and filters are unchanged.
+  8. **Profile**: shows position, goals, working-on weaknesses and training focus. `EditProfileScreen` can change weaknesses and training focus; the plan recomputes because `personalizedTrainingPlanProvider` reads the profile.
+- **Verification**:
+  - `dart format` on every touched file: no changes after the final pass.
+  - `flutter analyze`: no new issues. Existing: 4 `prefer_initializing_formals` infos, and 5 errors in the untracked scratch file `test/tmp_text_scale_test.dart` that was already broken.
+  - `flutter test test/features test/domain test/data test/widget_test.dart test/app_integration_test.dart`: 130 passed.
+  - New tests: `test/domain/rules/training_plan_builder_test.dart` (8 cases: PG/SG/C matching, skipped answers, difficulty respect, no duplicates, category spread, determinism, empty catalog); `test/data/profile_onboarding_persistence_test.dart` (save/load round trip and a real schema 1 to 2 upgrade on a temporary SQLite file); onboarding widget tests cover step navigation, name validation, single select position, multi select goals and weaknesses, back preserving answers, skip-everything path, save on START TRAINING, and editing preferences.
+  - `flutter build apk --debug`: succeeded (incremental rerun 33.6 s after the first cold build).
+  - Not run: emulator or device walkthrough, no device was attached while the tests ran, so the new onboarding screens were not seen on screen.
+- **Status**: Completed, uncommitted.
+
+---
+
+## [2026-12-13] Cleaner UI: removed redundant description lines
+- **Role**: UI/UX Designer (with small edits in Home, Train, Profile and Onboarding widgets)
+- **Milestone**: visual cleanup pass
+- **PRD Reference**: section 12 design system, NFR readability; AGENTS section 5 rules 7 and 8
+- **Summary**:
+  1. Removed the short description sentence under the title where the title already tells the user what the screen or card is. No text content, data, colour or layout token changed.
+  2. `DrillCard` and `WorkoutCard` now show category, name and meta only. The two line description was removed.
+  3. Home: removed the today's workout description inside the hero card, the line under "Complete your first workout", and the line under "No workouts logged yet".
+  4. Train: removed the category description in the `CategoryDetailScreen` hero, and the drill and workout description in the two detail heroes.
+  5. Profile: removed the sentence under "Complete Your Player Profile".
+  6. Onboarding welcome: removed the intro paragraph and the sub lines in the three numbered rows. `_IntroHighlightRow` no longer takes `subtitle` or `secondaryColor`.
+  7. Kept descriptions that carry real information: challenge goals, XP rules, settings export and reset warnings, achievements, and empty state hints.
+- **Files changed**: `lib/features/train/widgets/drill_card.dart`, `lib/features/train/widgets/workout_card.dart`, `lib/features/train/screens/category_detail_screen.dart`, `lib/features/train/screens/drill_detail_screen.dart`, `lib/features/train/screens/workout_detail_screen.dart`, `lib/features/home/screens/home_screen.dart`, `lib/features/profile/screens/profile_screen.dart`, `lib/features/onboarding/screens/onboarding_screen.dart`
+- **Verification**:
+  - `dart format --set-exit-if-changed`: no changes.
+  - `flutter analyze`: no new issues. Existing: 4 `prefer_initializing_formals` infos, and 5 errors in the untracked scratch file `test/tmp_text_scale_test.dart` that was already broken.
+  - `flutter test test/features/train test/features/progress test/features/profile test/widget_test.dart`: 51 passed.
+  - Not run: emulator or device walkthrough. The new spacing was not seen on screen.
+- **Status**: Completed, uncommitted.
+
+---
+
+## [2026-12-13] Visual enhancement: photography, plan loader, motion
+- **Role**: UI/UX Designer (visual pass only, no logic changes)
+- **Milestone**: visual polish between M9 and M14
+- **PRD Reference**: section 12 design system, AC-01 onboarding, NFR offline
+- **Summary**:
+  1. **Photography**: added 18 real Pexels photos as local WebP (1200x800 banners, 640x480 tiles, 652 KB total, quality 68 to 72). Sources and licenses are in `assets/images/photos/CREDITS.md`. New `AppImages` maps position codes and category ids to files.
+  2. **New widgets**: `BankaiPhoto` (bundled image plus plum scrim and fade-in), `BankaiReveal` (fade and lift entrance with stagger, off when the platform asks for reduced motion), and `PlanBuildingView` (rotating basketball inside a progress ring, crossfading messages, phase dots).
+  3. **Where photos appear**: onboarding welcome hero, the five position cards, a three-photo strip on the goals step, the Today's Workout hero on Home, the drill, category and workout detail heroes, drill list cards (thumbnail) and the skill category grid (thumbnail).
+  4. **Plan generation**: `BUILD MY PLAN` now shows `PlanBuildingView` and drives four real phases: reading the drill catalog, reading the workout catalog, then running `TrainingPlanBuilder`. Each phase holds 420 ms minimum so the labels are readable. No fake AI claims and no hidden long delay. Plan rows reveal with a stagger.
+  5. **Motion**: router detail routes use a 260 ms fade and lift page transition, primary and secondary buttons scale to 0.98 while pressed, onboarding option cards scale and animate over 160 ms, and Home sections fade in with a stagger.
+  6. `BankaiHeroCard` gained optional `imageAsset` and `imageAlignment`.
+- **Files changed**: created `lib/core/constants/app_images.dart`, `lib/core/widgets/bankai_photo.dart`, `lib/core/widgets/bankai_reveal.dart`, `lib/features/onboarding/widgets/plan_building_view.dart`, `assets/images/photos/*.webp`, `assets/images/photos/CREDITS.md`; modified `pubspec.yaml`, `lib/app/router.dart`, `lib/core/widgets/bankai_card.dart`, `lib/core/widgets/bankai_buttons.dart`, `lib/features/onboarding/screens/onboarding_screen.dart`, `lib/features/onboarding/widgets/onboarding_selection.dart`, `lib/features/onboarding/widgets/training_plan_preview.dart`, `lib/features/home/screens/home_screen.dart`, `lib/features/train/screens/category_detail_screen.dart`, `lib/features/train/screens/drill_detail_screen.dart`, `lib/features/train/screens/workout_detail_screen.dart`, `lib/features/train/widgets/drill_card.dart`, `lib/features/train/widgets/skill_category_grid.dart`.
+- **Verification**:
+  - `dart format`: applied.
+  - `flutter analyze`: no new issues. Existing: 4 `prefer_initializing_formals` infos and 5 errors in the untracked scratch file `test/tmp_text_scale_test.dart`.
+  - `flutter test test/features test/domain test/data test/widget_test.dart test/app_integration_test.dart`: 130 passed.
+  - `flutter build apk --debug`: see the task report.
+  - Not run: device or emulator walkthrough, so the new images and motion were not seen on screen.
+- **Status**: Completed, uncommitted.
+
+---
+
+## [2026-12-13] Lightweight release build
+- **Role**: Project Architect (build configuration only, no app logic change)
+- **Milestone**: M14 release preparation
+- **PRD Reference**: NFR performance, section 22 release build under 40 MB
+- **Summary**:
+  1. Release builds now run R8 code shrinking and resource shrinking (`isMinifyEnabled`, `isShrinkResources` in `android/app/build.gradle.kts`) with keep rules in `android/app/proguard-rules.pro` for the Flutter engine and plugins.
+  2. Removed the unused `cupertino_icons` dependency.
+  3. Subset the eight bundled fonts (Inter and Barlow Condensed) to Latin, punctuation, currency, arrow and symbol ranges. Font folder went from 2.1 MB to 1.4 MB with the same glyphs the app shows.
+  4. Built per ABI release APKs, so each device downloads only its own native code.
+- **Files changed**: modified `android/app/build.gradle.kts`, `pubspec.yaml`, `pubspec.lock`, `docs/progress/PROGRESS.md`; created `android/app/proguard-rules.pro`.
+- **Verification**:
+  - `flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols`: succeeded. arm64 20.4 MB, armeabi-v7a 17.8 MB, x86_64 21.8 MB.
+  - `flutter build apk --release --obfuscate --split-debug-info=build/symbols`: succeeded, universal APK 56.4 MB.
+  - `flutter analyze`: no new issues.
+  - Installed the x86_64 release APK on the `bankai_pixel` emulator and launched it: cold start 6.5 s, no crash in logcat, Home screen rendered with fonts and photos. The minified build was checked, not the arm64 build.
+- **Status**: Completed, uncommitted.

@@ -36,6 +36,9 @@ migrate_working_dir/
 # Symbolication related
 app.*.symbols
 
+# JVM heap dumps
+*.hprof
+
 # Obfuscation related
 app.*.map.json
 

@@ -19,128 +19,136 @@ void main() {
   ];
 
   group('Content JSON Catalog Validation', () {
-    test('drills.json has >= 40 valid drills and >= 5 per category', () {
-      final raw = File('assets/content/drills.json').readAsStringSync();
-      final decoded = jsonDecode(raw) as List<dynamic>;
-      final drills = decoded
-          .map((e) => Drill.fromJson(e as Map<String, dynamic>))
-          .toList();
-
-      expect(drills.length, greaterThanOrEqualTo(40));
-
-      final ids = drills.map((d) => d.id).toSet();
-      expect(ids.length, drills.length, reason: 'Drill IDs must be unique');
-
-      final counts = <String, int>{
-        for (final cat in expectedCategories) cat: 0,
-      };
-      for (final drill in drills) {
-        expect(expectedCategories, contains(drill.category));
-        expect([
-          'beginner',
-          'intermediate',
-          'advanced',
-        ], contains(drill.difficulty));
-        expect(['timed', 'reps'], contains(drill.type));
-        expect(['none', 'reps', 'makes'], contains(drill.tracking));
-        expect(drill.sets, greaterThanOrEqualTo(1));
-        expect(drill.instructions, isNotEmpty);
-        expect(drill.coachingTips, isNotEmpty);
-        expect(drill.goals, isNotEmpty);
-        expect(drill.tags, isNotEmpty);
-        counts[drill.category] = (counts[drill.category] ?? 0) + 1;
-      }
-
-      for (final cat in expectedCategories) {
-        expect(
-          counts[cat],
-          greaterThanOrEqualTo(5),
-          reason: 'Category $cat must have at least 5 drills',
-        );
-      }
-
-      // Sync check with defaultDrillCatalog
-      expect(defaultDrillCatalog.length, drills.length);
-      expect(defaultDrillCatalog.map((d) => d.id).toSet(), ids);
-    });
-
     test(
-      'workouts.json has >= 12 valid workouts covering all 8 categories, 2 mixed full sessions, and 1 short warmup',
+      'drills.json is a small curated set covering every skill category',
       () {
-        final drillsRaw = File('assets/content/drills.json').readAsStringSync();
-        final drills = (jsonDecode(drillsRaw) as List<dynamic>)
+        final raw = File('assets/content/drills.json').readAsStringSync();
+        final decoded = jsonDecode(raw) as List<dynamic>;
+        final drills = decoded
             .map((e) => Drill.fromJson(e as Map<String, dynamic>))
             .toList();
-        final drillsById = {for (final d in drills) d.id: d};
 
-        final workoutsRaw = File(
-          'assets/content/workouts.json',
-        ).readAsStringSync();
-        final decoded = jsonDecode(workoutsRaw) as List<dynamic>;
-        final workouts = decoded
-            .map((e) => WorkoutTemplate.fromJson(e as Map<String, dynamic>))
-            .toList();
+        expect(drills.length, greaterThanOrEqualTo(10));
+        expect(drills.length, lessThanOrEqualTo(20));
 
-        expect(workouts.length, greaterThanOrEqualTo(12));
+        final ids = drills.map((d) => d.id).toSet();
+        expect(ids.length, drills.length, reason: 'Drill IDs must be unique');
 
-        final ids = workouts.map((w) => w.id).toSet();
+        final names = drills.map((d) => d.name.toLowerCase()).toSet();
         expect(
-          ids.length,
-          workouts.length,
-          reason: 'Workout IDs must be unique',
+          names.length,
+          drills.length,
+          reason: 'Drill names must be unique',
         );
 
-        final coveredCategories = <String>{};
-        var mixedFullCount = 0;
-        var warmupCount = 0;
-
-        for (final template in workouts) {
-          expect(template.name, isNotEmpty);
-          expect(template.description, isNotEmpty);
+        final counts = <String, int>{
+          for (final cat in expectedCategories) cat: 0,
+        };
+        for (final drill in drills) {
+          expect(expectedCategories, contains(drill.category));
           expect([
             'beginner',
             'intermediate',
             'advanced',
-          ], contains(template.difficulty));
-          expect(template.items, isNotEmpty);
-          coveredCategories.add(template.primaryCategory);
-
-          if (template.primaryCategory == 'mixed' &&
-              template.tags.contains('full_session')) {
-            mixedFullCount++;
-          }
-          if (template.tags.contains('warmup') &&
-              template.estimatedMinutes <= 12) {
-            warmupCount++;
-          }
-
-          for (final item in template.items) {
-            expect(
-              drillsById.containsKey(item.drillId),
-              isTrue,
-              reason: 'Missing drillId ${item.drillId} in ${template.id}',
-            );
-          }
-
-          final hydrated = template.toWorkout(drillsById);
-          expect(hydrated.items.length, template.items.length);
+          ], contains(drill.difficulty));
+          expect(['timed', 'reps'], contains(drill.type));
+          expect(['none', 'reps', 'makes'], contains(drill.tracking));
+          expect(drill.sets, greaterThanOrEqualTo(1));
+          expect(drill.instructions, isNotEmpty);
+          expect(drill.coachingTips, isNotEmpty);
+          expect(drill.goals, isNotEmpty);
+          expect(drill.tags, isNotEmpty);
+          expect(drill.description.endsWith('.'), isTrue);
+          expect(drill.instructions.length, lessThanOrEqualTo(3));
+          counts[drill.category] = (counts[drill.category] ?? 0) + 1;
         }
 
         for (final cat in expectedCategories) {
           expect(
-            coveredCategories,
-            contains(cat),
-            reason: 'Workouts must cover category $cat',
+            counts[cat],
+            greaterThanOrEqualTo(1),
+            reason: 'Category $cat must have at least 1 drill',
           );
         }
-        expect(mixedFullCount, greaterThanOrEqualTo(2));
-        expect(warmupCount, greaterThanOrEqualTo(1));
 
-        // Sync check with fallback catalog
-        expect(defaultWorkoutCatalog.length, workouts.length);
-        expect(defaultWorkoutCatalog.map((w) => w.id).toSet(), ids);
+        // Sync check with defaultDrillCatalog
+        expect(defaultDrillCatalog.length, drills.length);
+        expect(defaultDrillCatalog.map((d) => d.id).toSet(), ids);
       },
     );
+
+    test('drills.json has a beginner, intermediate and advanced tier', () {
+      final raw = File('assets/content/drills.json').readAsStringSync();
+      final drills = (jsonDecode(raw) as List<dynamic>)
+          .map((e) => Drill.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      for (final level in ['beginner', 'intermediate', 'advanced']) {
+        expect(
+          drills.where((d) => d.difficulty == level).length,
+          greaterThanOrEqualTo(3),
+          reason: 'The $level tier needs at least 3 drills',
+        );
+      }
+    });
+
+    test('workouts.json has 4 short workouts with valid drill references', () {
+      final drillsRaw = File('assets/content/drills.json').readAsStringSync();
+      final drills = (jsonDecode(drillsRaw) as List<dynamic>)
+          .map((e) => Drill.fromJson(e as Map<String, dynamic>))
+          .toList();
+      final drillsById = {for (final d in drills) d.id: d};
+
+      final workoutsRaw = File(
+        'assets/content/workouts.json',
+      ).readAsStringSync();
+      final decoded = jsonDecode(workoutsRaw) as List<dynamic>;
+      final workouts = decoded
+          .map((e) => WorkoutTemplate.fromJson(e as Map<String, dynamic>))
+          .toList();
+
+      expect(workouts, hasLength(4));
+
+      final ids = workouts.map((w) => w.id).toSet();
+      expect(ids.length, workouts.length, reason: 'Workout IDs must be unique');
+
+      final names = workouts.map((w) => w.name).toSet();
+      expect(names, {
+        'Quick Warmup',
+        'Beginner Fundamentals',
+        'Scoring & Handles',
+        'Game Conditioning',
+      });
+
+      for (final template in workouts) {
+        expect(template.description, isNotEmpty);
+        expect(template.description.endsWith('.'), isTrue);
+        expect([
+          'beginner',
+          'intermediate',
+          'advanced',
+        ], contains(template.difficulty));
+        expect(template.items, isNotEmpty);
+        expect(template.estimatedMinutes, lessThanOrEqualTo(25));
+        expect(template.estimatedMinutes, greaterThan(0));
+
+        for (final item in template.items) {
+          expect(
+            drillsById.containsKey(item.drillId),
+            isTrue,
+            reason: 'Missing drillId ${item.drillId} in ${template.id}',
+          );
+        }
+
+        final hydrated = template.toWorkout(drillsById);
+        expect(hydrated.items.length, template.items.length);
+        expect(hydrated.totalDrills, greaterThanOrEqualTo(3));
+      }
+
+      // Sync check with fallback catalog
+      expect(defaultWorkoutCatalog.length, workouts.length);
+      expect(defaultWorkoutCatalog.map((w) => w.id).toSet(), ids);
+    });
 
     test('challenge_templates.json has 8 valid challenge templates', () {
       final raw = File(

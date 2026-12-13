@@ -26,12 +26,18 @@ class AppDatabase extends _$AppDatabase {
     : super(e ?? driftDatabase(name: 'bankai_basketball'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (Migrator m) async {
       await m.createAll();
+    },
+    onUpgrade: (Migrator m, int from, int to) async {
+      if (from < 2) {
+        await m.addColumn(profiles, profiles.weaknesses);
+        await m.addColumn(profiles, profiles.focusCategories);
+      }
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

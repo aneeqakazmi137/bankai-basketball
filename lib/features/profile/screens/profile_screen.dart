@@ -9,6 +9,8 @@ import 'package:bankai_basketball/core/widgets/bankai_card.dart';
 import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
+import 'package:bankai_basketball/domain/rules/training_plan_builder.dart';
+import 'package:bankai_basketball/features/onboarding/models/onboarding_options.dart';
 import 'package:bankai_basketball/features/onboarding/screens/onboarding_screen.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/screens/achievements_screen.dart';
@@ -64,7 +66,12 @@ class ProfileScreen extends ConsumerWidget {
               maxWidth: AppSpacing.maxContentWidth,
             ),
             child: ListView(
-              padding: AppSpacing.screenPadding,
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.screenMarginHorizontal,
+                AppSpacing.lg,
+                AppSpacing.screenMarginHorizontal,
+                AppSpacing.xxl * 2 + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 if (profile == null) ...[
                   BankaiCard(
@@ -75,14 +82,6 @@ class ProfileScreen extends ConsumerWidget {
                           'Complete Your Player Profile',
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          'Set your court name, emblem, skill level, and '
-                          'weekly target to personalize your training.',
-                          style: AppTypography.bodySmall.copyWith(
-                            color: secondaryText,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.md),
@@ -304,11 +303,25 @@ class ProfileScreen extends ConsumerWidget {
                           color: secondaryText,
                         ),
                       ),
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        'POSITION',
+                        style: AppTypography.chipLabel.copyWith(
+                          color: secondaryText,
+                          letterSpacing: 0.8,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      BankaiChip(
+                        key: const Key('profile_position_chip'),
+                        label: positionLabel(profile?.position),
+                        variant: BankaiChipVariant.outline,
+                      ),
                       if (profile != null &&
                           profile.trainingGoals.isNotEmpty) ...[
                         const SizedBox(height: AppSpacing.md),
                         Text(
-                          'FOCUS AREAS',
+                          'GOALS',
                           style: AppTypography.chipLabel.copyWith(
                             color: secondaryText,
                             letterSpacing: 0.8,
@@ -323,6 +336,56 @@ class ProfileScreen extends ConsumerWidget {
                                 (g) => BankaiChip(
                                   label: ProfileLabels.trainingGoal(g),
                                   variant: BankaiChipVariant.outline,
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                      if (profile != null && profile.weaknesses.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          'WORKING ON',
+                          style: AppTypography.chipLabel.copyWith(
+                            color: secondaryText,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: profile.weaknesses
+                              .map(
+                                (w) => BankaiChip(
+                                  label:
+                                      TrainingPlanBuilder.weaknessLabels[w] ??
+                                      w.replaceAll('_', ' '),
+                                  variant: BankaiChipVariant.intermediate,
+                                ),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                      if (profile != null &&
+                          profile.focusCategories.isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Text(
+                          'TRAINING FOCUS',
+                          style: AppTypography.chipLabel.copyWith(
+                            color: secondaryText,
+                            letterSpacing: 0.8,
+                          ),
+                        ),
+                        const SizedBox(height: AppSpacing.xs),
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: profile.focusCategories
+                              .map(
+                                (f) => BankaiChip(
+                                  label:
+                                      TrainingPlanBuilder.focusLabels[f] ??
+                                      f.replaceAll('_', ' '),
                                 ),
                               )
                               .toList(),

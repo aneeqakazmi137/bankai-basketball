@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
@@ -73,6 +74,8 @@ class CategoryDetailScreen extends ConsumerWidget {
                   children: [
                     // Category Hero Banner
                     BankaiHeroCard(
+                      imageAsset: AppImages.forCategory(info.id),
+                      imageAlignment: Alignment.topCenter,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -100,16 +103,6 @@ class CategoryDetailScreen extends ConsumerWidget {
                             style: AppTypography.headline.copyWith(
                               color: AppColors.darkTextPrimary,
                               fontSize: 32,
-                            ),
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            info.description,
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.iceSilver.withValues(
-                                alpha: 0.78,
-                              ),
-                              height: 1.45,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.lg),

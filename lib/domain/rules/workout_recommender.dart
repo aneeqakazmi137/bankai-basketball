@@ -231,7 +231,7 @@ class WorkoutRecommender {
   }) {
     if (repeatPenalty <= -6.0) return 'Recently Completed';
     if (goalScore >= 4.0) return 'Goal Match';
-    if (recencyScore >= 7.0) return 'Overdue Skill';
+    if (recencyScore >= 7.0) return 'Recommended';
     if (levelScore >= 5.0) return 'Level Fit';
     return 'Balanced Pick';
   }

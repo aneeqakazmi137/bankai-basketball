@@ -61,6 +61,8 @@ class ProfileNotifier extends AsyncNotifier<PlayerProfile?> {
     String? position,
     required int weeklyGoalSessions,
     required List<String> trainingGoals,
+    List<String> weaknesses = const [],
+    List<String> focusCategories = const [],
     String? themeMode,
   }) async {
     final trimmedUsername = username.trim();
@@ -74,6 +76,8 @@ class ProfileNotifier extends AsyncNotifier<PlayerProfile?> {
       position: (position == null || position.isEmpty) ? null : position,
       weeklyGoalSessions: weeklyGoalSessions,
       trainingGoals: List<String>.unmodifiable(trainingGoals),
+      weaknesses: List<String>.unmodifiable(weaknesses),
+      focusCategories: List<String>.unmodifiable(focusCategories),
       themeMode: effectiveTheme,
       createdAt: DateTime.now(),
     );
@@ -90,6 +94,8 @@ class ProfileNotifier extends AsyncNotifier<PlayerProfile?> {
     bool clearPosition = false,
     required int weeklyGoalSessions,
     required List<String> trainingGoals,
+    List<String>? weaknesses,
+    List<String>? focusCategories,
   }) async {
     final current = state.value;
     if (current == null) {
@@ -100,6 +106,8 @@ class ProfileNotifier extends AsyncNotifier<PlayerProfile?> {
         position: clearPosition ? null : position,
         weeklyGoalSessions: weeklyGoalSessions,
         trainingGoals: trainingGoals,
+        weaknesses: weaknesses ?? const [],
+        focusCategories: focusCategories ?? const [],
       );
     }
 
@@ -111,6 +119,10 @@ class ProfileNotifier extends AsyncNotifier<PlayerProfile?> {
       clearPosition: clearPosition,
       weeklyGoalSessions: weeklyGoalSessions,
       trainingGoals: List<String>.unmodifiable(trainingGoals),
+      weaknesses: List<String>.unmodifiable(weaknesses ?? current.weaknesses),
+      focusCategories: List<String>.unmodifiable(
+        focusCategories ?? current.focusCategories,
+      ),
     );
     await saveProfile(updated);
     return updated;

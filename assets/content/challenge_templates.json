@@ -1,0 +1,82 @@
+[
+  {
+    "id": "ch_daily_show_up",
+    "title": "Show Up",
+    "description": "Complete 1 workout session today.",
+    "period": "daily",
+    "metric": "sessions",
+    "category": null,
+    "target": 1,
+    "rewardXp": 30
+  },
+  {
+    "id": "ch_daily_court_time",
+    "title": "Court Time",
+    "description": "Log at least 15 active training minutes today.",
+    "period": "daily",
+    "metric": "minutes",
+    "category": null,
+    "target": 15,
+    "rewardXp": 35
+  },
+  {
+    "id": "ch_daily_drill_hunter",
+    "title": "Drill Hunter",
+    "description": "Complete 4 drills in workouts today.",
+    "period": "daily",
+    "metric": "drills",
+    "category": null,
+    "target": 4,
+    "rewardXp": 35
+  },
+  {
+    "id": "ch_daily_marksman",
+    "title": "Daily Marksman",
+    "description": "Make 25 shots in tracked shooting or finishing drills today.",
+    "period": "daily",
+    "metric": "makes",
+    "category": "shooting",
+    "target": 25,
+    "rewardXp": 40
+  },
+  {
+    "id": "ch_weekly_consistency",
+    "title": "Weekly Consistency",
+    "description": "Complete 3 workout sessions this week.",
+    "period": "weekly",
+    "metric": "sessions",
+    "category": null,
+    "target": 3,
+    "rewardXp": 100
+  },
+  {
+    "id": "ch_weekly_hour_of_power",
+    "title": "Hour of Power",
+    "description": "Accumulate 60 active training minutes this week.",
+    "period": "weekly",
+    "metric": "minutes",
+    "category": null,
+    "target": 60,
+    "rewardXp": 120
+  },
+  {
+    "id": "ch_weekly_category_focus",
+    "title": "Skill Focus",
+    "description": "Complete 2 workout sessions in your focus skill category this week.",
+    "period": "weekly",
+    "metric": "category_sessions",
+    "category": "dynamic",
+    "target": 2,
+    "rewardXp": 110
+  },
+  {
+    "id": "ch_weekly_skill_grinder",
+    "title": "Skill Grinder",
+    "description": "Complete 15 drills across your sessions this week.",
+    "period": "weekly",
+    "metric": "drills",
+    "category": null,
+    "target": 15,
+    "rewardXp": 110
+  }
+]

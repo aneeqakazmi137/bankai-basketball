@@ -5,14 +5,24 @@ import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
 
-/// Filter controls for difficulty, solo-only, duration, and equipment.
-class TrainFilterBar extends ConsumerWidget {
+/// Compact filter controls for difficulty, solo-only, duration, and equipment.
+///
+/// Only the difficulty row is visible by default so the drill list stays close
+/// to the top of the screen. The remaining filters sit behind one toggle.
+class TrainFilterBar extends ConsumerStatefulWidget {
   const TrainFilterBar({required this.resultCountLabel, super.key});
 
   final String resultCountLabel;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<TrainFilterBar> createState() => _TrainFilterBarState();
+}
+
+class _TrainFilterBarState extends ConsumerState<TrainFilterBar> {
+  bool _showMoreFilters = false;
+
+  @override
+  Widget build(BuildContext context) {
     final selectedDifficulty = ref.watch(selectedDifficultyFilterProvider);
     final selectedDuration = ref.watch(selectedDurationFilterProvider);
     final selectedEquipment = ref.watch(selectedEquipmentFilterProvider);
@@ -23,13 +33,16 @@ class TrainFilterBar extends ConsumerWidget {
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
 
+    final hasExtraFilters =
+        soloOnly || selectedDuration != null || selectedEquipment != null;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
             Text(
-              resultCountLabel,
+              widget.resultCountLabel,
               style: AppTypography.titleSmall.copyWith(
                 color: accentColor,
                 fontWeight: FontWeight.w600,
@@ -76,72 +89,83 @@ class TrainFilterBar extends ConsumerWidget {
                     selectedDifficulty == 'advanced' ? null : 'advanced',
                   ),
             ),
+            const SizedBox(width: 6),
+            _FilterPill(
+              label: 'MORE',
+              isSelected: _showMoreFilters || hasExtraFilters,
+              mutedColor: secondaryColor,
+              onTap: () => setState(() => _showMoreFilters = !_showMoreFilters),
+            ),
           ],
         ),
-        const SizedBox(height: AppSpacing.sm),
-        SizedBox(
-          height: 27,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            children: [
-              _FilterPill(
-                label: 'SOLO ONLY',
-                isSelected: soloOnly,
-                mutedColor: secondaryColor,
-                onTap: () => ref.read(soloOnlyFilterProvider.notifier).toggle(),
-              ),
-              const SizedBox(width: 6),
-              _FilterPill(
-                label: 'SHORT',
-                isSelected: selectedDuration == 'short',
-                mutedColor: secondaryColor,
-                onTap: () => ref
-                    .read(selectedDurationFilterProvider.notifier)
-                    .setDuration(selectedDuration == 'short' ? null : 'short'),
-              ),
-              const SizedBox(width: 6),
-              _FilterPill(
-                label: 'MEDIUM',
-                isSelected: selectedDuration == 'medium',
-                mutedColor: secondaryColor,
-                onTap: () => ref
-                    .read(selectedDurationFilterProvider.notifier)
-                    .setDuration(
-                      selectedDuration == 'medium' ? null : 'medium',
-                    ),
-              ),
-              const SizedBox(width: 6),
-              _FilterPill(
-                label: 'LONG',
-                isSelected: selectedDuration == 'long',
-                mutedColor: secondaryColor,
-                onTap: () => ref
-                    .read(selectedDurationFilterProvider.notifier)
-                    .setDuration(selectedDuration == 'long' ? null : 'long'),
-              ),
-              const SizedBox(width: 10),
-              for (final equip in const [
-                ('ball', 'BALL'),
-                ('hoop', 'HOOP'),
-                ('cones', 'CONES'),
-                ('wall', 'WALL'),
-                ('none', 'NO GEAR'),
-              ]) ...[
+        if (_showMoreFilters) ...[
+          const SizedBox(height: AppSpacing.sm),
+          SizedBox(
+            height: 27,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
                 _FilterPill(
-                  label: equip.$2,
-                  isSelected: selectedEquipment == equip.$1,
+                  label: 'SOLO ONLY',
+                  isSelected: soloOnly,
+                  mutedColor: secondaryColor,
+                  onTap: () =>
+                      ref.read(soloOnlyFilterProvider.notifier).toggle(),
+                ),
+                const SizedBox(width: 6),
+                _FilterPill(
+                  label: 'SHORT',
+                  isSelected: selectedDuration == 'short',
                   mutedColor: secondaryColor,
                   onTap: () => ref
-                      .read(selectedEquipmentFilterProvider.notifier)
-                      .setEquipment(
-                        selectedEquipment == equip.$1 ? null : equip.$1,
+                      .read(selectedDurationFilterProvider.notifier)
+                      .setDuration(
+                        selectedDuration == 'short' ? null : 'short',
                       ),
                 ),
                 const SizedBox(width: 6),
+                _FilterPill(
+                  label: 'MEDIUM',
+                  isSelected: selectedDuration == 'medium',
+                  mutedColor: secondaryColor,
+                  onTap: () => ref
+                      .read(selectedDurationFilterProvider.notifier)
+                      .setDuration(
+                        selectedDuration == 'medium' ? null : 'medium',
+                      ),
+                ),
+                const SizedBox(width: 6),
+                _FilterPill(
+                  label: 'LONG',
+                  isSelected: selectedDuration == 'long',
+                  mutedColor: secondaryColor,
+                  onTap: () => ref
+                      .read(selectedDurationFilterProvider.notifier)
+                      .setDuration(selectedDuration == 'long' ? null : 'long'),
+                ),
+                const SizedBox(width: 10),
+                for (final equip in const [
+                  ('ball', 'BALL'),
+                  ('hoop', 'HOOP'),
+                  ('wall', 'WALL'),
+                  ('none', 'NO GEAR'),
+                ]) ...[
+                  _FilterPill(
+                    label: equip.$2,
+                    isSelected: selectedEquipment == equip.$1,
+                    mutedColor: secondaryColor,
+                    onTap: () => ref
+                        .read(selectedEquipmentFilterProvider.notifier)
+                        .setEquipment(
+                          selectedEquipment == equip.$1 ? null : equip.$1,
+                        ),
+                  ),
+                  const SizedBox(width: 6),
+                ],
               ],
-            ],
+            ),
           ),
-        ),
+        ],
       ],
     );
   }

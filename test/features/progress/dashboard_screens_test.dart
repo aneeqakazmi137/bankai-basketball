@@ -371,14 +371,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No training data yet'), findsOneWidget);
+      expect(find.text('Your progress dashboard'), findsOneWidget);
+      expect(find.text('START TRAINING'), findsOneWidget);
       expect(find.text('WEEK'), findsOneWidget);
       expect(find.text('MONTH'), findsOneWidget);
       expect(find.text('ALL'), findsOneWidget);
 
       await tester.tap(find.text('MONTH'));
       await tester.pumpAndSettle();
-      expect(find.text('No training data yet'), findsOneWidget);
+      expect(find.text('Your progress dashboard'), findsOneWidget);
     });
 
     testWidgets(

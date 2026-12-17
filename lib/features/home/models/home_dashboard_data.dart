@@ -119,9 +119,17 @@ class HomeDashboardData {
     this.todayWorkout,
     this.activeChallenge,
     this.recentSessions = const [],
+    this.trainingPriorities = const [],
+    this.position,
   });
 
   final String playerName;
+
+  /// Skill labels the personalized plan puts first (empty without a plan).
+  final List<String> trainingPriorities;
+
+  /// Stored position code (`PG`..`C`) or null.
+  final String? position;
   final int avatarId;
   final int level;
   final String rankTitle;

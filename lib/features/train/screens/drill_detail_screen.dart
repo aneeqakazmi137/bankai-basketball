@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
@@ -174,6 +175,8 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
 
   Widget _buildHeroCard(Drill drill) {
     return BankaiHeroCard(
+      imageAsset: AppImages.forCategory(drill.category),
+      imageAlignment: Alignment.topCenter,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -191,14 +194,6 @@ class _DrillDetailScreenState extends ConsumerState<DrillDetailScreen> {
             style: AppTypography.headline.copyWith(
               color: AppColors.darkTextPrimary,
               fontSize: 32,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            drill.description,
-            style: AppTypography.bodySmall.copyWith(
-              color: AppColors.iceSilver.withValues(alpha: 0.78),
-              height: 1.45,
             ),
           ),
           const SizedBox(height: AppSpacing.lg),

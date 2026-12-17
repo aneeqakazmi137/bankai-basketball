@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/app/app_providers.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
@@ -13,6 +14,7 @@ import 'package:bankai_basketball/core/widgets/bankai_chip.dart';
 import 'package:bankai_basketball/core/widgets/bankai_court_lines.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
+import 'package:bankai_basketball/core/widgets/bankai_reveal.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
 import 'package:bankai_basketball/domain/models/workout.dart';
 import 'package:bankai_basketball/features/home/models/home_dashboard_data.dart';
@@ -148,7 +150,15 @@ class HomeScreen extends ConsumerWidget {
                               height: AppSpacing.sectionGapVertical,
                             ),
                           ],
-                          _HomeHeaderSection(data: data),
+                          BankaiReveal(child: _HomeHeaderSection(data: data)),
+                          if (data.trainingPriorities.isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            _TrainingPriorityStrip(
+                              priorities: data.trainingPriorities,
+                              onOpenTrain: () =>
+                                  _navigateToRoute(context, '/train'),
+                            ),
+                          ],
                           if (data.isNewUser) ...[
                             const SizedBox(
                               height: AppSpacing.sectionGapVertical,
@@ -159,47 +169,63 @@ class HomeScreen extends ConsumerWidget {
                             ),
                           ],
                           const SizedBox(height: AppSpacing.sectionGapVertical),
-                          _TrainingSummarySection(data: data),
+                          BankaiReveal(
+                            index: 1,
+                            child: _TrainingSummarySection(data: data),
+                          ),
                           const SizedBox(height: AppSpacing.sectionGapVertical),
                           if (data.todayWorkout != null) ...[
-                            _TodayWorkoutHeroCard(
-                              workout: data.todayWorkout!,
-                              onStart: () => _startTodayWorkout(
-                                context,
-                                ref,
-                                data.todayWorkout!,
+                            BankaiReveal(
+                              index: 2,
+                              child: _TodayWorkoutHeroCard(
+                                workout: data.todayWorkout!,
+                                onStart: () => _startTodayWorkout(
+                                  context,
+                                  ref,
+                                  data.todayWorkout!,
+                                ),
                               ),
                             ),
                             const SizedBox(
                               height: AppSpacing.sectionGapVertical,
                             ),
                           ],
-                          _WeeklyActivitySection(data: data),
+                          BankaiReveal(
+                            index: 3,
+                            child: _WeeklyActivitySection(data: data),
+                          ),
                           const SizedBox(height: AppSpacing.sectionGapVertical),
                           if (data.activeChallenge != null) ...[
-                            _ActiveChallengeSection(
-                              challenge: data.activeChallenge!,
-                              onSeeAll: () =>
-                                  _navigateToRoute(context, '/challenges'),
+                            BankaiReveal(
+                              index: 4,
+                              child: _ActiveChallengeSection(
+                                challenge: data.activeChallenge!,
+                                onSeeAll: () =>
+                                    _navigateToRoute(context, '/challenges'),
+                              ),
                             ),
                             const SizedBox(
                               height: AppSpacing.sectionGapVertical,
                             ),
                           ],
-                          _RecentWorkoutsSection(
-                            sessions: data.recentSessions,
-                            onSeeAll: () =>
-                                _navigateToRoute(context, '/progress'),
-                            onBrowseTraining: () =>
-                                _navigateToRoute(context, '/train'),
-                            onTapSession: (sessionId) {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) =>
-                                      SessionDetailScreen(sessionId: sessionId),
-                                ),
-                              );
-                            },
+                          BankaiReveal(
+                            index: 5,
+                            child: _RecentWorkoutsSection(
+                              sessions: data.recentSessions,
+                              onSeeAll: () =>
+                                  _navigateToRoute(context, '/progress'),
+                              onBrowseTraining: () =>
+                                  _navigateToRoute(context, '/train'),
+                              onTapSession: (sessionId) {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => SessionDetailScreen(
+                                      sessionId: sessionId,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           ),
                           const SizedBox(height: AppSpacing.xxl),
                         ],
@@ -353,9 +379,6 @@ class _NewUserPromptBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryText = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
 
     return BankaiCard(
       borderColor: AppColors.marigold.withValues(alpha: 0.5),
@@ -388,11 +411,6 @@ class _NewUserPromptBanner extends StatelessWidget {
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Earn XP, start your streak and unlock daily challenges.',
-                  style: AppTypography.bodySmall.copyWith(color: secondaryText),
                 ),
               ],
             ),
@@ -547,6 +565,63 @@ class _HomeHeaderSection extends StatelessWidget {
   }
 }
 
+/// Training priorities from the personalized plan: a short strip under the
+/// player header, not a full card, so the hero workout stays first.
+class _TrainingPriorityStrip extends StatelessWidget {
+  const _TrainingPriorityStrip({
+    required this.priorities,
+    required this.onOpenTrain,
+  });
+
+  final List<String> priorities;
+  final VoidCallback onOpenTrain;
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final secondary = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              'YOUR PRIORITIES',
+              style: AppTypography.chipLabel.copyWith(
+                color: secondary,
+                letterSpacing: 1.1,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const Spacer(),
+            GestureDetector(
+              onTap: onOpenTrain,
+              child: Text(
+                'Plan',
+                style: AppTypography.chipLabel.copyWith(
+                  color: isDark ? AppColors.marigold : AppColors.deepAubergine,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Wrap(
+          spacing: AppSpacing.xs,
+          runSpacing: AppSpacing.xs,
+          children: priorities
+              .map((label) => BankaiChip(label: label))
+              .toList(),
+        ),
+      ],
+    );
+  }
+}
+
 /// 2. Today's Workout featured hero.
 class _TodayWorkoutHeroCard extends StatelessWidget {
   const _TodayWorkoutHeroCard({required this.workout, required this.onStart});
@@ -575,6 +650,7 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
           icon: Icons.flash_on,
         ),
         BankaiHeroCard(
+          imageAsset: AppImages.forCategory(workout.category),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -582,10 +658,11 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  BankaiChip(
-                    label: workout.category,
+                  const BankaiChip(
+                    label: 'Recommended',
                     variant: BankaiChipVariant.intermediate,
                   ),
+                  BankaiChip(label: workout.category),
                   BankaiChip(
                     label: workout.difficulty,
                     variant: _difficultyVariant(workout.difficulty),
@@ -600,13 +677,6 @@ class _TodayWorkoutHeroCard extends StatelessWidget {
                   fontSize: 34,
                   height: 36 / 34,
                   fontWeight: FontWeight.w700,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                workout.description,
-                style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.iceSilver.withValues(alpha: 0.82),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -1111,13 +1181,6 @@ class _RecentWorkoutsSection extends StatelessWidget {
                   'No workouts logged yet',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  'Finish your first session to start the log, build a streak and bank XP.',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: secondaryTextColor,
                   ),
                 ),
                 const SizedBox(height: AppSpacing.md),

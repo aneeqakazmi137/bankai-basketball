@@ -44,13 +44,13 @@ void main() {
       expect(find.text('SHOOTING'), findsWidgets);
       expect(find.text('BALL HANDLING'), findsWidgets);
 
-      // Scroll down to drill cards
+      // The recommended rail repeats plan drills, so the list holds the rest
       await tester.scrollUntilVisible(
-        find.text('Two-Ball Pound Dribble'),
+        find.text('Basic Dribble Control').last,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
+      expect(find.text('Basic Dribble Control'), findsWidgets);
 
       // 6. Test Category Filter
       await tester.scrollUntilVisible(
@@ -61,15 +61,12 @@ void main() {
       await tester.tap(find.text('SHOOTING').first);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('One-Hand Form Shooting'),
+        find.text('Close-Range Form Shot').last,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('One-Hand Form Shooting'), findsOneWidget);
-      expect(
-        find.text('Two-Ball Pound Dribble'),
-        findsNothing,
-      ); // Filtered out!
+      expect(find.text('Close-Range Form Shot'), findsWidgets);
+      expect(find.text('Basic Dribble Control'), findsNothing); // Filtered out!
 
       // Reset filter back to ALL
       await tester.ensureVisible(find.text('ALL').first);
@@ -77,11 +74,11 @@ void main() {
       await tester.tap(find.text('ALL').first);
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Two-Ball Pound Dribble'),
+        find.text('Basic Dribble Control').last,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
+      expect(find.text('Basic Dribble Control'), findsWidgets);
 
       // 7. Test Search Bar filtering
       await tester.scrollUntilVisible(
@@ -92,21 +89,21 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Mikan');
       await tester.pumpAndSettle();
-      expect(find.text('Classic Mikan Drill'), findsOneWidget);
-      expect(find.text('Two-Ball Pound Dribble'), findsNothing);
+      expect(find.text('Mikan Layup'), findsOneWidget);
+      expect(find.text('Basic Dribble Control'), findsNothing);
 
       // Clear search
       await tester.tap(find.byIcon(Icons.clear));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
-        find.text('Two-Ball Pound Dribble'),
+        find.text('Basic Dribble Control').last,
         200,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Two-Ball Pound Dribble'), findsOneWidget);
+      expect(find.text('Basic Dribble Control'), findsWidgets);
 
       // 8. Open Drill Detail Screen
-      await tester.tap(find.text('Two-Ball Pound Dribble'));
+      await tester.tap(find.text('Basic Dribble Control').last);
       await tester.pumpAndSettle();
 
       // Verify Drill Detail Screen contents

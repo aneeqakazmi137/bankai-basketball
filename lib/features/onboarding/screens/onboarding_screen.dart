@@ -2,24 +2,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_buttons.dart';
 import 'package:bankai_basketball/core/widgets/bankai_card.dart';
+import 'package:bankai_basketball/core/widgets/bankai_photo.dart';
 import 'package:bankai_basketball/core/widgets/bankai_progress_bar.dart';
+import 'package:bankai_basketball/data/repositories/drill_repository.dart';
 import 'package:bankai_basketball/domain/models/player_profile.dart';
+import 'package:bankai_basketball/domain/models/training_plan.dart';
+import 'package:bankai_basketball/domain/rules/training_plan_builder.dart';
+import 'package:bankai_basketball/features/onboarding/models/onboarding_options.dart';
+import 'package:bankai_basketball/features/onboarding/widgets/onboarding_selection.dart';
+import 'package:bankai_basketball/features/onboarding/widgets/plan_building_view.dart';
+import 'package:bankai_basketball/features/onboarding/widgets/training_plan_preview.dart';
 import 'package:bankai_basketball/features/profile/providers/profile_providers.dart';
 import 'package:bankai_basketball/features/profile/widgets/avatar_emblem.dart';
+import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
+import 'package:bankai_basketball/features/train/providers/workout_catalog_fallback.dart';
 
-/// Multi-step onboarding flow for first-time BANKAI BASKETBALL players.
+/// Seven step onboarding journey for new BANKAI BASKETBALL players.
 ///
-/// Collects username, emblem avatar, skill level, optional position,
-/// weekly session goal (1-7), and training focus areas per PRD section 7.1.
+/// Welcome, name, position, goals, weaknesses, training focus, then the
+/// locally generated plan. Answers stay in memory while the player moves back
+/// and forward, and the profile is saved only when the player starts training.
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({this.onCompleted, super.key});
 
-  /// Optional callback invoked after profile creation succeeds.
+  /// Optional callback invoked after the profile is saved.
   /// When omitted, navigates to `/home` if a [GoRouter] is present.
   final VoidCallback? onCompleted;
 
@@ -28,7 +40,8 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 }
 
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
-  static const int _totalSteps = 4;
+  static const int _totalSteps = 7;
+  static const int _planStep = 6;
 
   final _usernameController = TextEditingController();
   final _identityFormKey = GlobalKey<FormState>();
@@ -39,8 +52,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   String? _selectedPosition;
   int _weeklyGoal = 3;
   final Set<String> _selectedGoals = {'ball_handling', 'shooting'};
+  final Set<String> _selectedWeaknesses = {};
+  final Set<String> _selectedFocus = {};
   String? _usernameError;
+  bool _isBuilding = false;
   bool _isSubmitting = false;
+  int _planPhase = 0;
+  double _planProgress = 0;
+  TrainingPlan? _plan;
 
   @override
   void dispose() {
@@ -67,12 +86,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   void _previousStep() {
-    if (_currentStep > 0) {
-      setState(() => _currentStep -= 1);
-    }
+    if (_currentStep == 0) return;
+    setState(() {
+      if (_currentStep == _planStep) _plan = null;
+      _currentStep -= 1;
+    });
   }
 
-  Future<void> _completeOnboarding() async {
+  void _skipStep() {
+    if (_currentStep >= _totalSteps - 1) return;
+    setState(() => _currentStep += 1);
+  }
+
+  Future<void> _buildPlan() async {
     final usernameError = ProfileValidation.validateUsername(
       _usernameController.text,
     );
@@ -84,8 +110,72 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       return;
     }
 
-    final goalError = ProfileValidation.validateWeeklyGoal(_weeklyGoal);
-    if (goalError != null) return;
+    setState(() {
+      _isBuilding = true;
+      _currentStep = _planStep;
+      _planPhase = 0;
+      _planProgress = 0.08;
+    });
+
+    var drills = defaultDrillCatalog;
+    var workouts = defaultWorkoutCatalog;
+    const assetTimeout = Duration(seconds: 5);
+    final drillsFuture = ref
+        .read(allDrillsAsyncProvider.future)
+        .timeout(assetTimeout)
+        .catchError((_) => defaultDrillCatalog);
+    final workoutsFuture = ref
+        .read(allWorkoutsAsyncProvider.future)
+        .timeout(assetTimeout)
+        .catchError((_) => defaultWorkoutCatalog);
+
+    await _advancePlanPhase(1, 0.32);
+    drills = await drillsFuture;
+
+    await _advancePlanPhase(2, 0.58);
+    workouts = await workoutsFuture;
+
+    await _advancePlanPhase(3, 0.82);
+
+    final plan = const TrainingPlanBuilder().build(
+      playerName: _usernameController.text,
+      drills: drills,
+      workouts: workouts,
+      position: _selectedPosition,
+      skillLevel: _selectedSkillLevel,
+      goals: _selectedGoals.toList(),
+      weaknesses: _selectedWeaknesses.toList(),
+      focus: _selectedFocus.toList(),
+    );
+
+    if (!mounted) return;
+    setState(() {
+      _plan = plan;
+      _isBuilding = false;
+      _planProgress = 1;
+    });
+  }
+
+  Future<void> _advancePlanPhase(int phase, double progress) async {
+    if (!mounted) return;
+    setState(() {
+      _planPhase = phase;
+      _planProgress = progress;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 420));
+  }
+
+  Future<void> _finish() async {
+    final usernameError = ProfileValidation.validateUsername(
+      _usernameController.text,
+    );
+    if (usernameError != null) {
+      setState(() {
+        _currentStep = 1;
+        _usernameError = usernameError;
+      });
+      return;
+    }
 
     setState(() => _isSubmitting = true);
     try {
@@ -98,6 +188,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             position: _selectedPosition,
             weeklyGoalSessions: _weeklyGoal,
             trainingGoals: _selectedGoals.toList(),
+            weaknesses: _selectedWeaknesses.toList(),
+            focusCategories: _selectedFocus.toList(),
           );
       if (!mounted) return;
       widget.onCompleted?.call();
@@ -117,6 +209,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
         : AppColors.lightTextSecondary;
+    final showStepChrome = _currentStep > 0 && _currentStep < _planStep;
 
     return Scaffold(
       body: SafeArea(
@@ -128,7 +221,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ),
             child: Column(
               children: [
-                if (_currentStep > 0)
+                if (showStepChrome)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(
                       AppSpacing.screenMarginHorizontal,
@@ -142,12 +235,13 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             IconButton(
+                              key: const Key('onboarding_back_btn'),
                               onPressed: _previousStep,
                               icon: const Icon(Icons.arrow_back),
                               tooltip: 'Back',
                             ),
                             Text(
-                              'STEP $_currentStep OF ${_totalSteps - 1}',
+                              'STEP ${_currentStep + 1} OF $_totalSteps',
                               style: AppTypography.label.copyWith(
                                 color: secondaryText,
                                 letterSpacing: 1.1,
@@ -168,41 +262,24 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   child: SingleChildScrollView(
                     padding: AppSpacing.screenPadding,
                     child: switch (_currentStep) {
-                      0 => _buildIntroStep(context),
-                      1 => _buildIdentityStep(context),
-                      2 => _buildBasketballStep(context),
-                      _ => _buildGoalsStep(context),
+                      0 => _buildWelcomeStep(context),
+                      1 => _buildNameStep(context),
+                      2 => _buildPositionStep(context),
+                      3 => _buildGoalsStep(context),
+                      4 => _buildWeaknessStep(context),
+                      5 => _buildFocusStep(context),
+                      _ => _buildPlanStep(context),
                     },
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(
+                  padding: EdgeInsets.fromLTRB(
                     AppSpacing.screenMarginHorizontal,
                     AppSpacing.sm,
                     AppSpacing.screenMarginHorizontal,
-                    AppSpacing.lg,
+                    AppSpacing.lg + MediaQuery.paddingOf(context).bottom,
                   ),
-                  child: switch (_currentStep) {
-                    0 => BankaiPrimaryButton(
-                      key: const Key('onboarding_get_started_btn'),
-                      label: 'GET STARTED',
-                      icon: Icons.arrow_forward,
-                      onPressed: _nextStep,
-                    ),
-                    1 || 2 => BankaiPrimaryButton(
-                      key: const Key('onboarding_next_btn'),
-                      label: 'CONTINUE',
-                      icon: Icons.arrow_forward,
-                      onPressed: _nextStep,
-                    ),
-                    _ => BankaiPrimaryButton(
-                      key: const Key('onboarding_complete_btn'),
-                      label: 'COMPLETE SETUP',
-                      icon: Icons.check_circle_outline,
-                      isLoading: _isSubmitting,
-                      onPressed: _completeOnboarding,
-                    ),
-                  },
+                  child: _buildFooter(context),
                 ),
               ],
             ),
@@ -212,56 +289,100 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildIntroStep(BuildContext context) {
+  Widget _buildFooter(BuildContext context) {
+    if (_currentStep == 0) {
+      return BankaiPrimaryButton(
+        key: const Key('onboarding_get_started_btn'),
+        label: "LET'S GET STARTED",
+        icon: Icons.arrow_forward,
+        onPressed: _nextStep,
+      );
+    }
+
+    if (_currentStep == _planStep) {
+      if (_plan == null) {
+        return const SizedBox(height: 52);
+      }
+      return BankaiPrimaryButton(
+        key: const Key('onboarding_start_training_btn'),
+        label: 'START TRAINING',
+        icon: Icons.play_arrow_rounded,
+        isLoading: _isSubmitting,
+        onPressed: _finish,
+      );
+    }
+
+    final isLastQuestion = _currentStep == _planStep - 1;
+    return Row(
+      children: [
+        Expanded(
+          child: BankaiPrimaryButton(
+            key: isLastQuestion
+                ? const Key('onboarding_complete_btn')
+                : const Key('onboarding_next_btn'),
+            label: isLastQuestion ? 'BUILD MY PLAN' : 'CONTINUE',
+            icon: isLastQuestion ? Icons.auto_awesome : Icons.arrow_forward,
+            onPressed: isLastQuestion ? _buildPlan : _nextStep,
+          ),
+        ),
+        if (_currentStep >= 2) ...[
+          const SizedBox(width: AppSpacing.sm),
+          TextButton(
+            key: const Key('onboarding_skip_btn'),
+            onPressed: _skipStep,
+            child: Text(
+              'Skip',
+              style: AppTypography.label.copyWith(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? AppColors.iceSilver
+                    : AppColors.deepAubergine,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildWelcomeStep(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final secondaryText = isDark
-        ? AppColors.darkTextSecondary
-        : AppColors.lightTextSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: AppSpacing.lg),
-        BankaiHeroCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.marigold,
-                ),
-                child: const Icon(
-                  Icons.sports_basketball,
-                  color: AppColors.deepAubergine,
-                  size: 34,
-                ),
+        BankaiPhoto(
+          asset: AppImages.welcomeHero,
+          height: 300,
+          borderRadius: AppSpacing.roundedHero,
+          alignment: Alignment.topCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: Align(
+              alignment: Alignment.bottomLeft,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(width: 36, height: 3, color: AppColors.marigold),
+                  const SizedBox(height: AppSpacing.sm),
+                  Text(
+                    AppStrings.appName,
+                    style: AppTypography.headline.copyWith(
+                      color: AppColors.darkTextPrimary,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'Your Game. Your Training. Your Progress.',
+                    style: AppTypography.titleMedium.copyWith(
+                      color: AppColors.marigold,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.lg),
-              Text(
-                AppStrings.appName,
-                style: AppTypography.headline.copyWith(
-                  color: AppColors.darkTextPrimary,
-                  letterSpacing: 1.2,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                AppStrings.appTagline,
-                style: AppTypography.body.copyWith(color: AppColors.marigold),
-              ),
-              const SizedBox(height: AppSpacing.md),
-              Text(
-                'Your solo court companion. Structured drills, real-time '
-                'workout pacing, XP progression, and personal records — all '
-                'stored locally on your device.',
-                style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.iceSilver,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xl),
@@ -269,36 +390,27 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              _IntroHighlightRow(
+              const _IntroHighlightRow(
                 index: '01',
-                title: '40+ Solo Drills & Guided Workouts',
-                subtitle:
-                    'Train ball handling, shooting, finishing, and defense.',
-                secondaryColor: secondaryText,
+                title: 'Tell us how you play',
               ),
               _OnboardingDivider(
                 color: isDark
                     ? AppColors.courtLineDark
                     : AppColors.courtLineLight,
               ),
-              _IntroHighlightRow(
+              const _IntroHighlightRow(
                 index: '02',
-                title: 'Earn XP & Unlock Ranks',
-                subtitle:
-                    'Ascend from Sealed to Bankai with every completed drill.',
-                secondaryColor: secondaryText,
+                title: 'Get a plan built for you',
               ),
               _OnboardingDivider(
                 color: isDark
                     ? AppColors.courtLineDark
                     : AppColors.courtLineLight,
               ),
-              _IntroHighlightRow(
+              const _IntroHighlightRow(
                 index: '03',
-                title: 'Streaks, Challenges & Analytics',
-                subtitle:
-                    'Track weekly consistency and beat your personal bests.',
-                secondaryColor: secondaryText,
+                title: 'Train offline, track everything',
               ),
             ],
           ),
@@ -307,7 +419,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildIdentityStep(BuildContext context) {
+  Widget _buildNameStep(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
@@ -318,15 +430,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Claim Your Court Name', style: AppTypography.headline),
-          const SizedBox(height: AppSpacing.xs),
-          Text(
-            'Pick a player name (3–20 characters) and an emblem avatar.',
-            style: AppTypography.bodyMedium.copyWith(color: secondaryText),
+          const OnboardingStepHeader(
+            title: 'Hey, what should we call you?',
+            supporting:
+                'Your name shows on the dashboard, the profile and the plan.',
           ),
           const SizedBox(height: AppSpacing.xl),
           Text(
-            'USERNAME',
+            'PLAYER NAME',
             style: AppTypography.label.copyWith(color: secondaryText),
           ),
           const SizedBox(height: AppSpacing.sm),
@@ -335,6 +446,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             controller: _usernameController,
             maxLength: ProfileValidation.maxUsernameLength,
             textInputAction: TextInputAction.done,
+            textCapitalization: TextCapitalization.words,
             decoration: InputDecoration(
               hintText: 'e.g. CourtPhantom',
               errorText: _usernameError,
@@ -447,7 +559,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _buildBasketballStep(BuildContext context) {
+  Widget _buildPositionStep(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final secondaryText = isDark
         ? AppColors.darkTextSecondary
@@ -456,98 +568,90 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Your Game Profile', style: AppTypography.headline),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Used to tailor workout recommendations to your level.',
-          style: AppTypography.bodyMedium.copyWith(color: secondaryText),
+        OnboardingStepHeader(
+          title:
+              'What position do you play, '
+              '${_displayName()}?',
+          supporting:
+              'Pick one, or skip if you play everywhere. Position only guides '
+              'the plan, it never locks content.',
         ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          'SKILL LEVEL',
-          style: AppTypography.label.copyWith(color: secondaryText),
-        ),
-        const SizedBox(height: AppSpacing.sm),
-        ...ProfileValidation.skillLevels.map((level) {
-          final isSelected = _selectedSkillLevel == level;
-          final subtitle = switch (level) {
-            'beginner' => 'Building fundamentals, footwork, and ball control.',
-            'intermediate' =>
-              'Consistent form; pushing game speed and shot creation.',
-            _ => 'High-tempo combos, reads, and conditioning intensity.',
-          };
-          return Padding(
+        const SizedBox(height: AppSpacing.lg),
+        ...kPositionOptions.map(
+          (option) => Padding(
             padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-            child: BankaiCard(
-              key: Key('skill_option_$level'),
-              accentColor: isSelected ? AppColors.marigold : null,
-              borderColor: isSelected ? AppColors.marigold : null,
-              backgroundColor: isSelected
-                  ? (isDark
-                        ? AppColors.paintWashDark
-                        : AppColors.paintWashLight)
-                  : null,
-              onTap: () => setState(() => _selectedSkillLevel = level),
-              child: Row(
-                children: [
-                  Icon(
-                    isSelected
-                        ? Icons.radio_button_checked
-                        : Icons.radio_button_off,
-                    color: isSelected ? AppColors.marigold : secondaryText,
-                  ),
-                  const SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ProfileLabels.skillLevel(level),
-                          style: AppTypography.titleMedium,
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          subtitle,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: secondaryText,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+            child: OnboardingOptionCard(
+              option: option,
+              keyPrefix: 'position_chip',
+              photoAsset: AppImages.forPosition(option.id),
+              selected: _selectedPosition == option.id,
+              onTap: () => setState(
+                () => _selectedPosition = _selectedPosition == option.id
+                    ? null
+                    : option.id,
               ),
             ),
-          );
-        }),
+          ),
+        ),
         const SizedBox(height: AppSpacing.lg),
         Text(
-          'PRIMARY POSITION (OPTIONAL)',
+          'YOUR LEVEL',
           style: AppTypography.label.copyWith(color: secondaryText),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: ProfileValidation.positions.map((pos) {
-            final isSelected = _selectedPosition == pos;
-            return ChoiceChip(
-              key: Key('position_chip_$pos'),
-              label: Text(pos),
-              selected: isSelected,
-              selectedColor: AppColors.marigold,
-              labelStyle: AppTypography.label.copyWith(
-                color: isSelected
-                    ? AppColors.deepAubergine
-                    : (isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary),
+        Row(
+          children: ProfileValidation.skillLevels.map((level) {
+            final isSelected = _selectedSkillLevel == level;
+            return Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: InkWell(
+                  key: Key('skill_option_$level'),
+                  borderRadius: AppSpacing.roundedMd,
+                  onTap: () => setState(() => _selectedSkillLevel = level),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.marigold
+                          : (isDark
+                                ? AppColors.darkSurface
+                                : AppColors.lightSurface),
+                      borderRadius: AppSpacing.roundedMd,
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.marigold
+                            : (isDark
+                                  ? AppColors.darkOutline
+                                  : AppColors.lightOutline),
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        ProfileLabels.skillLevel(level),
+                        style: AppTypography.label.copyWith(
+                          color: isSelected
+                              ? AppColors.deepAubergine
+                              : (isDark
+                                    ? AppColors.darkTextPrimary
+                                    : AppColors.lightTextPrimary),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               ),
-              onSelected: (selected) {
-                setState(() => _selectedPosition = selected ? pos : null);
-              },
             );
           }).toList(),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Text(
+          'Drills above your level stay in the library, but the plan starts '
+          'where you are.',
+          style: AppTypography.bodySmall.copyWith(color: secondaryText),
         ),
       ],
     );
@@ -562,12 +666,61 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Set Your Standard', style: AppTypography.headline),
-        const SizedBox(height: AppSpacing.xs),
-        Text(
-          'Choose how many sessions per week you want to hit and what skills '
-          'matter most right now.',
-          style: AppTypography.bodyMedium.copyWith(color: secondaryText),
+        OnboardingStepHeader(
+          title:
+              'What do you want to improve, '
+              '${_displayName()}?',
+          supporting:
+              'Pick as many as you like. These goals decide which skills the '
+              'plan puts first.',
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Row(
+          children: [
+            Expanded(
+              child: BankaiPhoto(
+                asset: AppImages.forCategory('ball_handling'),
+                height: 86,
+                borderRadius: AppSpacing.roundedSm,
+                scrimOpacity: 0.45,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: BankaiPhoto(
+                asset: AppImages.forCategory('shooting'),
+                height: 86,
+                borderRadius: AppSpacing.roundedSm,
+                scrimOpacity: 0.45,
+              ),
+            ),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: BankaiPhoto(
+                asset: AppImages.forCategory('finishing'),
+                height: 86,
+                borderRadius: AppSpacing.roundedSm,
+                scrimOpacity: 0.45,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        Wrap(
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.sm,
+          children: kGoalOptions.map((option) {
+            return OnboardingChoiceChip(
+              key: Key('goal_chip_${option.id}'),
+              option: option,
+              selected: _selectedGoals.contains(option.id),
+              onToggle: () => setState(() {
+                if (!_selectedGoals.remove(option.id)) {
+                  _selectedGoals.add(option.id);
+                }
+              }),
+            );
+          }).toList(),
         ),
         const SizedBox(height: AppSpacing.xl),
         Text(
@@ -594,7 +747,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                       key: const Key('weekly_goal_value'),
                       style: AppTypography.scoreboardNumber.copyWith(
                         color: AppColors.marigold,
-                        fontSize: 60,
+                        fontSize: 52,
                         height: 1,
                       ),
                     ),
@@ -620,60 +773,100 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             ],
           ),
         ),
-        const SizedBox(height: AppSpacing.xl),
-        Text(
-          'TRAINING FOCUS AREAS',
-          style: AppTypography.label.copyWith(color: secondaryText),
+      ],
+    );
+  }
+
+  Widget _buildWeaknessStep(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OnboardingStepHeader(
+          title: "What's holding your game back?",
+          supporting:
+              'Be honest, this is not a label. Weaknesses only tell the plan '
+              'which drills to put first.',
         ),
-        const SizedBox(height: AppSpacing.sm),
-        Wrap(
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.sm,
-          children: ProfileValidation.trainingGoalOptions.map((goal) {
-            final isSelected = _selectedGoals.contains(goal);
-            return FilterChip(
-              key: Key('goal_chip_$goal'),
-              label: Text(ProfileLabels.trainingGoal(goal)),
-              selected: isSelected,
-              selectedColor: AppColors.marigold,
-              checkmarkColor: AppColors.deepAubergine,
-              labelStyle: AppTypography.bodySmall.copyWith(
-                fontWeight: FontWeight.w600,
-                color: isSelected
-                    ? AppColors.deepAubergine
-                    : (isDark
-                          ? AppColors.darkTextPrimary
-                          : AppColors.lightTextPrimary),
-              ),
-              onSelected: (selected) {
-                setState(() {
-                  if (selected) {
-                    _selectedGoals.add(goal);
-                  } else {
-                    _selectedGoals.remove(goal);
-                  }
-                });
-              },
-            );
-          }).toList(),
+        const SizedBox(height: AppSpacing.lg),
+        ...kWeaknessOptions.map(
+          (option) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: OnboardingOptionCard(
+              option: option,
+              keyPrefix: 'weakness_option',
+              compact: true,
+              selected: _selectedWeaknesses.contains(option.id),
+              onTap: () => setState(() {
+                if (!_selectedWeaknesses.remove(option.id)) {
+                  _selectedWeaknesses.add(option.id);
+                }
+              }),
+            ),
+          ),
         ),
       ],
     );
   }
+
+  Widget _buildFocusStep(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        OnboardingStepHeader(
+          title:
+              'Where do you want to start, '
+              '${_displayName()}?',
+          supporting:
+              'Choose the training focus for your first weeks. You can pick '
+              'more than one.',
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        ...kFocusOptions.map(
+          (option) => Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: OnboardingOptionCard(
+              option: option,
+              keyPrefix: 'focus_option',
+              compact: true,
+              selected: _selectedFocus.contains(option.id),
+              onTap: () => setState(() {
+                if (!_selectedFocus.remove(option.id)) {
+                  _selectedFocus.add(option.id);
+                }
+              }),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPlanStep(BuildContext context) {
+    final plan = _plan;
+
+    if (_isBuilding || plan == null) {
+      return PlanBuildingView(phase: _planPhase, progress: _planProgress);
+    }
+
+    return TrainingPlanPreview(
+      plan: plan,
+      goals: _selectedGoals.toList(),
+      weaknesses: _selectedWeaknesses.toList(),
+      focus: _selectedFocus.toList(),
+    );
+  }
+
+  String _displayName() {
+    final name = _usernameController.text.trim();
+    return name.isEmpty ? 'player' : name;
+  }
 }
 
 class _IntroHighlightRow extends StatelessWidget {
-  const _IntroHighlightRow({
-    required this.index,
-    required this.title,
-    required this.subtitle,
-    required this.secondaryColor,
-  });
+  const _IntroHighlightRow({required this.index, required this.title});
 
   final String index;
   final String title;
-  final String subtitle;
-  final Color secondaryColor;
 
   @override
   Widget build(BuildContext context) {
@@ -698,13 +891,6 @@ class _IntroHighlightRow extends StatelessWidget {
                   title,
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.w600,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  subtitle,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: secondaryColor,
                   ),
                 ),
               ],

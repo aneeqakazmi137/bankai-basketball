@@ -19,6 +19,13 @@ void main() {
   testWidgets(
     'Root integration: onboarding redirect, Drift profile persistence, and WorkoutCompletionService update dashboard & analytics',
     (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
       final db = AppDatabase(NativeDatabase.memory());
       addTearDown(db.close);
 
@@ -44,15 +51,45 @@ void main() {
       await tester.tap(find.byKey(const Key('onboarding_next_btn')));
       await tester.pumpAndSettle();
 
+      // Position step
+      await tester.tap(find.byKey(const Key('position_chip_PG')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('onboarding_next_btn')));
       await tester.pumpAndSettle();
 
+      // Goals step
+      await tester.tap(find.byKey(const Key('goal_chip_finishing')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await tester.pumpAndSettle();
+
+      // Weakness step
+      await tester.tap(find.byKey(const Key('weakness_option_poor_finishing')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('onboarding_next_btn')));
+      await tester.pumpAndSettle();
+
+      // Focus step -> build the plan
       await tester.tap(find.byKey(const Key('onboarding_complete_btn')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Your plan, Kurosaki'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('onboarding_start_training_btn')));
       await tester.pumpAndSettle();
 
       expect(find.byType(OnboardingScreen), findsNothing);
       expect(find.text('Kurosaki'), findsOneWidget);
       expect(find.text('LEVEL 1 • SEALED'), findsOneWidget);
+
+      final containerForProfile = ProviderScope.containerOf(
+        tester.element(find.byType(BankaiApp)),
+      );
+      final savedProfile = await containerForProfile.read(
+        profileProvider.future,
+      );
+      expect(savedProfile?.position, 'PG');
+      expect(savedProfile?.weaknesses, ['poor_finishing']);
+      expect(savedProfile?.trainingGoals, contains('finishing'));
 
       // 3. Complete a workout via WorkoutCompletionService & hook
       final container = ProviderScope.containerOf(

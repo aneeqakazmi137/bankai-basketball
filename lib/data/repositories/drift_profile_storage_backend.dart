@@ -19,11 +19,9 @@ class DriftProfileStorageBackend implements ProfileStorageBackend {
     )..where((t) => t.id.equals(1))).getSingleOrNull();
     if (row == null) return null;
 
-    final goals =
-        (jsonDecode(row.trainingGoals) as List<dynamic>?)
-            ?.map((e) => e.toString())
-            .toList() ??
-        const <String>[];
+    final goals = _decodeList(row.trainingGoals);
+    final weaknesses = _decodeList(row.weaknesses);
+    final focusCategories = _decodeList(row.focusCategories);
 
     return PlayerProfile(
       userId: row.userId,
@@ -33,6 +31,8 @@ class DriftProfileStorageBackend implements ProfileStorageBackend {
       position: row.position,
       weeklyGoalSessions: row.weeklyGoalSessions,
       trainingGoals: goals,
+      weaknesses: weaknesses,
+      focusCategories: focusCategories,
       themeMode: row.themeMode,
       createdAt: row.createdAt,
     );
@@ -52,6 +52,8 @@ class DriftProfileStorageBackend implements ProfileStorageBackend {
             position: Value(profile.position),
             weeklyGoalSessions: Value(profile.weeklyGoalSessions),
             trainingGoals: Value(jsonEncode(profile.trainingGoals)),
+            weaknesses: Value(jsonEncode(profile.weaknesses)),
+            focusCategories: Value(jsonEncode(profile.focusCategories)),
             themeMode: Value(profile.themeMode),
             createdAt: Value(profile.createdAt),
           ),
@@ -152,5 +154,14 @@ class DriftProfileStorageBackend implements ProfileStorageBackend {
           )
           .toList(),
     };
+  }
+
+  List<String> _decodeList(String raw) {
+    try {
+      final decoded = jsonDecode(raw) as List<dynamic>?;
+      return decoded?.map((e) => e.toString()).toList() ?? const [];
+    } catch (_) {
+      return const [];
+    }
   }
 }

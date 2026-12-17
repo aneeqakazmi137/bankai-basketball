@@ -7,9 +7,11 @@ import 'package:bankai_basketball/core/theme/app_typography.dart';
 import 'package:bankai_basketball/core/widgets/bankai_empty_state.dart';
 import 'package:bankai_basketball/core/widgets/bankai_section_header.dart';
 import 'package:bankai_basketball/features/train/providers/drill_providers.dart';
+import 'package:bankai_basketball/features/train/providers/training_plan_provider.dart';
 import 'package:bankai_basketball/features/train/widgets/category_filter_chips.dart';
 import 'package:bankai_basketball/features/train/widgets/drill_card.dart';
 import 'package:bankai_basketball/features/train/widgets/drill_search_bar.dart';
+import 'package:bankai_basketball/features/train/widgets/recommended_drill_rail.dart';
 import 'package:bankai_basketball/features/train/widgets/skill_category_grid.dart';
 import 'package:bankai_basketball/features/train/widgets/train_filter_bar.dart';
 import 'package:bankai_basketball/features/train/widgets/workout_builder_bottom_bar.dart';
@@ -33,6 +35,7 @@ class TrainScreen extends ConsumerWidget {
     final drills = ref.watch(filteredDrillsProvider);
     final workouts = ref.watch(filteredWorkoutsProvider);
     final recommended = ref.watch(recommendedWorkoutsProvider);
+    final recommendedDrills = ref.watch(recommendedDrillsProvider);
 
     final searchQuery = ref.watch(drillSearchQueryProvider);
     final selectedCategory = ref.watch(selectedCategoryFilterProvider);
@@ -102,9 +105,9 @@ class TrainScreen extends ConsumerWidget {
                       ),
                     ),
 
-                    // 2. Discovery Sections (Recommended Workouts + 2x4 Skill Category Grid)
+                    // 2. Discovery section: one per tab, so cards stay near the top.
                     if (!hasActiveFilters) ...[
-                      if (recommended.isNotEmpty)
+                      if (!isDrillsTab && recommended.isNotEmpty)
                         SliverToBoxAdapter(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,22 +152,44 @@ class TrainScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                      const SliverToBoxAdapter(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.screenMarginHorizontal,
+                      if (isDrillsTab) ...[
+                        if (recommendedDrills.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal:
+                                        AppSpacing.screenMarginHorizontal,
+                                  ),
+                                  child: BankaiSectionHeader(
+                                    title: 'RECOMMENDED FOR YOU',
+                                  ),
+                                ),
+                                const SizedBox(height: AppSpacing.xs),
+                                RecommendedDrillRail(drills: recommendedDrills),
+                                const SizedBox(height: AppSpacing.md),
+                              ],
+                            ),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              BankaiSectionHeader(title: 'SKILL CATEGORIES'),
-                              SizedBox(height: AppSpacing.xs),
-                              SkillCategoryGrid(),
-                              SizedBox(height: AppSpacing.md),
-                            ],
+                        const SliverToBoxAdapter(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.screenMarginHorizontal,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                BankaiSectionHeader(title: 'SKILL CATEGORIES'),
+                                SizedBox(height: AppSpacing.xs),
+                                SkillCategoryGrid(),
+                                SizedBox(height: AppSpacing.md),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ],
 
                     // 3. Category Filter Chips & Multi-Filter Bar
@@ -216,14 +241,14 @@ class TrainScreen extends ConsumerWidget {
                       SliverPadding(
                         padding: const EdgeInsets.fromLTRB(
                           AppSpacing.screenMarginHorizontal,
-                          AppSpacing.md,
+                          AppSpacing.sm,
                           AppSpacing.screenMarginHorizontal,
                           AppSpacing.xxl * 2,
                         ),
                         sliver: SliverList.separated(
                           itemCount: count,
                           separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppSpacing.md),
+                              const SizedBox(height: AppSpacing.sm),
                           itemBuilder: (context, index) {
                             if (isDrillsTab) {
                               return DrillCard(drill: drills[index]);

@@ -23,6 +23,33 @@ import 'package:bankai_basketball/features/workout/screens/workout_summary_scree
 
 final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 
+/// Fade and lift transition used for pushed detail screens.
+Page<void> _fadePage(Widget child, GoRouterState state) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 260),
+    reverseTransitionDuration: const Duration(milliseconds: 200),
+    child: child,
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutCubic,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.025),
+            end: Offset.zero,
+          ).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
 List<RouteBase> _buildRoutes(GlobalKey<NavigatorState> rootKey) => [
   GoRoute(
     parentNavigatorKey: rootKey,
@@ -62,24 +89,28 @@ List<RouteBase> _buildRoutes(GlobalKey<NavigatorState> rootKey) => [
             routes: [
               GoRoute(
                 path: 'category/:category',
-                builder: (context, state) {
-                  final cat = state.pathParameters['category'] ?? '';
-                  return CategoryDetailScreen(categoryId: cat);
-                },
+                pageBuilder: (context, state) => _fadePage(
+                  CategoryDetailScreen(
+                    categoryId: state.pathParameters['category'] ?? '',
+                  ),
+                  state,
+                ),
               ),
               GoRoute(
                 path: 'drill/:id',
-                builder: (context, state) {
-                  final id = state.pathParameters['id'] ?? '';
-                  return DrillDetailScreen(drillId: id);
-                },
+                pageBuilder: (context, state) => _fadePage(
+                  DrillDetailScreen(drillId: state.pathParameters['id'] ?? ''),
+                  state,
+                ),
               ),
               GoRoute(
                 path: 'workout/:id',
-                builder: (context, state) {
-                  final id = state.pathParameters['id'] ?? '';
-                  return WorkoutDetailScreen(workoutId: id);
-                },
+                pageBuilder: (context, state) => _fadePage(
+                  WorkoutDetailScreen(
+                    workoutId: state.pathParameters['id'] ?? '',
+                  ),
+                  state,
+                ),
               ),
             ],
           ),
@@ -103,10 +134,12 @@ List<RouteBase> _buildRoutes(GlobalKey<NavigatorState> rootKey) => [
             routes: [
               GoRoute(
                 path: 'session/:id',
-                builder: (context, state) {
-                  final id = state.pathParameters['id'] ?? '';
-                  return SessionDetailScreen(sessionId: id);
-                },
+                pageBuilder: (context, state) => _fadePage(
+                  SessionDetailScreen(
+                    sessionId: state.pathParameters['id'] ?? '',
+                  ),
+                  state,
+                ),
               ),
             ],
           ),
@@ -121,19 +154,23 @@ List<RouteBase> _buildRoutes(GlobalKey<NavigatorState> rootKey) => [
             routes: [
               GoRoute(
                 path: 'edit',
-                builder: (context, state) => const EditProfileScreen(),
+                pageBuilder: (context, state) =>
+                    _fadePage(const EditProfileScreen(), state),
               ),
               GoRoute(
                 path: 'achievements',
-                builder: (context, state) => const AchievementsScreen(),
+                pageBuilder: (context, state) =>
+                    _fadePage(const AchievementsScreen(), state),
               ),
               GoRoute(
                 path: 'settings',
-                builder: (context, state) => const SettingsScreen(),
+                pageBuilder: (context, state) =>
+                    _fadePage(const SettingsScreen(), state),
                 routes: [
                   GoRoute(
                     path: 'xp-rules',
-                    builder: (context, state) => const XpRulesScreen(),
+                    pageBuilder: (context, state) =>
+                        _fadePage(const XpRulesScreen(), state),
                   ),
                 ],
               ),

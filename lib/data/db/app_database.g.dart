@@ -95,6 +95,30 @@ class $ProfilesTable extends Profiles
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
+  static const VerificationMeta _weaknessesMeta = const VerificationMeta(
+    'weaknesses',
+  );
+  @override
+  late final GeneratedColumn<String> weaknesses = GeneratedColumn<String>(
+    'weaknesses',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _focusCategoriesMeta = const VerificationMeta(
+    'focusCategories',
+  );
+  @override
+  late final GeneratedColumn<String> focusCategories = GeneratedColumn<String>(
+    'focus_categories',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
   static const VerificationMeta _themeModeMeta = const VerificationMeta(
     'themeMode',
   );
@@ -128,6 +152,8 @@ class $ProfilesTable extends Profiles
     position,
     weeklyGoalSessions,
     trainingGoals,
+    weaknesses,
+    focusCategories,
     themeMode,
     createdAt,
   ];
@@ -202,6 +228,21 @@ class $ProfilesTable extends Profiles
         ),
       );
     }
+    if (data.containsKey('weaknesses')) {
+      context.handle(
+        _weaknessesMeta,
+        weaknesses.isAcceptableOrUnknown(data['weaknesses']!, _weaknessesMeta),
+      );
+    }
+    if (data.containsKey('focus_categories')) {
+      context.handle(
+        _focusCategoriesMeta,
+        focusCategories.isAcceptableOrUnknown(
+          data['focus_categories']!,
+          _focusCategoriesMeta,
+        ),
+      );
+    }
     if (data.containsKey('theme_mode')) {
       context.handle(
         _themeModeMeta,
@@ -257,6 +298,14 @@ class $ProfilesTable extends Profiles
         DriftSqlType.string,
         data['${effectivePrefix}training_goals'],
       )!,
+      weaknesses: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}weaknesses'],
+      )!,
+      focusCategories: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}focus_categories'],
+      )!,
       themeMode: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}theme_mode'],
@@ -283,6 +332,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   final String? position;
   final int weeklyGoalSessions;
   final String trainingGoals;
+  final String weaknesses;
+  final String focusCategories;
   final String themeMode;
   final DateTime createdAt;
   const ProfileRow({
@@ -294,6 +345,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     this.position,
     required this.weeklyGoalSessions,
     required this.trainingGoals,
+    required this.weaknesses,
+    required this.focusCategories,
     required this.themeMode,
     required this.createdAt,
   });
@@ -310,6 +363,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     }
     map['weekly_goal_sessions'] = Variable<int>(weeklyGoalSessions);
     map['training_goals'] = Variable<String>(trainingGoals);
+    map['weaknesses'] = Variable<String>(weaknesses);
+    map['focus_categories'] = Variable<String>(focusCategories);
     map['theme_mode'] = Variable<String>(themeMode);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -327,6 +382,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           : Value(position),
       weeklyGoalSessions: Value(weeklyGoalSessions),
       trainingGoals: Value(trainingGoals),
+      weaknesses: Value(weaknesses),
+      focusCategories: Value(focusCategories),
       themeMode: Value(themeMode),
       createdAt: Value(createdAt),
     );
@@ -346,6 +403,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       position: serializer.fromJson<String?>(json['position']),
       weeklyGoalSessions: serializer.fromJson<int>(json['weeklyGoalSessions']),
       trainingGoals: serializer.fromJson<String>(json['trainingGoals']),
+      weaknesses: serializer.fromJson<String>(json['weaknesses']),
+      focusCategories: serializer.fromJson<String>(json['focusCategories']),
       themeMode: serializer.fromJson<String>(json['themeMode']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -362,6 +421,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       'position': serializer.toJson<String?>(position),
       'weeklyGoalSessions': serializer.toJson<int>(weeklyGoalSessions),
       'trainingGoals': serializer.toJson<String>(trainingGoals),
+      'weaknesses': serializer.toJson<String>(weaknesses),
+      'focusCategories': serializer.toJson<String>(focusCategories),
       'themeMode': serializer.toJson<String>(themeMode),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -376,6 +437,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     Value<String?> position = const Value.absent(),
     int? weeklyGoalSessions,
     String? trainingGoals,
+    String? weaknesses,
+    String? focusCategories,
     String? themeMode,
     DateTime? createdAt,
   }) => ProfileRow(
@@ -387,6 +450,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     position: position.present ? position.value : this.position,
     weeklyGoalSessions: weeklyGoalSessions ?? this.weeklyGoalSessions,
     trainingGoals: trainingGoals ?? this.trainingGoals,
+    weaknesses: weaknesses ?? this.weaknesses,
+    focusCategories: focusCategories ?? this.focusCategories,
     themeMode: themeMode ?? this.themeMode,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -406,6 +471,12 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       trainingGoals: data.trainingGoals.present
           ? data.trainingGoals.value
           : this.trainingGoals,
+      weaknesses: data.weaknesses.present
+          ? data.weaknesses.value
+          : this.weaknesses,
+      focusCategories: data.focusCategories.present
+          ? data.focusCategories.value
+          : this.focusCategories,
       themeMode: data.themeMode.present ? data.themeMode.value : this.themeMode,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -422,6 +493,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           ..write('position: $position, ')
           ..write('weeklyGoalSessions: $weeklyGoalSessions, ')
           ..write('trainingGoals: $trainingGoals, ')
+          ..write('weaknesses: $weaknesses, ')
+          ..write('focusCategories: $focusCategories, ')
           ..write('themeMode: $themeMode, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -438,6 +511,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     position,
     weeklyGoalSessions,
     trainingGoals,
+    weaknesses,
+    focusCategories,
     themeMode,
     createdAt,
   );
@@ -453,6 +528,8 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           other.position == this.position &&
           other.weeklyGoalSessions == this.weeklyGoalSessions &&
           other.trainingGoals == this.trainingGoals &&
+          other.weaknesses == this.weaknesses &&
+          other.focusCategories == this.focusCategories &&
           other.themeMode == this.themeMode &&
           other.createdAt == this.createdAt);
 }
@@ -466,6 +543,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
   final Value<String?> position;
   final Value<int> weeklyGoalSessions;
   final Value<String> trainingGoals;
+  final Value<String> weaknesses;
+  final Value<String> focusCategories;
   final Value<String> themeMode;
   final Value<DateTime> createdAt;
   const ProfilesCompanion({
@@ -477,6 +556,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     this.position = const Value.absent(),
     this.weeklyGoalSessions = const Value.absent(),
     this.trainingGoals = const Value.absent(),
+    this.weaknesses = const Value.absent(),
+    this.focusCategories = const Value.absent(),
     this.themeMode = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -489,6 +570,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     this.position = const Value.absent(),
     this.weeklyGoalSessions = const Value.absent(),
     this.trainingGoals = const Value.absent(),
+    this.weaknesses = const Value.absent(),
+    this.focusCategories = const Value.absent(),
     this.themeMode = const Value.absent(),
     required DateTime createdAt,
   }) : userId = Value(userId),
@@ -505,6 +588,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Expression<String>? position,
     Expression<int>? weeklyGoalSessions,
     Expression<String>? trainingGoals,
+    Expression<String>? weaknesses,
+    Expression<String>? focusCategories,
     Expression<String>? themeMode,
     Expression<DateTime>? createdAt,
   }) {
@@ -518,6 +603,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       if (weeklyGoalSessions != null)
         'weekly_goal_sessions': weeklyGoalSessions,
       if (trainingGoals != null) 'training_goals': trainingGoals,
+      if (weaknesses != null) 'weaknesses': weaknesses,
+      if (focusCategories != null) 'focus_categories': focusCategories,
       if (themeMode != null) 'theme_mode': themeMode,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -532,6 +619,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     Value<String?>? position,
     Value<int>? weeklyGoalSessions,
     Value<String>? trainingGoals,
+    Value<String>? weaknesses,
+    Value<String>? focusCategories,
     Value<String>? themeMode,
     Value<DateTime>? createdAt,
   }) {
@@ -544,6 +633,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
       position: position ?? this.position,
       weeklyGoalSessions: weeklyGoalSessions ?? this.weeklyGoalSessions,
       trainingGoals: trainingGoals ?? this.trainingGoals,
+      weaknesses: weaknesses ?? this.weaknesses,
+      focusCategories: focusCategories ?? this.focusCategories,
       themeMode: themeMode ?? this.themeMode,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -576,6 +667,12 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
     if (trainingGoals.present) {
       map['training_goals'] = Variable<String>(trainingGoals.value);
     }
+    if (weaknesses.present) {
+      map['weaknesses'] = Variable<String>(weaknesses.value);
+    }
+    if (focusCategories.present) {
+      map['focus_categories'] = Variable<String>(focusCategories.value);
+    }
     if (themeMode.present) {
       map['theme_mode'] = Variable<String>(themeMode.value);
     }
@@ -596,6 +693,8 @@ class ProfilesCompanion extends UpdateCompanion<ProfileRow> {
           ..write('position: $position, ')
           ..write('weeklyGoalSessions: $weeklyGoalSessions, ')
           ..write('trainingGoals: $trainingGoals, ')
+          ..write('weaknesses: $weaknesses, ')
+          ..write('focusCategories: $focusCategories, ')
           ..write('themeMode: $themeMode, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -5122,6 +5221,8 @@ typedef $$ProfilesTableCreateCompanionBuilder =
       Value<String?> position,
       Value<int> weeklyGoalSessions,
       Value<String> trainingGoals,
+      Value<String> weaknesses,
+      Value<String> focusCategories,
       Value<String> themeMode,
       required DateTime createdAt,
     });
@@ -5135,6 +5236,8 @@ typedef $$ProfilesTableUpdateCompanionBuilder =
       Value<String?> position,
       Value<int> weeklyGoalSessions,
       Value<String> trainingGoals,
+      Value<String> weaknesses,
+      Value<String> focusCategories,
       Value<String> themeMode,
       Value<DateTime> createdAt,
     });
@@ -5185,6 +5288,16 @@ class $$ProfilesTableFilterComposer
 
   ColumnFilters<String> get trainingGoals => $composableBuilder(
     column: $table.trainingGoals,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get weaknesses => $composableBuilder(
+    column: $table.weaknesses,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get focusCategories => $composableBuilder(
+    column: $table.focusCategories,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5248,6 +5361,16 @@ class $$ProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get weaknesses => $composableBuilder(
+    column: $table.weaknesses,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get focusCategories => $composableBuilder(
+    column: $table.focusCategories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get themeMode => $composableBuilder(
     column: $table.themeMode,
     builder: (column) => ColumnOrderings(column),
@@ -5298,6 +5421,16 @@ class $$ProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get weaknesses => $composableBuilder(
+    column: $table.weaknesses,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get focusCategories => $composableBuilder(
+    column: $table.focusCategories,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get themeMode =>
       $composableBuilder(column: $table.themeMode, builder: (column) => column);
 
@@ -5344,6 +5477,8 @@ class $$ProfilesTableTableManager
                 Value<String?> position = const Value.absent(),
                 Value<int> weeklyGoalSessions = const Value.absent(),
                 Value<String> trainingGoals = const Value.absent(),
+                Value<String> weaknesses = const Value.absent(),
+                Value<String> focusCategories = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ProfilesCompanion(
@@ -5355,6 +5490,8 @@ class $$ProfilesTableTableManager
                 position: position,
                 weeklyGoalSessions: weeklyGoalSessions,
                 trainingGoals: trainingGoals,
+                weaknesses: weaknesses,
+                focusCategories: focusCategories,
                 themeMode: themeMode,
                 createdAt: createdAt,
               ),
@@ -5368,6 +5505,8 @@ class $$ProfilesTableTableManager
                 Value<String?> position = const Value.absent(),
                 Value<int> weeklyGoalSessions = const Value.absent(),
                 Value<String> trainingGoals = const Value.absent(),
+                Value<String> weaknesses = const Value.absent(),
+                Value<String> focusCategories = const Value.absent(),
                 Value<String> themeMode = const Value.absent(),
                 required DateTime createdAt,
               }) => ProfilesCompanion.insert(
@@ -5379,6 +5518,8 @@ class $$ProfilesTableTableManager
                 position: position,
                 weeklyGoalSessions: weeklyGoalSessions,
                 trainingGoals: trainingGoals,
+                weaknesses: weaknesses,
+                focusCategories: focusCategories,
                 themeMode: themeMode,
                 createdAt: createdAt,
               ),

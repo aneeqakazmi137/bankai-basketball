@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
+import 'package:bankai_basketball/core/constants/app_images.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
@@ -79,6 +80,10 @@ class WorkoutDetailScreen extends ConsumerWidget {
                     children: [
                       // Hero Summary Card
                       BankaiHeroCard(
+                        imageAsset: AppImages.forCategory(
+                          resolvedTemplate.primaryCategory,
+                        ),
+                        imageAlignment: Alignment.topCenter,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -110,16 +115,6 @@ class WorkoutDetailScreen extends ConsumerWidget {
                               style: AppTypography.headline.copyWith(
                                 color: AppColors.darkTextPrimary,
                                 fontSize: 31,
-                              ),
-                            ),
-                            const SizedBox(height: AppSpacing.sm),
-                            Text(
-                              resolvedTemplate.description,
-                              style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.iceSilver.withValues(
-                                  alpha: 0.78,
-                                ),
-                                height: 1.45,
                               ),
                             ),
                             const SizedBox(height: AppSpacing.lg),

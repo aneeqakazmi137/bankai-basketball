@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
@@ -15,6 +16,7 @@ import 'package:bankai_basketball/features/progress/providers/progress_providers
 import 'package:bankai_basketball/features/progress/screens/session_detail_screen.dart';
 import 'package:bankai_basketball/features/progress/widgets/activity_calendar_grid.dart';
 import 'package:bankai_basketball/features/progress/widgets/minutes_bar_chart.dart';
+import 'package:bankai_basketball/features/progress/widgets/progress_empty_state.dart';
 
 /// Progress & Analytics tab screen for BANKAI BASKETBALL.
 ///
@@ -67,11 +69,8 @@ class ProgressScreen extends ConsumerWidget {
                     ),
                     data: (data) {
                       if (data.isEmpty) {
-                        return const BankaiEmptyState(
-                          icon: Icons.bar_chart,
-                          title: 'No training data yet',
-                          description:
-                              'Complete your first workout to unlock streaks, charts, and personal records.',
+                        return ProgressEmptyState(
+                          onStartTraining: () => context.go('/train'),
                         );
                       }
 
@@ -130,7 +129,9 @@ class ProgressScreen extends ConsumerWidget {
                                 },
                               ),
                             ],
-                            const SizedBox(height: AppSpacing.xxl),
+                            const SizedBox(
+                              height: AppSpacing.xxl + AppSpacing.lg,
+                            ),
                           ],
                         ),
                       );

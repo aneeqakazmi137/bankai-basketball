@@ -5211,36 +5211,34 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   ]);
 }
 
-typedef $$ProfilesTableCreateCompanionBuilder =
-    ProfilesCompanion Function({
-      Value<int> id,
-      required String userId,
-      required String username,
-      required String avatarId,
-      required String skillLevel,
-      Value<String?> position,
-      Value<int> weeklyGoalSessions,
-      Value<String> trainingGoals,
-      Value<String> weaknesses,
-      Value<String> focusCategories,
-      Value<String> themeMode,
-      required DateTime createdAt,
-    });
-typedef $$ProfilesTableUpdateCompanionBuilder =
-    ProfilesCompanion Function({
-      Value<int> id,
-      Value<String> userId,
-      Value<String> username,
-      Value<String> avatarId,
-      Value<String> skillLevel,
-      Value<String?> position,
-      Value<int> weeklyGoalSessions,
-      Value<String> trainingGoals,
-      Value<String> weaknesses,
-      Value<String> focusCategories,
-      Value<String> themeMode,
-      Value<DateTime> createdAt,
-    });
+typedef $$ProfilesTableCreateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> id,
+  required String userId,
+  required String username,
+  required String avatarId,
+  required String skillLevel,
+  Value<String?> position,
+  Value<int> weeklyGoalSessions,
+  Value<String> trainingGoals,
+  Value<String> weaknesses,
+  Value<String> focusCategories,
+  Value<String> themeMode,
+  required DateTime createdAt,
+});
+typedef $$ProfilesTableUpdateCompanionBuilder = ProfilesCompanion Function({
+  Value<int> id,
+  Value<String> userId,
+  Value<String> username,
+  Value<String> avatarId,
+  Value<String> skillLevel,
+  Value<String?> position,
+  Value<int> weeklyGoalSessions,
+  Value<String> trainingGoals,
+  Value<String> weaknesses,
+  Value<String> focusCategories,
+  Value<String> themeMode,
+  Value<DateTime> createdAt,
+});
 
 class $$ProfilesTableFilterComposer
     extends Composer<_$AppDatabase, $ProfilesTable> {
@@ -6579,19 +6577,15 @@ class $$SessionDrillResultsTableTableManager
                     >
                   >(state) {
                     if (sessionId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.sessionId,
-                                referencedTable:
-                                    $$SessionDrillResultsTableReferences
-                                        ._sessionIdTable(db),
-                                referencedColumn:
-                                    $$SessionDrillResultsTableReferences
-                                        ._sessionIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.sessionId,
+                        referencedTable: $$SessionDrillResultsTableReferences
+                            ._sessionIdTable(db),
+                        referencedColumn: $$SessionDrillResultsTableReferences
+                            ._sessionIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;
@@ -6619,24 +6613,22 @@ typedef $$SessionDrillResultsTableProcessedTableManager =
       SessionDrillResultRow,
       PrefetchHooks Function({bool sessionId})
     >;
-typedef $$XpEventsTableCreateCompanionBuilder =
-    XpEventsCompanion Function({
-      Value<int> id,
-      required String source,
-      required String sourceRef,
-      required int amount,
-      required String localDate,
-      required DateTime createdAt,
-    });
-typedef $$XpEventsTableUpdateCompanionBuilder =
-    XpEventsCompanion Function({
-      Value<int> id,
-      Value<String> source,
-      Value<String> sourceRef,
-      Value<int> amount,
-      Value<String> localDate,
-      Value<DateTime> createdAt,
-    });
+typedef $$XpEventsTableCreateCompanionBuilder = XpEventsCompanion Function({
+  Value<int> id,
+  required String source,
+  required String sourceRef,
+  required int amount,
+  required String localDate,
+  required DateTime createdAt,
+});
+typedef $$XpEventsTableUpdateCompanionBuilder = XpEventsCompanion Function({
+  Value<int> id,
+  Value<String> source,
+  Value<String> sourceRef,
+  Value<int> amount,
+  Value<String> localDate,
+  Value<DateTime> createdAt,
+});
 
 class $$XpEventsTableFilterComposer
     extends Composer<_$AppDatabase, $XpEventsTable> {
@@ -8111,19 +8103,15 @@ class $$CustomWorkoutItemsTableTableManager
                     >
                   >(state) {
                     if (customWorkoutId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.customWorkoutId,
-                                referencedTable:
-                                    $$CustomWorkoutItemsTableReferences
-                                        ._customWorkoutIdTable(db),
-                                referencedColumn:
-                                    $$CustomWorkoutItemsTableReferences
-                                        ._customWorkoutIdTable(db)
-                                        .id,
-                              )
-                              as T;
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.customWorkoutId,
+                        referencedTable: $$CustomWorkoutItemsTableReferences
+                            ._customWorkoutIdTable(db),
+                        referencedColumn: $$CustomWorkoutItemsTableReferences
+                            ._customWorkoutIdTable(db)
+                            .id,
+                      ) as T;
                     }
 
                     return state;

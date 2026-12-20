@@ -1,4 +1,5 @@
 import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:bankai_basketball/domain/models/drill.dart';
 
@@ -73,8 +74,7 @@ final List<Drill> defaultDrillCatalog = [
     id: 'sh_close_form',
     name: 'Close-Range Form Shot',
     category: 'shooting',
-    description:
-        'Shoot close to the rim to lock in a straight elbow and a high follow-through.',
+    description: 'Shoot close to the rim to lock in a straight elbow and a high follow-through.',
     difficulty: 'beginner',
     type: 'reps',
     tracking: 'makes',
@@ -101,8 +101,7 @@ final List<Drill> defaultDrillCatalog = [
     id: 'fn_mikan_layup',
     name: 'Mikan Layup',
     category: 'finishing',
-    description:
-        'Alternate right and left hand layups under the rim to build touch with both hands.',
+    description: 'Alternate right and left hand layups under the rim to build touch with both hands.',
     difficulty: 'beginner',
     type: 'reps',
     tracking: 'makes',
@@ -179,8 +178,7 @@ final List<Drill> defaultDrillCatalog = [
     id: 'ps_chest_pass',
     name: 'Wall Chest Pass',
     category: 'passing',
-    description:
-        'Snap crisp two-hand chest passes off a wall to build accurate, fast hands.',
+    description: 'Snap crisp two-hand chest passes off a wall to build accurate, fast hands.',
     difficulty: 'beginner',
     type: 'reps',
     tracking: 'reps',
@@ -260,8 +258,7 @@ final List<Drill> defaultDrillCatalog = [
     id: 'sh_one_dribble_pull_up',
     name: 'One-Dribble Pull-Up',
     category: 'shooting',
-    description:
-        'Dribble once, plant your feet, and rise into a balanced midrange shot.',
+    description: 'Dribble once, plant your feet, and rise into a balanced midrange shot.',
     difficulty: 'intermediate',
     type: 'reps',
     tracking: 'makes',
@@ -397,8 +394,7 @@ final List<Drill> defaultDrillCatalog = [
     id: 'cd_tempo',
     name: 'Tempo Conditioning',
     category: 'conditioning',
-    description:
-        'Sprint, backpedal, and slide on a steady tempo to build fourth-quarter legs.',
+    description: 'Sprint, backpedal, and slide on a steady tempo to build fourth-quarter legs.',
     difficulty: 'advanced',
     type: 'timed',
     tracking: 'none',

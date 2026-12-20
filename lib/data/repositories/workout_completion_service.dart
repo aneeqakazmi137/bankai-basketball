@@ -21,15 +21,26 @@ import 'package:bankai_basketball/features/workout/domain/workout_summary_extras
 /// Coordinates transactional session persistence and gamification updates
 /// (XP, levels, streaks, challenges, and achievements).
 class WorkoutCompletionService {
-  WorkoutCompletionService({
+  factory WorkoutCompletionService({
     required SessionRepository sessionRepository,
     required ChallengeRepository challengeRepository,
     required AchievementRepository achievementRepository,
     required ContentRepository contentRepository,
-  }) : _sessionRepository = sessionRepository,
-       _challengeRepository = challengeRepository,
-       _achievementRepository = achievementRepository,
-       _contentRepository = contentRepository;
+  }) {
+    return WorkoutCompletionService._(
+      sessionRepository,
+      challengeRepository,
+      achievementRepository,
+      contentRepository,
+    );
+  }
+
+  WorkoutCompletionService._(
+    this._sessionRepository,
+    this._challengeRepository,
+    this._achievementRepository,
+    this._contentRepository,
+  );
 
   final SessionRepository _sessionRepository;
   final ChallengeRepository _challengeRepository;

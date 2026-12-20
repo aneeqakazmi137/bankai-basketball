@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 
 /// Descriptor for one of the 8 built-in BANKAI emblem avatars.

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bankai_basketball/data/repositories/drill_repository.dart';
 import 'package:bankai_basketball/domain/models/drill.dart';
@@ -99,9 +100,8 @@ void main() {
           .toList();
       final drillsById = {for (final d in drills) d.id: d};
 
-      final workoutsRaw = File(
-        'assets/content/workouts.json',
-      ).readAsStringSync();
+      final workoutsRaw = File('assets/content/workouts.json')
+          .readAsStringSync();
       final decoded = jsonDecode(workoutsRaw) as List<dynamic>;
       final workouts = decoded
           .map((e) => WorkoutTemplate.fromJson(e as Map<String, dynamic>))
@@ -151,9 +151,8 @@ void main() {
     });
 
     test('challenge_templates.json has 8 valid challenge templates', () {
-      final raw = File(
-        'assets/content/challenge_templates.json',
-      ).readAsStringSync();
+      final raw = File('assets/content/challenge_templates.json')
+          .readAsStringSync();
       final list = jsonDecode(raw) as List<dynamic>;
       expect(list.length, 8);
 

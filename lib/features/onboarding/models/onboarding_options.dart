@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bankai_basketball/domain/rules/training_plan_builder.dart';
 
 /// One selectable option on an onboarding step.

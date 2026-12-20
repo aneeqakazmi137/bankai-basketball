@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
@@ -76,9 +76,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             focusCategories: _selectedFocus.toList(),
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Profile updated')));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Profile updated')));
       Navigator.of(context).maybePop();
     } finally {
       if (mounted) {

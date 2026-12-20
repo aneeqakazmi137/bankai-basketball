@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
@@ -75,40 +75,35 @@ class XpRulesScreen extends StatelessWidget {
                       _RuleRow(
                         title: 'Completed Drill',
                         value: '+10 XP',
-                        subtitle:
-                            'Full credit per drill. Partial drills (≥ 50% work) earn +5 XP; skipped drills earn 0 XP.',
+                        subtitle: 'Full credit per drill. Partial drills (≥ 50% work) earn +5 XP; skipped drills earn 0 XP.',
                         secondaryColor: secondaryText,
                       ),
                       Divider(height: 1),
                       _RuleRow(
                         title: 'Full Completion Bonus',
                         value: '+20 XP',
-                        subtitle:
-                            'Awarded when every planned drill in a workout is completed with zero skips.',
+                        subtitle: 'Awarded when every planned drill in a workout is completed with zero skips.',
                         secondaryColor: secondaryText,
                       ),
                       Divider(height: 1),
                       _RuleRow(
                         title: 'Active Time Bonus',
                         value: '+1 XP / 2 MIN',
-                        subtitle:
-                            'Earned for active training time, capped at +15 XP per workout.',
+                        subtitle: 'Earned for active training time, capped at +15 XP per workout.',
                         secondaryColor: secondaryText,
                       ),
                       Divider(height: 1),
                       _RuleRow(
                         title: 'Streak Bonus',
                         value: '+2 XP x STREAK',
-                        subtitle:
-                            'Multiplies up to a 7-day streak (+14 XP max per workout). Rest-day tolerance R = 1 day.',
+                        subtitle: 'Multiplies up to a 7-day streak (+14 XP max per workout). Rest-day tolerance R = 1 day.',
                         secondaryColor: secondaryText,
                       ),
                       Divider(height: 1),
                       _RuleRow(
                         title: 'Daily Workout XP Cap',
                         value: '250 XP / DAY',
-                        subtitle:
-                            'Protects balanced training. Challenge & achievement XP rewards are additive above this cap.',
+                        subtitle: 'Protects balanced training. Challenge & achievement XP rewards are additive above this cap.',
                         secondaryColor: secondaryText,
                       ),
                     ],

@@ -5,17 +5,14 @@ import 'package:bankai_basketball/features/train/providers/drill_providers.dart'
 
 void main() {
   group('Train Tab - Drill Filtering and Search Providers', () {
-    test(
-      'filteredDrillsProvider returns all drills when query and category are null',
-      () {
-        final container = ProviderContainer();
-        addTearDown(container.dispose);
+    test('filteredDrillsProvider returns all drills when query and category are null', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
 
-        final drills = container.read(filteredDrillsProvider);
-        expect(drills.isNotEmpty, isTrue);
-        expect(drills.length, greaterThanOrEqualTo(10));
-      },
-    );
+      final drills = container.read(filteredDrillsProvider);
+      expect(drills.isNotEmpty, isTrue);
+      expect(drills.length, greaterThanOrEqualTo(10));
+    });
 
     test('filteredDrillsProvider filters accurately by category', () {
       final container = ProviderContainer();

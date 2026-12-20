@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:bankai_basketball/data/repositories/profile_repository.dart';
@@ -149,11 +149,9 @@ void main() {
         expect(updated?.themeMode, 'dark');
         expect(updated?.weeklyGoalSessions, 5);
 
-        final exported =
-            jsonDecode(
-                  await repo.exportDataJson(additionalData: {'sessions': []}),
-                )
-                as Map<String, dynamic>;
+        final exported = jsonDecode(
+          await repo.exportDataJson(additionalData: {'sessions': []}),
+        ) as Map<String, dynamic>;
         expect(exported['app'], 'BANKAI BASKETBALL');
         expect(
           (exported['profile'] as Map<String, dynamic>)['username'],

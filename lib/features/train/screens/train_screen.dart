@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/constants/app_strings.dart';
@@ -230,8 +230,7 @@ class TrainScreen extends ConsumerWidget {
                             title: isDrillsTab
                                 ? 'No Drills Found'
                                 : 'No Workouts Found',
-                            description:
-                                'Try clearing your search query or adjusting your skill, duration, or equipment filters.',
+                            description: 'Try clearing your search query or adjusting your skill, duration, or equipment filters.',
                             actionLabel: 'CLEAR FILTERS',
                             onAction: () => clearAllTrainFilters(ref),
                           ),

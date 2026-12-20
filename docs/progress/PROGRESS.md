@@ -212,3 +212,13 @@ This log tracks development milestones and tasks in BANKAI BASKETBALL per `AGENT
   - `flutter analyze`: no new issues.
   - Installed the x86_64 release APK on the `bankai_pixel` emulator and launched it: cold start 6.5 s, no crash in logcat, Home screen rendered with fonts and photos. The minified build was checked, not the arm64 build.
 - **Status**: Completed, uncommitted.
+
+---
+
+## [2026-12-20] Flutter 3.50 compatibility and validation cleanup
+- **Role**: Project Architect
+- **Milestone**: PR branch validation / M14 quality check
+- **PRD Reference**: AGENTS sections 4, 6, 22; PRD is intentionally not tracked in this branch.
+- **Summary**: Replaced deprecated Flutter Material imports with the official `material_ui` package, declared its existing resolved version directly, formatted the branch, and adjusted `WorkoutCompletionService` constructor initialization without changing its public named arguments.
+- **Verification**: `dart format --set-exit-if-changed .` clean; `flutter analyze` reports no issues; `flutter test` passed all 130 tests; `flutter build apk --debug` succeeded.
+- **Status**: Completed in the local validation worktree; not pushed.

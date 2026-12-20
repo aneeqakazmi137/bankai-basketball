@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Metadata definition for one of the 8 core basketball skill categories.
 class SkillCategoryInfo {
@@ -20,22 +20,19 @@ const List<SkillCategoryInfo> kSkillCategories = [
   SkillCategoryInfo(
     id: 'ball_handling',
     title: 'Ball Handling',
-    description:
-        'Tight control, two-ball rhythm, crossovers, hesitations, and press escape.',
+    description: 'Tight control, two-ball rhythm, crossovers, hesitations, and press escape.',
     icon: Icons.sports_basketball,
   ),
   SkillCategoryInfo(
     id: 'shooting',
     title: 'Shooting',
-    description:
-        'Form calibration, spot-up balance, pull-ups, step-backs, and free throws.',
+    description: 'Form calibration, spot-up balance, pull-ups, step-backs, and free throws.',
     icon: Icons.adjust,
   ),
   SkillCategoryInfo(
     id: 'finishing',
     title: 'Finishing',
-    description:
-        'Ambidextrous touch, Mikan hooks, Euro-steps, floaters, and contact scoops.',
+    description: 'Ambidextrous touch, Mikan hooks, Euro-steps, floaters, and contact scoops.',
     icon: Icons.sports_handball,
   ),
   SkillCategoryInfo(
@@ -48,22 +45,19 @@ const List<SkillCategoryInfo> kSkillCategories = [
   SkillCategoryInfo(
     id: 'footwork',
     title: 'Footwork',
-    description:
-        'Triple-threat pivots, jab steps, 1-2 catches, and explosive split-step bursts.',
+    description: 'Triple-threat pivots, jab steps, 1-2 catches, and explosive split-step bursts.',
     icon: Icons.directions_walk,
   ),
   SkillCategoryInfo(
     id: 'defense',
     title: 'Defense',
-    description:
-        'Lateral slides, controlled closeouts, hip turns, and physical box-outs.',
+    description: 'Lateral slides, controlled closeouts, hip turns, and physical box-outs.',
     icon: Icons.shield_outlined,
   ),
   SkillCategoryInfo(
     id: 'athleticism',
     title: 'Athleticism',
-    description:
-        'Reactive plyometrics, vertical leap, ankle stiffness, and lateral bounds.',
+    description: 'Reactive plyometrics, vertical leap, ankle stiffness, and lateral bounds.',
     icon: Icons.bolt,
   ),
   SkillCategoryInfo(
@@ -85,8 +79,7 @@ SkillCategoryInfo getSkillCategoryInfo(String categoryId) {
     return const SkillCategoryInfo(
       id: 'mixed',
       title: 'Full Session',
-      description:
-          'Multi-category training sessions combining complementary court skills.',
+      description: 'Multi-category training sessions combining complementary court skills.',
       icon: Icons.layers_outlined,
     );
   }

@@ -98,40 +98,37 @@ void main() {
   }
 
   group('SessionRepository & Transactions', () {
-    test(
-      'saveSession persists session, drill results, xp event, and clears active snapshot atomically',
-      () async {
-        await sessionRepo.saveActiveSnapshot('{"phase":"paused"}');
-        expect(await sessionRepo.loadActiveSnapshot(), isNotNull);
+    test('saveSession persists session, drill results, xp event, and clears active snapshot atomically', () async {
+      await sessionRepo.saveActiveSnapshot('{"phase":"paused"}');
+      expect(await sessionRepo.loadActiveSnapshot(), isNotNull);
 
-        await sessionRepo.saveSession(
-          sessionId: 'sess_1',
-          result: buildSampleResult(),
-          source: 'preset',
-          localDate: '2026-12-12',
-          totalXpEarned: 96,
-          drillXpEarned: const [10, 10],
-        );
+      await sessionRepo.saveSession(
+        sessionId: 'sess_1',
+        result: buildSampleResult(),
+        source: 'preset',
+        localDate: '2026-12-12',
+        totalXpEarned: 96,
+        drillXpEarned: const [10, 10],
+      );
 
-        final session = await sessionRepo.getSessionById('sess_1');
-        expect(session, isNotNull);
-        expect(session!.workoutNameSnapshot, 'Handle Foundations');
-        expect(session.status, 'completed');
-        expect(session.xpEarned, 96);
-        expect(session.drillsCompleted, 2);
+      final session = await sessionRepo.getSessionById('sess_1');
+      expect(session, isNotNull);
+      expect(session!.workoutNameSnapshot, 'Handle Foundations');
+      expect(session.status, 'completed');
+      expect(session.xpEarned, 96);
+      expect(session.drillsCompleted, 2);
 
-        final drills = await sessionRepo.getDrillResultsForSession('sess_1');
-        expect(drills, hasLength(2));
-        expect(drills[0].orderIndex, 0);
-        expect(drills[1].attemptsTotal, 10);
-        expect(drills[1].actualRepsTotal, 8);
-        expect(drills[1].xpEarned, 10);
+      final drills = await sessionRepo.getDrillResultsForSession('sess_1');
+      expect(drills, hasLength(2));
+      expect(drills[0].orderIndex, 0);
+      expect(drills[1].attemptsTotal, 10);
+      expect(drills[1].actualRepsTotal, 8);
+      expect(drills[1].xpEarned, 10);
 
-        expect(await sessionRepo.getTotalXp(), 96);
-        expect(await sessionRepo.getDailyWorkoutXp('2026-12-12'), 96);
-        expect(await sessionRepo.loadActiveSnapshot(), isNull);
-      },
-    );
+      expect(await sessionRepo.getTotalXp(), 96);
+      expect(await sessionRepo.getDailyWorkoutXp('2026-12-12'), 96);
+      expect(await sessionRepo.loadActiveSnapshot(), isNull);
+    });
 
     test(
       'transaction rollback leaves database untouched when an error occurs',

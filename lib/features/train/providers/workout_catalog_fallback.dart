@@ -5,8 +5,7 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_quick_warmup',
     name: 'Quick Warmup',
-    description:
-        'Eight minutes of easy movement and close-range shooting to get your body ready.',
+    description: 'Eight minutes of easy movement and close-range shooting to get your body ready.',
     primaryCategory: 'athleticism',
     difficulty: 'beginner',
     estimatedMinutes: 8,
@@ -48,8 +47,7 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_beginner_fundamentals',
     name: 'Beginner Fundamentals',
-    description:
-        'The five base skills: stance, handle, form shooting, layups, and defensive slides.',
+    description: 'The five base skills: stance, handle, form shooting, layups, and defensive slides.',
     primaryCategory: 'ball_handling',
     difficulty: 'beginner',
     estimatedMinutes: 15,
@@ -98,8 +96,7 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_scoring_handles',
     name: 'Scoring & Handles',
-    description:
-        'Create your own shot with crossovers, pull-ups, paint finishes, and a live pass.',
+    description: 'Create your own shot with crossovers, pull-ups, paint finishes, and a live pass.',
     primaryCategory: 'shooting',
     difficulty: 'intermediate',
     estimatedMinutes: 20,
@@ -141,8 +138,7 @@ final List<WorkoutTemplate> defaultWorkoutCatalog = [
   const WorkoutTemplate(
     id: 'wk_game_conditioning',
     name: 'Game Conditioning',
-    description:
-        'A hard session of tempo runs, live combo dribbles, tough finishes, and recovery slides.',
+    description: 'A hard session of tempo runs, live combo dribbles, tough finishes, and recovery slides.',
     primaryCategory: 'conditioning',
     difficulty: 'advanced',
     estimatedMinutes: 24,

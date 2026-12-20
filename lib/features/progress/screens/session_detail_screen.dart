@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
@@ -81,9 +81,8 @@ class SessionDetailScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: AppSpacing.xs),
                             Text(
-                              DateFormat(
-                                'EEEE, MMM d • h:mm a',
-                              ).format(entry.startedAt),
+                              DateFormat('EEEE, MMM d • h:mm a')
+                                  .format(entry.startedAt),
                               style: AppTypography.bodySmall.copyWith(
                                 color: AppColors.iceSilver.withValues(
                                   alpha: 0.72,

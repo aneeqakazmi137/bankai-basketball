@@ -184,8 +184,7 @@ class HomeDashboardData {
             difficulty: 'Beginner',
             durationMinutes: 20,
             drillsCount: 4,
-            description:
-                'Build tight ball control, hand speed, and low stance endurance.',
+            description: 'Build tight ball control, hand speed, and low stance endurance.',
           ),
       activeChallenge:
           activeChallenge ??

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bankai_basketball/domain/models/workout.dart';
@@ -9,8 +10,9 @@ import 'package:bankai_basketball/features/workout/domain/workout_summary_extras
 
 /// Callback hook invoked after every runner state transition so the DB layer
 /// can persist `state.toSnapshotJson()` into `active_session`.
-typedef ActiveSessionSaveCallback =
-    FutureOr<void> Function(WorkoutExecutionState state);
+typedef ActiveSessionSaveCallback = FutureOr<void> Function(
+  WorkoutExecutionState state,
+);
 
 /// Callback hook invoked when an active session ends, discards, or clears.
 typedef ActiveSessionClearCallback = FutureOr<void> Function();
@@ -20,8 +22,9 @@ typedef ActiveSessionClearCallback = FutureOr<void> Function();
 /// The DB/gamification integration can persist the session, award XP, update
 /// streaks/challenges/achievements, and return [WorkoutSummaryExtras] for
 /// [WorkoutSummaryScreen].
-typedef WorkoutCompleteCallback =
-    FutureOr<WorkoutSummaryExtras?> Function(WorkoutSessionResult result);
+typedef WorkoutCompleteCallback = FutureOr<WorkoutSummaryExtras?> Function(
+  WorkoutSessionResult result,
+);
 
 /// Callback hook to toggle device screen-awake state during active workouts.
 ///

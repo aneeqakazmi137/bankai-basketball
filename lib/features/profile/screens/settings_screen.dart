@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -209,8 +209,7 @@ class SettingsScreen extends ConsumerWidget {
                         key: const Key('settings_export_json_btn'),
                         icon: Icons.download_outlined,
                         title: 'Export Data (JSON)',
-                        subtitle:
-                            'Generate a local JSON backup of your profile and training history.',
+                        subtitle: 'Generate a local JSON backup of your profile and training history.',
                         onTap: () => _handleExportJson(context, ref),
                       ),
                       Divider(
@@ -224,8 +223,7 @@ class SettingsScreen extends ConsumerWidget {
                         key: const Key('settings_reset_data_btn'),
                         icon: Icons.delete_forever_outlined,
                         title: 'Reset All Data',
-                        subtitle:
-                            'Permanently erase workouts, XP, streaks, achievements, and profile.',
+                        subtitle: 'Permanently erase workouts, XP, streaks, achievements, and profile.',
                         tint: AppColors.error,
                         onTap: () => _startResetFlow(context, ref),
                       ),
@@ -372,9 +370,8 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(profileProvider.notifier).resetAllData();
     if (!context.mounted) return;
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('All local data reset')));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('All local data reset')));
 
     onDataReset?.call();
     if (onDataReset == null) {

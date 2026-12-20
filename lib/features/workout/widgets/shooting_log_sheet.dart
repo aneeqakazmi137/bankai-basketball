@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
 import 'package:bankai_basketball/core/theme/app_spacing.dart';
 import 'package:bankai_basketball/core/theme/app_typography.dart';
@@ -180,9 +180,8 @@ class _ShootingLogSheetState extends State<ShootingLogSheet> {
               label: 'LOG & COMPLETE SET',
               icon: Icons.check_circle_outline,
               onPressed: () {
-                Navigator.of(
-                  context,
-                ).pop(ShootingLogResult(makes: _makes, attempts: _attempts));
+                Navigator.of(context)
+                    .pop(ShootingLogResult(makes: _makes, attempts: _attempts));
               },
             ),
             const SizedBox(height: AppSpacing.xs),

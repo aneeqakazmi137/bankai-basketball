@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bankai_basketball/core/constants/app_colors.dart';
@@ -159,8 +159,7 @@ class CategoryDetailScreen extends ConsumerWidget {
                       const BankaiEmptyState(
                         icon: Icons.sports_basketball_outlined,
                         title: 'No Drills Yet',
-                        description:
-                            'No drills are available for this category right now.',
+                        description: 'No drills are available for this category right now.',
                       )
                     else
                       for (final drill in categoryDrills) ...[
